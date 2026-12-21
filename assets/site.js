@@ -1,10 +1,11 @@
 /* Myuin — 交互脚本
  * 1) 滚动入场（IntersectionObserver，尊重 prefers-reduced-motion）
  * 2) 哈希路由：单页面板切换 #index / #information / #projects / #skills / #contact
- * 3) 深色 / 浅色主题切换（localStorage 持久化）
- * 4) 移动端导航菜单
- * 5) 语言切换（zh-CN / en-US，词典在 assets/i18n.js）
- * 6) 页脚年份
+ * 3) 滚轮切换面板（面板内容先自然滚动）
+ * 4) 深色 / 浅色主题切换（localStorage 持久化）
+ * 5) 移动端导航菜单
+ * 6) 语言切换（zh-CN / en-US，词典在 assets/i18n.js）
+ * 7) 页脚年份
  * 不依赖任何第三方库。
  */
 (function () {
@@ -270,7 +271,86 @@
     else if (mobileQuery.addListener) mobileQuery.addListener(onBreakpoint);
   }
 
-  /* ── 5. 语言切换（zh-CN / en-US） ───────────────────────── */
+  /* ── 5. 滚轮切换面板 ─────────────────────────────────────── */
+  var WHEEL_THRESHOLD = 80;
+  var WHEEL_IDLE_DELAY = 180;
+  var WHEEL_COOLDOWN = 700;
+  var wheelDelta = 0;
+  var wheelDirection = 0;
+  var wheelLocked = false;
+  var wheelLockUntil = 0;
+  var wheelLockTimer = 0;
+
+  function resetWheelDelta() {
+    wheelDelta = 0;
+    wheelDirection = 0;
+  }
+
+  // 一次滚动 / 触控板惯性只切换一页，静止一会儿后才允许下一次切换
+  function armWheelUnlock() {
+    window.clearTimeout(wheelLockTimer);
+    var delay = Math.max(WHEEL_IDLE_DELAY, wheelLockUntil - Date.now());
+    wheelLockTimer = window.setTimeout(function () {
+      wheelLocked = false;
+      resetWheelDelta();
+    }, delay);
+  }
+
+  document.addEventListener('wheel', function (e) {
+    // 保留浏览器缩放；菜单展开时不切换路由
+    if (e.ctrlKey || e.metaKey || (navList && navList.classList.contains('is-open'))) {
+      resetWheelDelta();
+      return;
+    }
+
+    var deltaY = e.deltaY;
+    if (e.deltaMode === 1) deltaY *= 16;
+    else if (e.deltaMode === 2) deltaY *= window.innerHeight;
+    if (!deltaY || Math.abs(e.deltaX) > Math.abs(deltaY)) {
+      resetWheelDelta();
+      return;
+    }
+
+    if (wheelLocked) {
+      e.preventDefault();
+      armWheelUnlock();
+      return;
+    }
+
+    var direction = deltaY > 0 ? 1 : -1;
+    var routeIndex = ROUTES.indexOf(activeRoute);
+    var nextIndex = routeIndex + direction;
+    if (nextIndex < 0 || nextIndex >= ROUTES.length) {
+      resetWheelDelta();
+      return;
+    }
+
+    // 面板内容超出视口时，先让文档自然滚动到对应边界
+    var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    var canScroll = direction > 0
+      ? window.scrollY < maxScroll - 1
+      : window.scrollY > 1;
+    if (canScroll) {
+      resetWheelDelta();
+      return;
+    }
+
+    if (wheelDirection !== direction) {
+      wheelDelta = 0;
+      wheelDirection = direction;
+    }
+    wheelDelta += Math.abs(deltaY);
+    if (wheelDelta < WHEEL_THRESHOLD) return;
+
+    e.preventDefault();
+    wheelLocked = true;
+    wheelLockUntil = Date.now() + WHEEL_COOLDOWN;
+    resetWheelDelta();
+    armWheelUnlock();
+    location.hash = ROUTES[nextIndex];
+  }, { passive: false });
+
+  /* ── 6. 语言切换（zh-CN / en-US） ───────────────────────── */
   var langButtons = Array.prototype.slice.call(document.querySelectorAll('.lang-switch [data-lang]'));
 
   function syncLangButtons() {
@@ -302,7 +382,7 @@
     if (langSwitch) langSwitch.style.display = 'none';
   }
 
-  /* ── 6. 页脚年份 ────────────────────────────────────────── */
+  /* ── 7. 页脚年份 ────────────────────────────────────────── */
   var year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
 
