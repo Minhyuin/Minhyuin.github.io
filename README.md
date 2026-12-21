@@ -26,3 +26,7 @@ PORT=8080 ./scripts/preview.sh
 3. 等老大确认后，再提交 / 推送（push 前先征得同意）。
 
 页面是单页哈希路由，五个面板对应：`#index`（首页）、`#information`（关于）、`#projects`（项目）、`#skills`（技术栈）、`#contact`（联系）。
+
+## 多语言
+
+页头有 `中文 / EN` 语言切换（默认 `zh-CN`，可切到 `en-US`），选择会保存在 `localStorage` 的 `myuin-lang` 键里。中文原文直接写在 `index.html` 中，英文翻译在 `assets/i18n.js` 的词典里，通过 `data-i18n` 等属性替换；无 JS 时默认显示完整中文页面。

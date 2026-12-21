@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Myuin</title>
-<meta name="description" content="Myuin 的个人主页。项目与代码都在 GitHub 上。">
+<title data-i18n="meta.title">Myuin</title>
+<meta name="description" content="Myuin 的个人主页。项目与代码都在 GitHub 上。" data-i18n-content="meta.description">
 <meta name="author" content="Myuin">
 <meta name="theme-color" content="#ECE9E0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1916" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Myuin">
-<meta property="og:description" content="Myuin 的个人主页。项目与代码都在 GitHub 上。">
+<meta property="og:title" content="Myuin" data-i18n-content="meta.title">
+<meta property="og:description" content="Myuin 的个人主页。项目与代码都在 GitHub 上。" data-i18n-content="meta.description">
 <meta property="og:url" content="https://minhyuin.github.io/">
-<meta property="og:locale" content="zh_CN">
+<meta property="og:locale" content="zh_CN" data-i18n-content="meta.locale">
 <link rel="canonical" href="https://minhyuin.github.io/">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
@@ -20,7 +20,7 @@
   /* 1) 标记 JS 可用：滚动入场动画与面板切换只在有 JS 时启用，
         否则脚本被禁用/加载失败时页面保持全部内容可见。
      2) 首屏绘制前按 hash 标记路由，深链接不会先闪一下首页。
-     3) 防 FOUC：在首屏绘制前应用已保存的主题 */
+     3) 防 FOUC：在首屏绘制前应用已保存的主题与语言 */
   (function () {
     var root = document.documentElement;
     root.classList.add('js');
@@ -33,6 +33,13 @@
       var t = localStorage.getItem('myuin-theme');
       if (t === 'dark' || t === 'light') root.setAttribute('data-theme', t);
     } catch (e) { /* 隐私模式下忽略 */ }
+    var lang = 'zh-CN';
+    try {
+      var savedLang = localStorage.getItem('myuin-lang');
+      if (savedLang === 'en-US' || savedLang === 'zh-CN') lang = savedLang;
+    } catch (e) { /* 隐私模式下忽略 */ }
+    root.setAttribute('lang', lang);
+    root.setAttribute('data-lang', lang);
     /* 兜底：site.js 若未能加载/执行，2 秒后退回无 JS 模式（所有面板顺序显示） */
     window.setTimeout(function () {
       if (root.hasAttribute('data-panels-ready')) return;
@@ -51,10 +58,10 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"></noscript>
 </head>
 <body>
-<a class="skip-link" href="#index">跳到主内容</a>
+<a class="skip-link" href="#index" data-i18n="skip">跳到主内容</a>
 
 <header class="site-header">
-  <nav class="nav page-container" aria-label="主导航">
+  <nav class="nav page-container" aria-label="主导航" data-i18n-aria-label="nav.label">
     <a class="brand" href="#index">
       <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <circle cx="12" cy="4.6" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/>
@@ -65,7 +72,7 @@
       <span class="brand-name">Myuin</span>
     </a>
 
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="打开导航菜单">
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="打开导航菜单" data-i18n-aria-label="nav.open">
       <svg class="icon-menu" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       </svg>
@@ -75,14 +82,19 @@
     </button>
 
     <ul class="nav-links" id="nav-links">
-      <li><a href="#index">首页</a></li>
-      <li><a href="#information">关于</a></li>
-      <li><a href="#projects">项目</a></li>
-      <li><a href="#skills">技术栈</a></li>
-      <li><a href="#contact">联系</a></li>
+      <li><a href="#index" data-i18n="nav.home">首页</a></li>
+      <li><a href="#information" data-i18n="nav.about">关于</a></li>
+      <li><a href="#projects" data-i18n="nav.projects">项目</a></li>
+      <li><a href="#skills" data-i18n="nav.skills">技术栈</a></li>
+      <li><a href="#contact" data-i18n="nav.contact">联系</a></li>
     </ul>
 
-    <button class="theme-toggle" type="button" aria-pressed="false" aria-label="切换深色 / 浅色主题">
+    <div class="lang-switch" role="group" aria-label="语言" data-i18n-aria-label="lang.label">
+      <button class="lang-btn" type="button" data-lang="zh-CN" aria-pressed="true" aria-label="中文" lang="zh-CN">中文</button>
+      <button class="lang-btn" type="button" data-lang="en-US" aria-pressed="false" aria-label="English (US)" lang="en-US">EN</button>
+    </div>
+
+    <button class="theme-toggle" type="button" aria-pressed="false" aria-label="切换深色 / 浅色主题" data-i18n-aria-label="theme.toggle">
       <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
         <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"
@@ -102,17 +114,17 @@
   <section class="hero panel" id="index" data-panel="index" tabindex="-1" aria-labelledby="index-title">
     <div class="hero-inner page-container">
       <div class="hero-copy">
-        <p class="eyebrow scroll-reveal">华南师范大学 · 广州</p>
+        <p class="eyebrow scroll-reveal" data-i18n="hero.eyebrow">华南师范大学 · 广州</p>
         <h1 class="hero-title scroll-reveal" id="index-title">Myuin</h1>
-        <p class="hero-lede scroll-reveal">
+        <p class="hero-lede scroll-reveal" data-i18n="hero.lede">
           个人主页。项目与代码都放在 GitHub 上。
         </p>
         <p class="hero-quote scroll-reveal">
           <span lang="en">Per aspera, ad astra.</span>
-          <span class="hero-quote-cn">循此苦旅，以达星辰。</span>
+          <span class="hero-quote-cn" data-i18n="hero.quote">循此苦旅，以达星辰。</span>
         </p>
         <div class="hero-actions scroll-reveal">
-          <a class="btn btn-primary" href="#projects">查看项目</a>
+          <a class="btn btn-primary" href="#projects" data-i18n="hero.projects">查看项目</a>
           <a class="btn btn-ghost" href="https://github.com/Minhyuin" target="_blank" rel="noopener">
             GitHub<span class="arrow" aria-hidden="true">↗</span>
           </a>
@@ -134,34 +146,34 @@
   <section class="section section-raised panel" id="information" data-panel="information" tabindex="-1" aria-labelledby="information-title">
     <div class="page-container about-grid">
       <div class="about-copy">
-        <p class="eyebrow scroll-reveal">关于</p>
-        <h2 class="scroll-reveal" id="information-title">这个页面</h2>
-        <p class="scroll-reveal">
+        <p class="eyebrow scroll-reveal" data-i18n="about.eyebrow">关于</p>
+        <h2 class="scroll-reveal" id="information-title" data-i18n="about.title">这个页面</h2>
+        <p class="scroll-reveal" data-i18n="about.body">
           手写的静态站点——没有框架，没有构建步骤，托管在 GitHub Pages 上。
         </p>
       </div>
 
       <aside class="about-card scroll-reveal">
-        <h3 class="card-title">名片</h3>
+        <h3 class="card-title" data-i18n="about.card">名片</h3>
         <dl class="card-list">
           <div>
             <dt>ID</dt>
             <dd>Minhyuin / Myuin</dd>
           </div>
           <div>
-            <dt>方向</dt>
-            <dd>轮腿机器人 · 嵌入式电控 · 强化学习部署</dd>
+            <dt data-i18n="about.focusLabel">方向</dt>
+            <dd data-i18n="about.focusValue">轮腿机器人 · 嵌入式电控 · 强化学习部署</dd>
           </div>
           <div>
-            <dt>平台</dt>
+            <dt data-i18n="about.platformLabel">平台</dt>
             <dd>STM32H723 · FreeRTOS · ROS 2 · MATLAB</dd>
           </div>
           <div>
-            <dt>所在地</dt>
-            <dd>广东 · 广州</dd>
+            <dt data-i18n="about.locationLabel">所在地</dt>
+            <dd data-i18n="about.locationValue">广东 · 广州</dd>
           </div>
           <div>
-            <dt>座右铭</dt>
+            <dt data-i18n="about.mottoLabel">座右铭</dt>
             <dd lang="en" class="serif">Per aspera, ad astra.</dd>
           </div>
         </dl>
@@ -173,8 +185,8 @@
   <section class="section section-dark panel" id="projects" data-panel="projects" tabindex="-1" aria-labelledby="projects-title">
     <div class="page-container">
       <header class="section-head">
-        <p class="eyebrow scroll-reveal">项目</p>
-        <h2 class="scroll-reveal" id="projects-title">在做的东西</h2>
+        <p class="eyebrow scroll-reveal" data-i18n="projects.eyebrow">项目</p>
+        <h2 class="scroll-reveal" id="projects-title" data-i18n="projects.title">在做的东西</h2>
       </header>
 
       <ul class="project-grid">
@@ -184,7 +196,7 @@
               <h3>PinyCore-debug-skill</h3>
               <span class="arrow" aria-hidden="true">↗</span>
             </div>
-            <p>给编码 agent 用的 STM32H723 / FreeRTOS 实板调试技能：经 J-Link 用 GDB 读寄存器与符号变量，用 SEGGER SystemView 采集 CPU 负载并做前后对比。Windows / Linux，仅标准库。</p>
+            <p data-i18n="projects.p1">给编码 agent 用的 STM32H723 / FreeRTOS 实板调试技能：经 J-Link 用 GDB 读寄存器与符号变量，用 SEGGER SystemView 采集 CPU 负载并做前后对比。Windows / Linux，仅标准库。</p>
             <div class="project-meta">
               <span class="lang"><i class="dot dot-python" aria-hidden="true"></i>Python</span>
               <span class="tag">MIT</span>
@@ -199,10 +211,10 @@
               <h3>WheelLegged_Matlab</h3>
               <span class="arrow" aria-hidden="true">↗</span>
             </div>
-            <p>轮腿机器人的 MATLAB 仿真及各种计算脚本——建模、轨迹与控制器验证的第一站。</p>
+            <p data-i18n="projects.p2">轮腿机器人的 MATLAB 仿真及各种计算脚本——建模、轨迹与控制器验证的第一站。</p>
             <div class="project-meta">
               <span class="lang"><i class="dot dot-matlab" aria-hidden="true"></i>MATLAB</span>
-              <span class="tag">仿真</span>
+              <span class="tag" data-i18n="projects.tagSimulation">仿真</span>
             </div>
           </a>
         </li>
@@ -213,10 +225,10 @@
               <h3>pig0_ec</h3>
               <span class="arrow" aria-hidden="true">↗</span>
             </div>
-            <p>零号猪仔电控端代码，基于 Keil 编译、烧录调试——从电路板到能跑的控制循环。</p>
+            <p data-i18n="projects.p3">零号猪仔电控端代码，基于 Keil 编译、烧录调试——从电路板到能跑的控制循环。</p>
             <div class="project-meta">
               <span class="lang"><i class="dot dot-c" aria-hidden="true"></i>C / C++</span>
-              <span class="tag">嵌入式</span>
+              <span class="tag" data-i18n="projects.tagEmbedded">嵌入式</span>
             </div>
           </a>
         </li>
@@ -227,7 +239,7 @@
               <h3>wheelbipe_ros2_sim2sim</h3>
               <span class="arrow" aria-hidden="true">↗</span>
             </div>
-            <p>26 赛季轮腿步兵强化学习 sim2sim &amp; sim2real 部署仓库——策略先在同构仿真里对齐，再落到实机。</p>
+            <p data-i18n="projects.p4">26 赛季轮腿步兵强化学习 sim2sim &amp; sim2real 部署仓库——策略先在同构仿真里对齐，再落到实机。</p>
             <div class="project-meta">
               <span class="lang"><i class="dot dot-cpp" aria-hidden="true"></i>C++</span>
               <span class="tag">ROS 2</span>
@@ -242,7 +254,7 @@
               <h3>LLM-Multiplexer</h3>
               <span class="arrow" aria-hidden="true">↗</span>
             </div>
-            <p>多模型请求复用与调度方向的折腾记录，给自己的 agent 工具链做底座。</p>
+            <p data-i18n="projects.p5">多模型请求复用与调度方向的折腾记录，给自己的 agent 工具链做底座。</p>
             <div class="project-meta">
               <span class="lang"><i class="dot dot-html" aria-hidden="true"></i>HTML</span>
               <span class="tag tag-fork">fork</span>
@@ -253,10 +265,10 @@
         <li class="project-card project-card-more scroll-reveal">
           <a href="https://github.com/Minhyuin?tab=repositories" target="_blank" rel="noopener">
             <div class="project-top">
-              <h3>全部 15 个仓库</h3>
+              <h3 data-i18n="projects.moreTitle">全部 15 个仓库</h3>
               <span class="arrow" aria-hidden="true">↗</span>
             </div>
-            <p>还有 smc_controller、iDeer、CLIProxyAPIPlus 等仓库与 fork，都在 GitHub 上。</p>
+            <p data-i18n="projects.moreBody">还有 smc_controller、iDeer、CLIProxyAPIPlus 等仓库与 fork，都在 GitHub 上。</p>
             <div class="project-meta">
               <span class="tag tag-accent">github.com/Minhyuin</span>
             </div>
@@ -270,14 +282,14 @@
   <section class="section panel" id="skills" data-panel="skills" tabindex="-1" aria-labelledby="skills-title">
     <div class="page-container">
       <header class="section-head">
-        <p class="eyebrow scroll-reveal">技术栈</p>
-        <h2 class="scroll-reveal" id="skills-title">用过的工具</h2>
-        <p class="section-sub scroll-reveal">按「从板子到策略」的顺序排列。</p>
+        <p class="eyebrow scroll-reveal" data-i18n="skills.eyebrow">技术栈</p>
+        <h2 class="scroll-reveal" id="skills-title" data-i18n="skills.title">用过的工具</h2>
+        <p class="section-sub scroll-reveal" data-i18n="skills.sub">按「从板子到策略」的顺序排列。</p>
       </header>
 
       <div class="skill-grid">
         <article class="skill-group scroll-reveal">
-          <h3><span class="skill-index">01</span>嵌入式与实时系统</h3>
+          <h3><span class="skill-index">01</span><span data-i18n="skills.g1">嵌入式与实时系统</span></h3>
           <ul class="chips">
             <li>STM32H723</li>
             <li>FreeRTOS</li>
@@ -285,30 +297,30 @@
             <li>J-Link</li>
             <li>GDB</li>
             <li>SEGGER SystemView</li>
-            <li>CAN / 串口通信</li>
+            <li data-i18n="skills.chipSerial">CAN / 串口通信</li>
           </ul>
         </article>
 
         <article class="skill-group scroll-reveal">
-          <h3><span class="skill-index">02</span>机器人控制与学习</h3>
+          <h3><span class="skill-index">02</span><span data-i18n="skills.g2">机器人控制与学习</span></h3>
           <ul class="chips">
             <li>ROS 2</li>
-            <li>强化学习</li>
+            <li data-i18n="skills.chipRL">强化学习</li>
             <li>Sim2Sim</li>
             <li>Sim2Real</li>
-            <li>轮腿 / 足式运动控制</li>
-            <li>动力学建模</li>
+            <li data-i18n="skills.chipLocomotion">轮腿 / 足式运动控制</li>
+            <li data-i18n="skills.chipDynamics">动力学建模</li>
           </ul>
         </article>
 
         <article class="skill-group scroll-reveal">
-          <h3><span class="skill-index">03</span>仿真与工具链</h3>
+          <h3><span class="skill-index">03</span><span data-i18n="skills.g3">仿真与工具链</span></h3>
           <ul class="chips">
             <li>MATLAB / Simulink</li>
             <li>Python</li>
             <li>C / C++</li>
             <li>Git</li>
-            <li>Agent Skill 开发</li>
+            <li data-i18n="skills.chipAgent">Agent Skill 开发</li>
             <li>Linux / Windows</li>
           </ul>
         </article>
@@ -320,24 +332,23 @@
   <footer class="site-footer panel" id="contact" data-panel="contact" tabindex="-1" aria-labelledby="contact-title">
     <div class="page-container footer-grid">
       <div class="footer-cta">
-        <p class="eyebrow scroll-reveal">联系</p>
-        <h2 class="scroll-reveal" id="contact-title">一起把东西<br>做出来</h2>
-        <p class="scroll-reveal">对轮腿机器人、嵌入式调试或者 sim2real 有想法，欢迎来 GitHub 上聊。</p>
+        <p class="eyebrow scroll-reveal" data-i18n="contact.eyebrow">联系</p>
+        <h2 class="scroll-reveal" id="contact-title" data-i18n="contact.title">一起把东西<br>做出来</h2>
+        <p class="scroll-reveal" data-i18n="contact.body">对轮腿机器人、嵌入式调试或者 sim2real 有想法，欢迎来 GitHub 上聊。</p>
         <a class="btn btn-primary scroll-reveal" href="https://github.com/Minhyuin" target="_blank" rel="noopener">
-          在 GitHub 上找我<span class="arrow" aria-hidden="true">↗</span>
+          <span data-i18n="contact.cta">在 GitHub 上找我</span><span class="arrow" aria-hidden="true">↗</span>
         </a>
       </div>
 
       <div class="footer-meta">
         <ul class="footer-links">
           <li><a href="https://github.com/Minhyuin" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="https://github.com/Minhyuin?tab=repositories" target="_blank" rel="noopener">全部仓库</a></li>
-          <li><a href="#index">回到顶部</a></li>
+          <li><a href="https://github.com/Minhyuin?tab=repositories" target="_blank" rel="noopener" data-i18n="footer.allRepos">全部仓库</a></li>
+          <li><a href="#index" data-i18n="footer.top">回到顶部</a></li>
         </ul>
         <p class="fineprint">
-          © <span id="year">2026</span> Myuin · 由 GitHub Pages 托管<br>
-          设计规范参考 <a href="https://github.com/TartSlayer/anthropic-style-cn" target="_blank" rel="noopener">anthropic-style-cn</a>；
-          字体 Lora / Poppins / JetBrains Mono 依 SIL OFL 1.1 授权
+          © <span id="year">2026</span> Myuin · <span data-i18n="footer.hosted">由 GitHub Pages 托管</span><br>
+          <span data-i18n="footer.credits">设计规范参考 <a href="https://github.com/TartSlayer/anthropic-style-cn" target="_blank" rel="noopener">anthropic-style-cn</a>；字体 Lora / Poppins / JetBrains Mono 依 SIL OFL 1.1 授权</span>
         </p>
       </div>
     </div>
@@ -345,6 +356,8 @@
 
 </main>
 
+<!-- 词典与首屏翻译：同步加载，在首屏绘制前把已保存语言应用到 DOM -->
+<script src="assets/i18n.js"></script>
 <script src="assets/site.js" defer></script>
 <script src="assets/particles.js" defer></script>
 </body>

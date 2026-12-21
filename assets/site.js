@@ -3,7 +3,8 @@
  * 2) 哈希路由：单页面板切换 #index / #information / #projects / #skills / #contact
  * 3) 深色 / 浅色主题切换（localStorage 持久化）
  * 4) 移动端导航菜单
- * 5) 页脚年份
+ * 5) 语言切换（zh-CN / en-US，词典在 assets/i18n.js）
+ * 6) 页脚年份
  * 不依赖任何第三方库。
  */
 (function () {
@@ -11,6 +12,13 @@
 
   var root = document.documentElement;
   var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var i18n = window.MYUIN_I18N || null;
+
+  // 动态文案：英文取词典，中文走内联兜底；词典缺失时始终显示中文
+  function msg(key, zhFallback) {
+    var value = i18n ? i18n.t(key) : null;
+    return value || zhFallback;
+  }
 
   // 脚本已执行：取消 <head> 内联脚本里「site.js 加载失败」的兜底计时器
   root.classList.add('js');
@@ -192,7 +200,9 @@
     if (!toggle) return;
     var isDark = currentTheme() === 'dark';
     toggle.setAttribute('aria-pressed', String(isDark));
-    toggle.setAttribute('aria-label', isDark ? '切换到浅色主题' : '切换到深色主题');
+    toggle.setAttribute('aria-label', isDark
+      ? msg('theme.toLight', '切换到浅色主题')
+      : msg('theme.toDark', '切换到深色主题'));
   }
 
   if (toggle) {
@@ -216,11 +226,19 @@
   var navList = document.getElementById('nav-links');
   var mobileQuery = window.matchMedia('(max-width: 640px)');
 
+  function syncMenuLabel() {
+    if (!navToggle) return;
+    var open = navToggle.getAttribute('aria-expanded') === 'true';
+    navToggle.setAttribute('aria-label', open
+      ? msg('nav.close', '关闭导航菜单')
+      : msg('nav.open', '打开导航菜单'));
+  }
+
   function setMenu(open, opts) {
     if (!navToggle || !navList) return;
     navList.classList.toggle('is-open', open);
     navToggle.setAttribute('aria-expanded', String(open));
-    navToggle.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+    syncMenuLabel();
     if (!open && opts && opts.refocus) navToggle.focus();
   }
 
@@ -230,6 +248,7 @@
   }
 
   if (navToggle && navList) {
+    syncMenuLabel();
     navToggle.addEventListener('click', function () {
       setMenu(navToggle.getAttribute('aria-expanded') !== 'true');
     });
@@ -251,7 +270,39 @@
     else if (mobileQuery.addListener) mobileQuery.addListener(onBreakpoint);
   }
 
-  /* ── 5. 页脚年份 ────────────────────────────────────────── */
+  /* ── 5. 语言切换（zh-CN / en-US） ───────────────────────── */
+  var langButtons = Array.prototype.slice.call(document.querySelectorAll('.lang-switch [data-lang]'));
+
+  function syncLangButtons() {
+    var current = i18n ? i18n.current() : 'zh-CN';
+    langButtons.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-lang') === current));
+    });
+  }
+
+  if (i18n && langButtons.length) {
+    syncLangButtons();
+    langButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var lang = btn.getAttribute('data-lang');
+        if (lang === i18n.current()) return;
+        i18n.set(lang);
+        syncLangButtons();
+      });
+    });
+    // 语言切换后同步动态 aria-label（主题按钮、导航菜单按钮）
+    document.addEventListener('myuin:langchange', function () {
+      syncLangButtons();
+      syncToggle();
+      syncMenuLabel();
+    });
+  } else {
+    // 词典脚本缺失时隐藏语言按钮，避免出现点不动的控件；中文内容保持可见
+    var langSwitch = document.querySelector('.lang-switch');
+    if (langSwitch) langSwitch.style.display = 'none';
+  }
+
+  /* ── 6. 页脚年份 ────────────────────────────────────────── */
   var year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
 

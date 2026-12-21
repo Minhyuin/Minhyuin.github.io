@@ -344,6 +344,37 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   :root:not([data-theme="light"]) .theme-toggle .icon-moon { display: block; }
 }
 
+/* 语言切换（无 JS 时隐藏，避免出现点不动的按钮） */
+.lang-switch {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-overlay);
+}
+.js .lang-switch { display: inline-flex; }
+.lang-btn {
+  min-width: 34px;
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  font-family: var(--font-heading-cn);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--color-text-secondary);
+  transition: color var(--duration-fast) var(--ease-gentle),
+              background-color var(--duration-fast) var(--ease-gentle);
+}
+.lang-btn:hover { color: var(--color-text-primary); }
+.lang-btn[aria-pressed="true"] {
+  color: var(--color-text-primary);
+  background-color: rgba(217, 119, 87, 0.16);
+}
+
 /* ── 8. Hero ────────────────────────────────────────────────── */
 .hero {
   position: relative;
