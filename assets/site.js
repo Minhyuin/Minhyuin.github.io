@@ -15,6 +15,9 @@
   var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var i18n = window.MYUIN_I18N || null;
 
+  var reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function liveReduced() { return reducedQuery.matches; }
+
   function motionReduced() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
@@ -42,6 +45,13 @@
     var index = Math.min(Math.max(siblings.indexOf(el), 0), 6);
     el.style.transitionDelay = (index * 80) + 'ms';
     el.classList.add('is-visible');
+    // 入场完成后清掉内联延迟，免得它拖慢之后的悬停过渡
+    var clear = function (e) {
+      if (e.target !== el) return;
+      el.style.transitionDelay = '';
+      el.removeEventListener('transitionend', clear);
+    };
+    el.addEventListener('transitionend', clear);
   }
 
   function revealAll() {
@@ -103,6 +113,8 @@
     });
     // 跳转链接始终指向当前面板
     if (skipLink) skipLink.setAttribute('href', '#' + route);
+    if (typeof placeIndicator === 'function') placeIndicator();
+    if (typeof updateScroll === 'function') updateScroll();
   }
 
   function scrollToTop() {
@@ -246,6 +258,7 @@
   var STORAGE_KEY = 'myuin-theme';
   var toggle = document.querySelector('.theme-toggle');
   var media = window.matchMedia('(prefers-color-scheme: dark)');
+  var themeFadeTimer = 0;
 
   function currentTheme() {
     var explicit = root.getAttribute('data-theme');
@@ -266,6 +279,11 @@
     syncToggle();
     toggle.addEventListener('click', function () {
       var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      if (!liveReduced()) {
+        root.classList.add('theme-fade');
+        window.clearTimeout(themeFadeTimer);
+        themeFadeTimer = window.setTimeout(function () { root.classList.remove('theme-fade'); }, 450);
+      }
       root.setAttribute('data-theme', next);
       try { localStorage.setItem(STORAGE_KEY, next); } catch (e) { /* 忽略 */ }
       syncToggle();
@@ -407,6 +425,7 @@
   }, { passive: false });
 
   /* ── 6. 语言切换（zh-CN / en-US） ───────────────────────── */
+  var langTimer = 0;
   var langButtons = Array.prototype.slice.call(document.querySelectorAll('.lang-switch [data-lang]'));
 
   function syncLangButtons() {
@@ -422,8 +441,23 @@
       btn.addEventListener('click', function () {
         var lang = btn.getAttribute('data-lang');
         if (lang === i18n.current()) return;
-        i18n.set(lang);
-        syncLangButtons();
+        window.clearTimeout(langTimer);
+        if (liveReduced() || !main) {
+          i18n.set(lang);
+          syncLangButtons();
+          return;
+        }
+        // 先淡出正文，换字后再淡入；按钮状态立即反馈
+        langButtons.forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        main.classList.add('is-lang-swap');
+        langTimer = window.setTimeout(function () {
+          i18n.set(lang);
+          syncLangButtons();
+          placeIndicator();
+          window.requestAnimationFrame(function () { main.classList.remove('is-lang-swap'); });
+        }, 170);
       });
     });
     // 语言切换后同步动态 aria-label（主题按钮、导航菜单按钮）
@@ -437,6 +471,115 @@
     var langSwitch = document.querySelector('.lang-switch');
     if (langSwitch) langSwitch.style.display = 'none';
   }
+
+  /* ── 8. 动效辅助：导航指示器 / 滚动进度 / 首页视差 ─────── */
+  var header = document.querySelector('.site-header');
+  var navEl = document.querySelector('.site-header .nav');
+  var indicator = null;
+  var indicatorTick = false;
+
+  if (navEl && navLinks.length) {
+    indicator = document.createElement('span');
+    indicator.className = 'nav-indicator';
+    indicator.setAttribute('aria-hidden', 'true');
+    navEl.appendChild(indicator);
+  }
+
+  function placeIndicator() {
+    if (!indicator) return;
+    var current = null;
+    navLinks.forEach(function (l) { if (l.getAttribute('aria-current') === 'page') current = l; });
+    // 手机端导航是下拉菜单，没有指示器
+    if (!current || mobileQuery.matches || current.offsetParent === null) {
+      root.classList.remove('has-nav-indicator');
+      return;
+    }
+    var nr = navEl.getBoundingClientRect();
+    var r = current.getBoundingClientRect();
+    indicator.style.width = r.width + 'px';
+    indicator.style.height = r.height + 'px';
+    indicator.style.transform = 'translate3d(' + (r.left - nr.left) + 'px,' + (r.top - nr.top) + 'px,0)';
+    root.classList.add('has-nav-indicator');
+    if (!indicator.classList.contains('is-ready')) {
+      // 第一次定位不做滑动动画
+      window.requestAnimationFrame(function () { indicator.classList.add('is-ready'); });
+    }
+  }
+
+  function schedulePlaceIndicator() {
+    if (indicatorTick) return;
+    indicatorTick = true;
+    window.requestAnimationFrame(function () {
+      indicatorTick = false;
+      placeIndicator();
+    });
+  }
+  window.addEventListener('resize', schedulePlaceIndicator);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedulePlaceIndicator);
+  document.addEventListener('myuin:langchange', schedulePlaceIndicator);
+
+  // 顶栏阴影 + 阅读进度（rAF 节流，只写 transform/opacity）
+  var progress = null;
+  var scrollTick = false;
+  if (header) {
+    progress = document.createElement('span');
+    progress.className = 'scroll-progress';
+    progress.setAttribute('aria-hidden', 'true');
+    header.appendChild(progress);
+  }
+
+  function updateScroll() {
+    scrollTick = false;
+    if (!header) return;
+    var y = window.scrollY || 0;
+    var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    header.classList.toggle('is-scrolled', y > 8);
+    if (progress) {
+      var p = max > 8 ? Math.min(1, y / max) : 0;
+      progress.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      progress.style.opacity = max > 8 && y > 2 ? '1' : '0';
+    }
+  }
+  function scheduleScroll() {
+    if (scrollTick) return;
+    scrollTick = true;
+    window.requestAnimationFrame(updateScroll);
+  }
+  window.addEventListener('scroll', scheduleScroll, { passive: true });
+  window.addEventListener('resize', scheduleScroll);
+
+  // 首页指针视差：只在精细指针 + 未减少动态时启用；首页隐藏时不会收到事件
+  var heroPanel = panels.index;
+  var heroStage = heroPanel ? heroPanel.querySelector('.hero-stage') : null;
+  var fineQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+  if (heroPanel && heroStage) {
+    var px = 0, py = 0, parallaxTick = false;
+    var applyParallax = function () {
+      parallaxTick = false;
+      heroStage.style.setProperty('--px', px.toFixed(3));
+      heroStage.style.setProperty('--py', py.toFixed(3));
+    };
+    var setParallax = function (x, y) {
+      px = x; py = y;
+      if (!parallaxTick) {
+        parallaxTick = true;
+        window.requestAnimationFrame(applyParallax);
+      }
+    };
+    heroPanel.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse' || !fineQuery.matches || liveReduced()) return;
+      var r = heroPanel.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      setParallax(
+        Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)),
+        Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1))
+      );
+    });
+    heroPanel.addEventListener('pointerleave', function () { setParallax(0, 0); });
+  }
+
+  placeIndicator();
+  updateScroll();
 
   /* ── 7. 页脚年份 ────────────────────────────────────────── */
   var year = document.getElementById('year');

@@ -248,12 +248,27 @@ h3 { font-size: var(--text-lg); line-height: var(--leading-cn-snug); }
   color: #FFF;
   box-shadow: 0 4px 12px rgba(217, 119, 87, 0.28);
 }
+.btn { position: relative; overflow: hidden; isolation: isolate; transition: translate var(--duration-fast) var(--ease-default), scale var(--duration-fast) var(--ease-default), transform var(--duration-fast) var(--ease-default), background-color var(--duration-normal) var(--ease-gentle), border-color var(--duration-normal) var(--ease-gentle), box-shadow var(--duration-normal) var(--ease-gentle); }
+.btn:hover { translate: 0 -1px; }
+.btn:active { translate: 0 0; scale: 0.98; }
+.btn.scroll-reveal { /* 入场过渡之外保留按钮自己的悬停过渡 */ }
 .btn-primary:hover { background-color: var(--color-accent-strong-2); box-shadow: 0 6px 20px rgba(217, 119, 87, 0.34); }
 .btn-ghost {
   border: 1px solid var(--color-border-strong);
   color: var(--color-text-primary);
 }
-.btn-ghost:hover { background-color: rgba(217, 119, 87, 0.08); border-color: var(--color-accent-orange); }
+.btn-ghost::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: rgba(217, 119, 87, 0.12);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-slow) var(--ease-default);
+}
+.btn-ghost:hover::before, .btn-ghost:focus-visible::before { transform: scaleX(1); }
+.btn-ghost:hover { border-color: var(--color-accent-orange); }
 .section-dark .btn-ghost, .site-footer .btn-ghost { border-color: var(--color-border-inv); color: var(--color-text-inverted); }
 .arrow { font-size: 0.9em; transition: transform var(--duration-normal) var(--ease-default); }
 a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
@@ -267,7 +282,30 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   backdrop-filter: saturate(180%) blur(14px);
   -webkit-backdrop-filter: saturate(180%) blur(14px);
   border-bottom: 1px solid var(--color-border-subtle);
+  transition: box-shadow var(--duration-normal) var(--ease-gentle);
 }
+.site-header.is-scrolled { box-shadow: 0 8px 24px -12px rgba(20, 20, 19, 0.18); }
+.scroll-progress {
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  background: var(--color-accent-orange);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  pointer-events: none;
+}
+.nav-indicator {
+  position: absolute;
+  left: 0; top: 0;
+  border-radius: var(--radius-full);
+  background-color: rgba(217, 119, 87, 0.14);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+.has-nav-indicator .nav-indicator { opacity: 1; }
+.has-nav-indicator .nav-links a[aria-current="page"] { background-color: transparent; }
 .nav {
   position: relative;
   display: flex;
@@ -298,6 +336,8 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 }
 .nav-links { display: flex; align-items: center; gap: var(--space-1); }
 .nav-links a {
+  position: relative;
+  z-index: 1;
   display: inline-block;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-full);
@@ -486,6 +526,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   z-index: -1;
   pointer-events: none;
 }
+.hero-photo-crop { position: absolute; inset: 0; display: block; overflow: hidden; }
 .hero-photo img {
   display: block;
   width: 100%;
@@ -597,6 +638,8 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   gap: var(--space-5);
 }
 .project-card a {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -614,6 +657,18 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   border-color: rgba(217, 119, 87, 0.42);
   box-shadow: var(--shadow-elevated);
 }
+.project-card a::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 2px;
+  background: var(--color-accent-orange);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--duration-slow) var(--ease-default);
+}
+.project-card a:hover::before,
+.project-card a:focus-visible::before { transform: scaleX(1); }
 .project-top {
   display: flex;
   align-items: flex-start;
@@ -704,7 +759,8 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   transition: border-color var(--duration-fast) var(--ease-gentle),
               color var(--duration-fast) var(--ease-gentle);
 }
-.chips li:hover { border-color: var(--color-accent-orange); color: var(--color-text-primary); }
+.chips li { transition: border-color var(--duration-fast) var(--ease-gentle), color var(--duration-fast) var(--ease-gentle), transform var(--duration-normal) var(--ease-default); }
+.chips li:hover { border-color: var(--color-accent-orange); color: var(--color-text-primary); transform: translateY(-2px); }
 
 /* ── 12. 页脚 ───────────────────────────────────────────────── */
 .site-footer {
@@ -729,13 +785,23 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 .footer-meta { display: flex; flex-direction: column; gap: var(--space-6); }
 .footer-links { display: flex; flex-wrap: wrap; gap: var(--space-6); }
 .footer-links a {
+  position: relative;
   font-family: var(--font-heading);
   font-size: var(--text-sm);
   color: var(--color-text-inverted);
-  border-bottom: 1px solid transparent;
-  transition: border-color var(--duration-fast) var(--ease-gentle);
 }
-.footer-links a:hover { border-color: var(--color-accent-orange); }
+.footer-links a::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -2px;
+  height: 1px;
+  background: var(--color-accent-orange);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--duration-slow) var(--ease-default);
+}
+.footer-links a:hover::after,
+.footer-links a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
 .fineprint {
   font-size: var(--text-xs);
   line-height: var(--leading-normal);
@@ -838,6 +904,107 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   transition: opacity 0.5s var(--ease-default), transform 0.5s var(--ease-default);
 }
 .js .scroll-reveal.is-visible { opacity: 1; transform: none; }
+.js .btn.scroll-reveal {
+  transition: opacity 0.5s var(--ease-default), transform 0.5s var(--ease-default),
+              translate var(--duration-fast) var(--ease-default), scale var(--duration-fast) var(--ease-default),
+              background-color var(--duration-normal) var(--ease-gentle), box-shadow var(--duration-normal) var(--ease-gentle);
+}
+
+
+/* ── 15b. 动效（仅在未要求减少动态时启用） ───────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  /* 首页入场编排：名字横向揭开 → 人像自下而上揭开 → 姓氏描边 → 介绍块逐行淡入。
+     只在 .js 下生效；脚本失败 2 秒后 .js 被摘掉，元素立即回到默认可见状态。
+     fill-mode 用 backwards：动画结束后回到常规样式，不遮住悬停等 transform。 */
+  .js .hero-first { animation: hero-wipe 1.05s var(--ease-default) 0.08s backwards; }
+  .js .hero-last { animation: hero-wipe 1.05s var(--ease-default) 0.62s backwards; }
+  .js .hero-photo { animation: hero-photo-reveal 1.15s var(--ease-default) 0.22s backwards; }
+  .js .hero-photo img { animation: hero-photo-settle 1.7s var(--ease-default) 0.22s backwards; }
+  .js .hero-photo::after { animation: hero-fade 0.9s var(--ease-gentle) 1.0s backwards; }
+  .js .hero::before { animation: hero-fade 1.4s var(--ease-gentle) 0s backwards; }
+  .js .hero-intro { animation: hero-rise 0.8s var(--ease-default) 0.75s backwards; }
+  .js .hero-intro > * { animation: hero-rise 0.8s var(--ease-default) backwards; }
+  .js .hero-intro > :nth-child(1) { animation-delay: 0.9s; }
+  .js .hero-intro > :nth-child(2) { animation-delay: 1.0s; }
+  .js .hero-intro > :nth-child(3) { animation-delay: 1.1s; }
+  .js .hero-intro > :nth-child(4) { animation-delay: 1.2s; }
+
+  @keyframes hero-wipe {
+    from { opacity: 0; transform: translateY(0.16em); clip-path: inset(-30% 100% -30% -10%); }
+    to   { opacity: 1; transform: none; clip-path: inset(-30% -10% -30% -10%); }
+  }
+  @keyframes hero-photo-reveal {
+    from { clip-path: inset(100% -60px -60px -60px); }
+    to   { clip-path: inset(-60px); }
+  }
+  @keyframes hero-photo-settle { from { transform: scale(1.16); } to { transform: scale(1); } }
+  @keyframes hero-fade { from { opacity: 0; } }
+  @keyframes hero-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  /* 人像悬停微缩放 */
+  .hero-photo img { transition: transform 1.2s var(--ease-default); }
+  .hero-photo:hover img { transform: scale(1.035); }
+
+  /* 指针视差（仅精细指针；JS 只写 --px/--py，translate 与入场 transform 互不干扰） */
+  @media (hover: hover) and (pointer: fine) {
+    .js .hero-first, .js .hero-last, .js .hero-photo {
+      transition: translate 0.9s var(--ease-default);
+      will-change: translate;
+    }
+    .js .hero-first { translate: calc(var(--px, 0) * -10px) calc(var(--py, 0) * -6px); }
+    .js .hero-last  { translate: calc(var(--px, 0) * 16px) calc(var(--py, 0) * 10px); }
+    .js .hero-photo { translate: calc(var(--px, 0) * -5px) calc(var(--py, 0) * -3px); }
+  }
+
+  /* 导航：滑动指示器 */
+  .nav-indicator.is-ready {
+    transition: transform 0.5s var(--ease-default), width 0.5s var(--ease-default),
+                height 0.5s var(--ease-default), opacity 0.3s var(--ease-gentle);
+  }
+
+  /* 技术栈标签：所属分组揭示后依次浮现 */
+  .js .skill-group.is-visible .chips li { animation: chip-in 0.5s var(--ease-default) backwards; }
+  .js .skill-group.is-visible .chips li:nth-child(1) { animation-delay: 0.16s; }
+  .js .skill-group.is-visible .chips li:nth-child(2) { animation-delay: 0.20s; }
+  .js .skill-group.is-visible .chips li:nth-child(3) { animation-delay: 0.24s; }
+  .js .skill-group.is-visible .chips li:nth-child(4) { animation-delay: 0.28s; }
+  .js .skill-group.is-visible .chips li:nth-child(5) { animation-delay: 0.32s; }
+  .js .skill-group.is-visible .chips li:nth-child(6) { animation-delay: 0.36s; }
+  .js .skill-group.is-visible .chips li:nth-child(7) { animation-delay: 0.40s; }
+  .js .skill-group.is-visible .chips li:nth-child(8) { animation-delay: 0.44s; }
+  .js .skill-group.is-visible .chips li:nth-child(9) { animation-delay: 0.48s; }
+  .js .skill-group.is-visible .chips li:nth-child(10) { animation-delay: 0.52s; }
+  .js .skill-group.is-visible .chips li:nth-child(11) { animation-delay: 0.56s; }
+  .js .skill-group.is-visible .chips li:nth-child(12) { animation-delay: 0.60s; }
+  .js .skill-group.is-visible .chips li:nth-child(13) { animation-delay: 0.64s; }
+  .js .skill-group.is-visible .chips li:nth-child(14) { animation-delay: 0.68s; }
+  .js .skill-group.is-visible .chips li:nth-child(15) { animation-delay: 0.72s; }
+  .js .skill-group.is-visible .chips li:nth-child(16) { animation-delay: 0.76s; }
+
+  /* 移动端菜单展开 */
+  .js .nav-links.is-open { animation: menu-in 0.24s var(--ease-default); transform-origin: top center; }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+  @keyframes chip-in { from { opacity: 0; transform: translateY(8px); } }
+
+  /* 语言切换：正文先淡出再换字再淡入，避免文字突变 */
+  .panels { transition: opacity 0.16s var(--ease-gentle); }
+  .panels.is-lang-swap { opacity: 0.08; }
+
+  /* 主题切换：短暂的全站颜色过渡 */
+  .theme-fade, .theme-fade *, .theme-fade *::before, .theme-fade *::after {
+    transition: background-color 0.4s var(--ease-gentle), color 0.4s var(--ease-gentle),
+                border-color 0.4s var(--ease-gentle), fill 0.4s var(--ease-gentle),
+                stroke 0.4s var(--ease-gentle) !important;
+  }
+
+  /* 卡片：浮起时的柔和阴影已有；关于卡片轻微抬升 */
+  .about-card { transition: transform var(--duration-normal) var(--ease-default), box-shadow var(--duration-normal) var(--ease-gentle); }
+  .about-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-elevated); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress, .nav-indicator { display: none; }
+  .has-nav-indicator .nav-links a[aria-current="page"] { background-color: rgba(217, 119, 87, 0.14); }
+}
 
 /* ── 15. 响应式 ─────────────────────────────────────────────── */
 @media (max-width: 980px) {
