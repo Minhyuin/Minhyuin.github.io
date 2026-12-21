@@ -34,8 +34,7 @@
     'theme.toDark': 'Switch to dark theme',
 
     /* 首页 */
-    'hero.eyebrow': 'South China Normal University · Guangzhou',
-    'hero.lede': 'Personal homepage. Projects and code live on GitHub.',
+    'hero.greeting': 'Hello, welcome to my page — I\'m Mingyuan Yu.',
     'hero.quote': 'Through hardships, to the stars.',
     'hero.projects': 'View projects',
     'hero.photoAlt': 'Mingyuan Yu crouching in front of a robot',
