@@ -463,7 +463,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 /* 名字 + 人像：三列网格，名字错落在人像两侧 */
 .hero-stage {
   --hero-stroke: var(--color-accent-strong);
-  --photo-h: clamp(300px, 47vh, 470px);
+  --photo-h: clamp(260px, min(47vh, 42vw), 470px);
   --photo-w: calc(var(--photo-h) * 0.8);
   --name-size: min(calc(var(--photo-h) * 0.215), 8.6vw);
   width: 100%;
@@ -554,19 +554,37 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   color: var(--color-text-secondary);
   text-wrap: balance;
 }
-.hero-quote {
-  margin-top: var(--space-3);
+/* 箴言：像照片旁的编辑题注，贴着人像右上，不占介绍框 */
+.hero-proverb {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: start;
+  justify-self: start;
+  position: relative;
+  z-index: 3;
+  width: 0;                 /* 不参与列宽计算，整体居中不受影响 */
+  white-space: nowrap;
+  margin: calc(var(--photo-h) * 0.12) 0 0 clamp(18px, 2.2vw, 32px);
   font-family: var(--font-display);
   font-style: italic;
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   color: var(--color-text-primary);
 }
-.hero-quote-cn {
+.hero-proverb::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 1px;
+  margin-bottom: var(--space-3);
+  background: var(--color-accent-orange);
+}
+.hero-proverb-cn {
   display: block;
   margin-top: 2px;
   font-family: var(--font-display-cn);
   font-style: normal;
   font-size: var(--text-sm);
+  letter-spacing: 0.06em;
   color: var(--color-text-secondary);
 }
 .hero-actions {
@@ -581,10 +599,53 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 /* ── 9. 关于（非对称分栏 1 : 1.618 的倒数） ─────────────────── */
 .about-grid {
   display: grid;
-  grid-template-columns: 1.618fr 1fr;
-  gap: clamp(40px, 6vw, 88px);
+  grid-template-columns: minmax(240px, 360px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(40px, 6vw, 88px);
+  row-gap: var(--space-8);
   align-items: start;
 }
+.about-photo {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  position: relative;
+  margin: 0;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  isolation: isolate;
+  box-shadow: var(--shadow-elevated);
+  background-color: var(--color-bg-inverted);
+}
+.about-photo::after {
+  content: "";
+  position: absolute;
+  inset: 12px -12px -12px 12px;
+  border: 1px solid var(--color-accent-orange);
+  opacity: 0.55;
+  z-index: -1;
+  pointer-events: none;
+}
+.about-photo-crop { position: absolute; inset: 0; display: block; overflow: hidden; }
+.about-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.about-copy { grid-column: 2; grid-row: 1; }
+.about-card { grid-column: 2; grid-row: 2; }
+
+/* 首页 ⇄ 关于：共享人像飞行层（JS 创建，落地后移除） */
+.photo-flyer {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 90;              /* 低于顶栏（100） */
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: 0 0;
+  box-shadow: var(--shadow-elevated);
+  background-color: var(--color-bg-inverted);
+  will-change: transform;
+}
+.photo-flyer img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-flying [data-shared-photo] { visibility: hidden; }
+
 .about-copy h2 { margin-bottom: var(--space-6); }
 .about-copy p {
   max-width: 60ch;
@@ -922,6 +983,9 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   .js .hero-photo img { animation: hero-photo-settle 1.7s var(--ease-default) 0.22s backwards; }
   .js .hero-photo::after { animation: hero-fade 0.9s var(--ease-gentle) 1.0s backwards; }
   .js .hero::before { animation: hero-fade 1.4s var(--ease-gentle) 0s backwards; }
+  .js .about-photo::after { animation: hero-fade 0.9s var(--ease-gentle) 0.5s backwards; }
+  .js .hero-proverb { animation: hero-rise 0.8s var(--ease-default) 1.15s backwards; }
+  .js.photo-travel .hero-photo, .js.photo-travel .hero-photo img { animation: none; }
   .js .hero-intro { animation: hero-rise 0.8s var(--ease-default) 0.75s backwards; }
   .js .hero-intro > * { animation: hero-rise 0.8s var(--ease-default) backwards; }
   .js .hero-intro > :nth-child(1) { animation-delay: 0.9s; }
@@ -1009,9 +1073,29 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 /* ── 15. 响应式 ─────────────────────────────────────────────── */
 @media (max-width: 980px) {
   .about-grid, .footer-grid { grid-template-columns: 1fr; }
+  .about-grid { grid-template-rows: none; }
+  .about-photo { grid-column: 1; grid-row: auto; max-width: 320px; }
+  .about-copy, .about-card { grid-column: 1; grid-row: auto; }
 }
 
 @media (max-width: 860px) {
+  /* 平板：箴言移到人像左下，避免右侧溢出 */
+  .hero-proverb {
+    grid-column: 1; grid-row: 2;
+    align-self: end; justify-self: end;
+    width: auto;
+    margin: 0 var(--space-5) var(--space-2) 0;
+    font-size: var(--text-base);
+  }
+  .hero-proverb::before { margin-bottom: var(--space-2); }
+}
+
+/* 平板窄屏：英文导航更长，收紧顶栏间距避免主题按钮被挤出视口 */
+@media (min-width: 641px) and (max-width: 900px) {
+  .nav { gap: var(--space-2); }
+  .nav-links { gap: 0; }
+  .nav-links a { padding: var(--space-2) var(--space-3); }
+  .brand-name { font-size: var(--text-sm); white-space: nowrap; }
 }
 
 @media (max-width: 640px) {
@@ -1059,7 +1143,14 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
     font-size: var(--text-base);
   }
 
-  .hero-quote { font-size: var(--text-base); }
+  .hero-proverb {
+    grid-column: 1; grid-row: 3;
+    align-self: end; justify-self: start;
+    width: auto;
+    margin: 0 0 var(--space-2) 0;
+    font-size: var(--text-base);
+  }
+  .hero-proverb-cn { font-size: var(--text-xs); letter-spacing: 0; }
   .btn { width: 100%; justify-content: center; }
   .hero-actions { gap: var(--space-2); }
   .hero-actions .btn { flex: 1 1 0; min-width: 0; padding-inline: var(--space-4); }

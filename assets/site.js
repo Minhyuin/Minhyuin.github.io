@@ -150,6 +150,78 @@
     });
   }
 
+  /* ── 共享人像：首页 ⇄ 关于 的飞行过渡（FLIP） ──────────── */
+  var flyer = null;
+  var flyerAnim = null;
+  var flyerTimer = 0;
+
+  function endFlight() {
+    window.clearTimeout(flyerTimer);
+    flyerTimer = 0;
+    if (flyerAnim) {
+      try { flyerAnim.cancel(); } catch (e) { /* 忽略 */ }
+      flyerAnim = null;
+    }
+    if (flyer && flyer.parentNode) flyer.parentNode.removeChild(flyer);
+    flyer = null;
+    root.classList.remove('photo-flying');
+  }
+
+  function sharedPhoto(route) {
+    return panels[route] ? panels[route].querySelector('[data-shared-photo]') : null;
+  }
+
+  // 只在首页与关于之间飞；返回起点矩形（若上一次飞行未结束，从飞行层当前位置接力）
+  function flightStart(fromRoute, toRoute) {
+    var pair = (fromRoute === 'index' && toRoute === 'information') ||
+               (fromRoute === 'information' && toRoute === 'index');
+    if (!pair) return null;
+    var rect = null;
+    if (flyer) rect = flyer.getBoundingClientRect();
+    else {
+      var src = sharedPhoto(fromRoute);
+      if (src) rect = src.getBoundingClientRect();
+    }
+    return rect && rect.width > 0 ? rect : null;
+  }
+
+  // 忽略 transform（面板入场动画带位移）的目标位置：沿 offsetParent 累加
+  function layoutRect(el) {
+    var x = 0, y = 0, n = el;
+    while (n) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    return { left: x - window.scrollX, top: y - window.scrollY, width: el.offsetWidth, height: el.offsetHeight };
+  }
+
+  function startFlight(toRoute, from) {
+    var dst = sharedPhoto(toRoute);
+    var img = dst ? dst.querySelector('img') : null;
+    if (!from || !dst || !img || typeof document.body.animate !== 'function') return;
+    var to = layoutRect(dst);
+    if (!to.width) return;
+
+    flyer = document.createElement('div');
+    flyer.className = 'photo-flyer';
+    flyer.setAttribute('aria-hidden', 'true');
+    flyer.style.width = from.width + 'px';
+    flyer.style.height = from.height + 'px';
+    var clone = document.createElement('img');
+    clone.src = img.currentSrc || img.src;
+    clone.alt = '';
+    clone.decoding = 'sync';
+    flyer.appendChild(clone);
+    document.body.appendChild(flyer);
+    root.classList.add('photo-flying');
+    if (toRoute === 'index') root.classList.add('photo-travel');
+
+    var sx = to.width / from.width, sy = to.height / from.height;
+    flyerAnim = flyer.animate([
+      { transform: 'translate3d(' + from.left + 'px,' + from.top + 'px,0) scale(1,1)' },
+      { transform: 'translate3d(' + to.left + 'px,' + to.top + 'px,0) scale(' + sx + ',' + sy + ')' }
+    ], { duration: 720, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    flyerAnim.onfinish = endFlight;
+    flyerTimer = window.setTimeout(endFlight, 1400);   // 兜底：动画异常也不会留下浮层
+  }
+
   function clearPanelTransition() {
     transitionVersion += 1;
     window.clearTimeout(transitionTimer);
@@ -167,6 +239,8 @@
     opts = opts || {};
     activeRoute = route;
     root.setAttribute('data-route', route);
+    // 离开首页后才清掉「人像落地」标记，避免首页入场动画在可见时重放
+    if (route !== 'index') root.classList.remove('photo-travel');
     setNavState(route);
     closeMenu();
     scrollToTop();
@@ -186,6 +260,8 @@
       var fromIndex = ROUTES.indexOf(oldRoute);
       var toIndex = ROUTES.indexOf(route);
       var direction = toIndex >= fromIndex ? 'next' : 'prev';
+      var flightFrom = flightStart(oldRoute, route);
+      endFlight();
       clearPanelTransition();
 
       if (!mounted || motionReduced() || prefersReduced || !oldPanel || oldPanel === panel) {
@@ -204,6 +280,7 @@
       oldPanel.classList.add('panel-outgoing', 'panel-' + direction);
       panel.classList.add('panel-incoming', 'panel-' + direction);
       if (main) main.classList.add('is-transitioning');
+      startFlight(route, flightFrom);
       if (opts.focus) focusPanel(panel);
       revealPanel(panel);
 
@@ -214,6 +291,7 @@
       }, 520);
       mounted = true;
     } else if (opts.sameRoute) {
+      endFlight();
       clearPanelTransition();
       settleRoute(route, opts);
     } else {

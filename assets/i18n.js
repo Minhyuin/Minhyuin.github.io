@@ -34,7 +34,7 @@
     'theme.toDark': 'Switch to dark theme',
 
     /* 首页 */
-    'hero.greeting': 'Hello, welcome to my page — I\'m Mingyuan Yu.',
+    'hero.greeting': 'Hello, welcome to my personal homepage — I\'m Mingyuan Yu.',
     'hero.quote': 'Through hardships, to the stars.',
     'hero.projects': 'View projects',
     'hero.photoAlt': 'Mingyuan Yu crouching in front of a robot',
