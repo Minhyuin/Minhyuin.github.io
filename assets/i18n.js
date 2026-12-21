@@ -43,7 +43,7 @@
     'about.eyebrow': 'About',
     'about.title': 'Experience',
     'about.focusLabel': 'Focus',
-    'about.focusValue': 'Wheel-legged robotics · Embedded control · Reinforcement learning deployment',
+    'about.focusValue': 'Embedded Control · Embodied Intelligence · Robot Navigation · Agent Development',
     'about.locationLabel': 'Location',
     'about.locationValue': 'Guangdong · Guangzhou',
 

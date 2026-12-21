@@ -812,7 +812,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   cursor: pointer;
   border-radius: var(--radius-md);
 }
-.tl-gbtn .tl-dot { grid-column: 2; width: 8px; height: 8px; border: 0; background-color: var(--color-accent-orange); opacity: 0.8; }
+.tl-gbtn .tl-dot { grid-column: 2; width: 6px; height: 6px; border: 0; background-color: var(--color-text-secondary); opacity: 0.55; }
 .tl-glabel {
   grid-column: 3;
   display: inline-flex; align-items: center; gap: 8px;
@@ -831,6 +831,25 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 .tl-gbtn:hover .tl-glabel, .tl-gbtn:focus-visible .tl-glabel, .tl-gbtn[aria-expanded="true"] .tl-glabel { color: var(--color-accent-strong); }
 .tl-gbtn:hover .tl-dot, .tl-gbtn:focus-visible .tl-dot { transform: scale(1.5); opacity: 1; }
 .tl-gbtn:active { scale: 0.995; }
+
+/* 奖项档位色：金 / 银 / 铜（深浅主题各一组） */
+.tl-item--award { --tier: #9AA0A6; --tier-ink: var(--color-text-secondary); }
+.tl-tier-gold   { --tier: #D4A02A; --tier-ink: #8A6410; }
+.tl-tier-silver { --tier: #9AA7B4; --tier-ink: #5E6B78; }
+.tl-tier-bronze { --tier: #A9693F; --tier-ink: #8A4F2A; }
+:root[data-theme="dark"] .tl-tier-gold   { --tier: #E2B550; --tier-ink: #E2B550; }
+:root[data-theme="dark"] .tl-tier-silver { --tier: #C4CCD6; --tier-ink: #C4CCD6; }
+:root[data-theme="dark"] .tl-tier-bronze { --tier: #C27D55; --tier-ink: #C27D55; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tl-tier-gold   { --tier: #E2B550; --tier-ink: #E2B550; }
+  :root:not([data-theme="light"]) .tl-tier-silver { --tier: #C4CCD6; --tier-ink: #C4CCD6; }
+  :root:not([data-theme="light"]) .tl-tier-bronze { --tier: #C27D55; --tier-ink: #C27D55; }
+}
+.tl-item--award .tl-dot { width: 10px; height: 10px; background-color: var(--tier); }
+.is-interactive .tl-item--award .tl-row:hover .tl-dot,
+.is-interactive .tl-item--award .tl-row:focus-visible .tl-dot { background-color: var(--tier); }
+.is-interactive .tl-item--award .tl-row[aria-expanded="true"] .tl-dot { background-color: var(--tier); box-shadow: 0 0 0 4px color-mix(in srgb, var(--tier) 28%, transparent); }
+.tl-item--award .tl-date { color: var(--tier-ink); }
 @media (max-width: 640px) {
   .timeline { --tl-time: 4.4rem; --tl-gap: var(--space-3); --tl-node: 22px; }
   .tl-year { font-size: var(--text-lg); }
