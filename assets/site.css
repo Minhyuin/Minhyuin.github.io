@@ -282,7 +282,14 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   margin-right: auto;
   padding: var(--space-2) 0;
 }
-.brand-mark { width: 24px; height: 24px; color: var(--color-text-primary); }
+.brand-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  flex: none;
+}
 .brand-name {
   font-family: var(--font-heading);
   font-size: var(--text-md);
@@ -837,6 +844,14 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   .project-card a { min-height: 0; padding: var(--space-6); }
   .about-card { padding: var(--space-6); }
   .hero-watermark { opacity: 0.5; }
+}
+
+/* 窄屏：名字换成全名后收紧顶栏间距，避免主题按钮被挤到第二行 */
+@media (max-width: 420px) {
+  .nav { gap: 6px; }
+  .brand { gap: 6px; }
+  .brand-name { font-size: var(--text-sm); }
+  .lang-btn { min-width: 30px; padding: 0 6px; }
 }
 
 /* ── 16. 动效降级 ───────────────────────────────────────────── */

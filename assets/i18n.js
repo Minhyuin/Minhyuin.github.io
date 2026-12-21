@@ -14,8 +14,8 @@
   /* 英文词典（键名对应 HTML 中的 data-i18n / data-i18n-*） */
   var EN = {
     /* 页面元信息 */
-    'meta.title': 'Myuin — Personal Homepage',
-    'meta.description': 'Personal homepage of Myuin. Projects and code are on GitHub.',
+    'meta.title': 'Mingyuan Yu — Personal Homepage',
+    'meta.description': 'Personal homepage of Mingyuan Yu. Projects and code are on GitHub.',
     'meta.locale': 'en_US',
 
     /* 顶栏 / 导航 / 无障碍标签 */

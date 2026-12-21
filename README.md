@@ -1,6 +1,6 @@
 # minhyuin.github.io
 
-Myuin 的个人主页——手写的静态站点，没有框架和构建步骤，托管在 GitHub Pages 上。
+Mingyuan Yu 的个人主页——手写的静态站点，没有框架和构建步骤，托管在 GitHub Pages 上。
 
 ## 本地预览
 
