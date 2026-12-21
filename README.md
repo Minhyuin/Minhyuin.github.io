@@ -1,3 +1,28 @@
 # minhyuin.github.io
 
-Myuin 的个人主页
+Myuin 的个人主页——手写的静态站点，没有框架和构建步骤，托管在 GitHub Pages 上。
+
+## 本地预览
+
+在仓库根目录运行：
+
+```sh
+./scripts/preview.sh
+```
+
+脚本会从仓库根目录启动 `python3 -m http.server`，默认地址是 <http://localhost:4173/>。按 `Ctrl-C` 停止。
+
+临时换端口可以用环境变量或参数：
+
+```sh
+PORT=8080 ./scripts/preview.sh
+./scripts/preview.sh 8080
+```
+
+## 改动流程
+
+1. 在本地分支上改，不直接改 `main`，也不直接 push 到 `origin/main`。
+2. 本地预览确认效果，例如 <http://localhost:4173/#projects>。
+3. 等老大确认后，再提交 / 推送（push 前先征得同意）。
+
+页面是单页哈希路由，五个面板对应：`#index`（首页）、`#information`（关于）、`#projects`（项目）、`#skills`（技术栈）、`#contact`（联系）。
