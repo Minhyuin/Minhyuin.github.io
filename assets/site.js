@@ -1,7 +1,9 @@
 /* Myuin — 交互脚本
  * 1) 滚动入场（IntersectionObserver，尊重 prefers-reduced-motion）
- * 2) 深色 / 浅色主题切换（localStorage 持久化）
- * 3) 页脚年份
+ * 2) 哈希路由：单页面板切换 #index / #information / #projects / #skills / #contact
+ * 3) 深色 / 浅色主题切换（localStorage 持久化）
+ * 4) 移动端导航菜单
+ * 5) 页脚年份
  * 不依赖任何第三方库。
  */
 (function () {
@@ -10,8 +12,24 @@
   var root = document.documentElement;
   var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // 脚本已执行：取消 <head> 内联脚本里「site.js 加载失败」的兜底计时器
+  root.classList.add('js');
+  // 由路由统一管理切页后的滚动位置，避免浏览器恢复旧滚动位置盖掉 scrollToTop
+  if ('scrollRestoration' in history) {
+    try { history.scrollRestoration = 'manual'; } catch (e) { /* 忽略 */ }
+  }
+
   /* ── 1. 滚动入场 ────────────────────────────────────────── */
   var targets = document.querySelectorAll('.scroll-reveal');
+
+  function reveal(el) {
+    if (el.classList.contains('is-visible')) return;
+    // 同一屏内的元素错落 80ms 出现
+    var siblings = el.parentNode ? Array.prototype.slice.call(el.parentNode.children) : [];
+    var index = Math.min(Math.max(siblings.indexOf(el), 0), 6);
+    el.style.transitionDelay = (index * 80) + 'ms';
+    el.classList.add('is-visible');
+  }
 
   function revealAll() {
     targets.forEach(function (el) { el.classList.add('is-visible'); });
@@ -24,13 +42,8 @@
       var observer = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
-          var el = entry.target;
-          // 同一屏内的元素错落 80ms 出现
-          var siblings = Array.prototype.slice.call(el.parentNode.children);
-          var index = Math.min(siblings.indexOf(el), 6);
-          el.style.transitionDelay = (index * 80) + 'ms';
-          el.classList.add('is-visible');
-          observer.unobserve(el);
+          reveal(entry.target);
+          observer.unobserve(entry.target);
         });
       }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
 
@@ -41,7 +54,130 @@
     }
   }
 
-  /* ── 2. 主题切换 ────────────────────────────────────────── */
+  /* ── 2. 哈希路由面板 ────────────────────────────────────── */
+  var ROUTES = ['index', 'information', 'projects', 'skills', 'contact'];
+  var panels = {};
+  ROUTES.forEach(function (route) {
+    var el = document.querySelector('[data-panel="' + route + '"]');
+    if (el) panels[route] = el;
+  });
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
+  var skipLink = document.querySelector('.skip-link');
+  var activeRoute = '';
+  var mounted = false;
+
+  function isRoute(name) {
+    return ROUTES.indexOf(name) !== -1;
+  }
+
+  // 把 hash 规范化成已知路由；未知或空 hash 回退到 #index
+  function normalizeUrl(route) {
+    try {
+      history.replaceState(null, '', location.pathname + location.search + '#' + route);
+    } catch (e) {
+      location.hash = route;
+    }
+  }
+
+  function setNavState(route) {
+    navLinks.forEach(function (link) {
+      var target = link.getAttribute('href').slice(1);
+      if (target === route) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    // 跳转链接始终指向当前面板
+    if (skipLink) skipLink.setAttribute('href', '#' + route);
+  }
+
+  function scrollToTop() {
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    } catch (e) {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function focusPanel(panel) {
+    if (!panel) return;
+    try { panel.focus({ preventScroll: true }); }
+    catch (e) { panel.focus(); }
+  }
+
+  // 面板从 display:none 变为可见后，把视口内的入场元素揭示出来；
+  // 其余元素继续交给 IntersectionObserver 在滚动时揭示。
+  function revealPanel(panel) {
+    if (!panel) return;
+    var list = panel.querySelectorAll('.scroll-reveal');
+    if (!list.length) return;
+    if (prefersReduced || !('IntersectionObserver' in window)) {
+      list.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+    requestAnimationFrame(function () {
+      list.forEach(function (el) {
+        if (el.classList.contains('is-visible')) return;
+        var rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) reveal(el);
+      });
+    });
+  }
+
+  function showRoute(route, opts) {
+    opts = opts || {};
+    var panel = panels[route] || panels.index;
+    if (!panel) return;
+    var changed = activeRoute !== route || !mounted;
+
+    activeRoute = route;
+    root.setAttribute('data-route', route);
+    setNavState(route);
+    closeMenu();
+
+    if (changed) {
+      scrollToTop();
+      if (opts.focus) focusPanel(panel);
+      revealPanel(panel);
+    } else if (opts.sameRoute) {
+      // 点击当前路由链接 / 跳转链接：不切换面板，只回到顶部并聚焦
+      scrollToTop();
+      if (opts.focus) focusPanel(panel);
+    }
+    mounted = true;
+  }
+
+  function syncFromLocation(opts) {
+    var raw = location.hash.replace(/^#/, '');
+    var route = isRoute(raw) ? raw : 'index';
+    var fallback = raw !== route;
+    if (fallback) normalizeUrl(route);       // 规范化 URL，不新增历史记录
+    showRoute(route, {
+      focus: !!(opts && opts.focus),
+      sameRoute: fallback
+    });
+  }
+
+  // 浏览器前进 / 后退、手动改 hash、点击页内链接都会触发 hashchange
+  window.addEventListener('hashchange', function () {
+    syncFromLocation({ focus: true });
+  });
+
+  // 同路由链接不会触发 hashchange，这里拦截并做「回到顶部 + 聚焦」
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!link) return;
+    if (link.target && link.target !== '_self') return;
+    var href = link.getAttribute('href');
+    if (!href || href.charAt(0) !== '#') return;
+    var route = href.slice(1);
+    if (!isRoute(route)) return;
+    if (route === activeRoute) {
+      e.preventDefault();
+      showRoute(route, { focus: true, sameRoute: true });
+    }
+  });
+
+  /* ── 3. 主题切换 ────────────────────────────────────────── */
   var STORAGE_KEY = 'myuin-theme';
   var toggle = document.querySelector('.theme-toggle');
   var media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -75,7 +211,52 @@
     else if (media.addListener) media.addListener(onSystemChange);
   }
 
-  /* ── 3. 页脚年份 ────────────────────────────────────────── */
+  /* ── 4. 移动端导航菜单 ──────────────────────────────────── */
+  var navToggle = document.querySelector('.nav-toggle');
+  var navList = document.getElementById('nav-links');
+  var mobileQuery = window.matchMedia('(max-width: 640px)');
+
+  function setMenu(open, opts) {
+    if (!navToggle || !navList) return;
+    navList.classList.toggle('is-open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+    navToggle.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+    if (!open && opts && opts.refocus) navToggle.focus();
+  }
+
+  function closeMenu(opts) {
+    if (!navList || !navList.classList.contains('is-open')) return;
+    setMenu(false, opts);
+  }
+
+  if (navToggle && navList) {
+    navToggle.addEventListener('click', function () {
+      setMenu(navToggle.getAttribute('aria-expanded') !== 'true');
+    });
+    // 点击菜单外部关闭
+    document.addEventListener('click', function (e) {
+      if (!navList.classList.contains('is-open')) return;
+      if (navList.contains(e.target) || navToggle.contains(e.target)) return;
+      closeMenu();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && navList.classList.contains('is-open')) {
+        closeMenu({ refocus: true });
+      }
+    });
+    var onBreakpoint = function () {
+      if (!mobileQuery.matches) closeMenu();
+    };
+    if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', onBreakpoint);
+    else if (mobileQuery.addListener) mobileQuery.addListener(onBreakpoint);
+  }
+
+  /* ── 5. 页脚年份 ────────────────────────────────────────── */
   var year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
+
+  /* ── 启动 ───────────────────────────────────────────────── */
+  syncFromLocation({ focus: false });
+  // 初始化全部完成后标记就绪，避免内联脚本的兜底计时器误触发
+  root.setAttribute('data-panels-ready', '');
 })();

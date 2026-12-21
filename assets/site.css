@@ -73,6 +73,9 @@
   --max-width-prose:  680px;
   --max-width-layout: 1200px;
 
+  /* 顶栏高度：sticky 顶栏 min-height 68px + 1px 底边框 */
+  --header-height: 69px;
+
   /* 圆角 */
   --radius-sm: 4px; --radius-md: 8px; --radius-lg: 16px;
   --radius-xl: 24px; --radius-full: 9999px;
@@ -265,6 +268,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   border-bottom: 1px solid var(--color-border-subtle);
 }
 .nav {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-6);
@@ -295,6 +299,31 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
               background-color var(--duration-fast) var(--ease-gentle);
 }
 .nav-links a:hover { color: var(--color-text-primary); background-color: rgba(217, 119, 87, 0.1); }
+.nav-links a[aria-current="page"] {
+  color: var(--color-text-primary);
+  background-color: rgba(217, 119, 87, 0.14);
+  font-weight: 500;
+}
+
+/* 移动端菜单按钮（桌面隐藏，640px 以下由 .js 显示） */
+.nav-toggle {
+  display: none;
+  place-items: center;
+  width: 44px; height: 44px;
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  transition: color var(--duration-fast) var(--ease-gentle),
+              background-color var(--duration-fast) var(--ease-gentle);
+}
+.nav-toggle:hover,
+.nav-toggle[aria-expanded="true"] {
+  color: var(--color-text-primary);
+  background-color: rgba(217, 119, 87, 0.1);
+}
+.nav-toggle svg { width: 20px; height: 20px; }
+.nav-toggle .icon-close { display: none; }
+.nav-toggle[aria-expanded="true"] .icon-menu { display: none; }
+.nav-toggle[aria-expanded="true"] .icon-close { display: block; }
 
 .theme-toggle {
   display: grid;
@@ -619,7 +648,40 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 .fineprint a { color: var(--color-text-inv-dim); border-bottom: 1px solid var(--color-border-inv); }
 .fineprint a:hover { color: var(--color-accent-orange); }
 
-/* ── 13. 滚动入场 ───────────────────────────────────────────── */
+/* ── 13. 哈希路由面板 ───────────────────────────────────────── */
+/* 有 JS 时（html.js + data-route，由 <head> 内联脚本与 site.js 维护）：
+   只显示当前路由对应的面板；无 JS / 脚本加载失败时以下规则不生效，
+   所有面板按文档顺序堆叠可见，hash 链接仍可正常跳转。 */
+.js [data-panel] {
+  display: none;
+  min-height: calc(100vh - var(--header-height));
+  min-height: calc(100dvh - var(--header-height));
+}
+.js[data-route="index"] [data-panel="index"],
+.js[data-route="information"] [data-panel="information"],
+.js[data-route="projects"] [data-panel="projects"],
+.js[data-route="skills"] [data-panel="skills"],
+.js[data-route="contact"] [data-panel="contact"] {
+  display: block;
+  animation: panel-in var(--duration-normal) var(--ease-default) both;
+}
+/* 首页与联系页内容较少：铺满视口并垂直居中 */
+.js[data-route="index"] [data-panel="index"],
+.js[data-route="contact"] [data-panel="contact"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+@keyframes panel-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 面板由 JS 程序聚焦（tabindex="-1"）时不显示大焦点框 */
+.panel:focus,
+.panel:focus-visible { outline: none; }
+
+/* ── 14. 滚动入场 ───────────────────────────────────────────── */
 /* 只在 JS 可用时（html.js，由 <head> 内联脚本添加）隐藏元素：
    脚本被禁用或加载失败时，内容保持默认可见，不会整片透明。 */
 .js .scroll-reveal {
@@ -629,7 +691,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 }
 .js .scroll-reveal.is-visible { opacity: 1; transform: none; }
 
-/* ── 14. 响应式 ─────────────────────────────────────────────── */
+/* ── 15. 响应式 ─────────────────────────────────────────────── */
 @media (max-width: 980px) {
   .about-grid, .footer-grid { grid-template-columns: 1fr; }
 }
@@ -642,7 +704,48 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 @media (max-width: 640px) {
   :root { --text-2xl: 1.75rem; --text-3xl: 2.25rem; }
   .nav { gap: var(--space-3); }
-  .nav-links { display: none; }
+
+  /* 无 JS 时导航链接折成第二行，保持可用、不溢出 */
+  .nav { flex-wrap: wrap; }
+  .nav-links {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    padding-bottom: var(--space-2);
+  }
+  .nav-links a { padding: var(--space-2) var(--space-3); }
+
+  /* 有 JS 时收进菜单按钮；点击展开为下拉卡片 */
+  .js .nav-toggle { display: grid; }
+  .js .nav-links { display: none; }
+  .js .nav-links.is-open {
+    display: flex;
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    left: var(--space-4);
+    right: var(--space-4);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 2px;
+    width: auto;
+    padding: var(--space-2);
+    background-color: var(--color-bg-overlay);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-elevated);
+    z-index: 120;
+  }
+  .js .nav-links.is-open a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+  }
+
   .hero { padding-top: 56px; }
   .hero-quote { font-size: var(--text-base); }
   .btn { width: 100%; justify-content: center; }
@@ -653,7 +756,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   .hero-watermark { opacity: 0.5; }
 }
 
-/* ── 15. 动效降级 ───────────────────────────────────────────── */
+/* ── 16. 动效降级 ───────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
@@ -661,12 +764,14 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .js[data-route] [data-panel] { animation: none; }
   .scroll-reveal { opacity: 1; transform: none; }
 }
 
-/* ── 16. 打印 ───────────────────────────────────────────────── */
+/* ── 17. 打印 ───────────────────────────────────────────────── */
 @media print {
   .site-header, .theme-toggle, .hero-watermark, .hero-mark { display: none; }
   .scroll-reveal { opacity: 1; transform: none; }
   .section-dark, .site-footer { background: none; color: #000; }
+  .js [data-panel] { display: block !important; min-height: 0; animation: none; }
 }

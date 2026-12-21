@@ -326,10 +326,10 @@
       // 尺寸变化很大时重新采样，让点阵密度保持一致
       var big = Math.abs(w - lastW) / lastW > 0.3;
       layout();
-      if (big && build()) {
-        layout();
-        if (still) draw();
-      }
+      if (big && build()) layout();
+      // 减少动效模式下重新布局会清空画布，需要立刻重绘；
+      // 面板从隐藏变为可见时也靠这里补上正确的尺寸。
+      if (still) draw();
     }).observe(wrap);
   } else {
     window.addEventListener('resize', function () { if (n) layout(); });

@@ -17,15 +17,28 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
 <script>
-  /* 1) 标记 JS 可用：滚动入场动画只在有 JS 时启用，
-        否则脚本被禁用/加载失败时页面会整片透明。
-     2) 防 FOUC：在首屏绘制前应用已保存的主题 */
+  /* 1) 标记 JS 可用：滚动入场动画与面板切换只在有 JS 时启用，
+        否则脚本被禁用/加载失败时页面保持全部内容可见。
+     2) 首屏绘制前按 hash 标记路由，深链接不会先闪一下首页。
+     3) 防 FOUC：在首屏绘制前应用已保存的主题 */
   (function () {
-    document.documentElement.classList.add('js');
+    var root = document.documentElement;
+    root.classList.add('js');
+    try {
+      var hash = location.hash.slice(1);
+      var known = { index: 1, information: 1, projects: 1, skills: 1, contact: 1 };
+      root.setAttribute('data-route', known[hash] ? hash : 'index');
+    } catch (e) { /* 忽略 */ }
     try {
       var t = localStorage.getItem('myuin-theme');
-      if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+      if (t === 'dark' || t === 'light') root.setAttribute('data-theme', t);
     } catch (e) { /* 隐私模式下忽略 */ }
+    /* 兜底：site.js 若未能加载/执行，2 秒后退回无 JS 模式（所有面板顺序显示） */
+    window.setTimeout(function () {
+      if (root.hasAttribute('data-panels-ready')) return;
+      root.classList.remove('js');
+      root.removeAttribute('data-route');
+    }, 2000);
   })();
 </script>
 
@@ -38,11 +51,11 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"></noscript>
 </head>
 <body>
-<a class="skip-link" href="#main">跳到主内容</a>
+<a class="skip-link" href="#index">跳到主内容</a>
 
 <header class="site-header">
   <nav class="nav page-container" aria-label="主导航">
-    <a class="brand" href="#top">
+    <a class="brand" href="#index">
       <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <circle cx="12" cy="4.6" r="2.3" fill="none" stroke="currentColor" stroke-width="1.6"/>
         <path d="M12 6.9v6.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
@@ -52,8 +65,18 @@
       <span class="brand-name">Myuin</span>
     </a>
 
-    <ul class="nav-links">
-      <li><a href="#about">关于</a></li>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="打开导航菜单">
+      <svg class="icon-menu" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#index">首页</a></li>
+      <li><a href="#information">关于</a></li>
       <li><a href="#projects">项目</a></li>
       <li><a href="#skills">技术栈</a></li>
       <li><a href="#contact">联系</a></li>
@@ -73,14 +96,14 @@
   </nav>
 </header>
 
-<main id="main">
+<main id="main" class="panels">
 
   <!-- ═══════════ Hero ═══════════ -->
-  <section class="hero" id="top">
+  <section class="hero panel" id="index" data-panel="index" tabindex="-1" aria-labelledby="index-title">
     <div class="hero-inner page-container">
       <div class="hero-copy">
         <p class="eyebrow scroll-reveal">华南师范大学 · 广州</p>
-        <h1 class="hero-title scroll-reveal">Myuin</h1>
+        <h1 class="hero-title scroll-reveal" id="index-title">Myuin</h1>
         <p class="hero-lede scroll-reveal">
           个人主页。项目与代码都放在 GitHub 上。
         </p>
@@ -108,11 +131,11 @@
   </section>
 
   <!-- ═══════════ 关于 ═══════════ -->
-  <section class="section section-raised" id="about">
+  <section class="section section-raised panel" id="information" data-panel="information" tabindex="-1" aria-labelledby="information-title">
     <div class="page-container about-grid">
       <div class="about-copy">
         <p class="eyebrow scroll-reveal">关于</p>
-        <h2 class="scroll-reveal">这个页面</h2>
+        <h2 class="scroll-reveal" id="information-title">这个页面</h2>
         <p class="scroll-reveal">
           手写的静态站点——没有框架，没有构建步骤，托管在 GitHub Pages 上。
         </p>
@@ -147,11 +170,11 @@
   </section>
 
   <!-- ═══════════ 项目 ═══════════ -->
-  <section class="section section-dark" id="projects">
+  <section class="section section-dark panel" id="projects" data-panel="projects" tabindex="-1" aria-labelledby="projects-title">
     <div class="page-container">
       <header class="section-head">
         <p class="eyebrow scroll-reveal">项目</p>
-        <h2 class="scroll-reveal">在做的东西</h2>
+        <h2 class="scroll-reveal" id="projects-title">在做的东西</h2>
       </header>
 
       <ul class="project-grid">
@@ -244,11 +267,11 @@
   </section>
 
   <!-- ═══════════ 技术栈 ═══════════ -->
-  <section class="section" id="skills">
+  <section class="section panel" id="skills" data-panel="skills" tabindex="-1" aria-labelledby="skills-title">
     <div class="page-container">
       <header class="section-head">
         <p class="eyebrow scroll-reveal">技术栈</p>
-        <h2 class="scroll-reveal">用过的工具</h2>
+        <h2 class="scroll-reveal" id="skills-title">用过的工具</h2>
         <p class="section-sub scroll-reveal">按「从板子到策略」的顺序排列。</p>
       </header>
 
@@ -293,34 +316,34 @@
     </div>
   </section>
 
+  <!-- ═══════════ 联系 / 页脚 ═══════════ -->
+  <footer class="site-footer panel" id="contact" data-panel="contact" tabindex="-1" aria-labelledby="contact-title">
+    <div class="page-container footer-grid">
+      <div class="footer-cta">
+        <p class="eyebrow scroll-reveal">联系</p>
+        <h2 class="scroll-reveal" id="contact-title">一起把东西<br>做出来</h2>
+        <p class="scroll-reveal">对轮腿机器人、嵌入式调试或者 sim2real 有想法，欢迎来 GitHub 上聊。</p>
+        <a class="btn btn-primary scroll-reveal" href="https://github.com/Minhyuin" target="_blank" rel="noopener">
+          在 GitHub 上找我<span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="footer-meta">
+        <ul class="footer-links">
+          <li><a href="https://github.com/Minhyuin" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://github.com/Minhyuin?tab=repositories" target="_blank" rel="noopener">全部仓库</a></li>
+          <li><a href="#index">回到顶部</a></li>
+        </ul>
+        <p class="fineprint">
+          © <span id="year">2026</span> Myuin · 由 GitHub Pages 托管<br>
+          设计规范参考 <a href="https://github.com/TartSlayer/anthropic-style-cn" target="_blank" rel="noopener">anthropic-style-cn</a>；
+          字体 Lora / Poppins / JetBrains Mono 依 SIL OFL 1.1 授权
+        </p>
+      </div>
+    </div>
+  </footer>
+
 </main>
-
-<!-- ═══════════ 联系 / 页脚 ═══════════ -->
-<footer class="site-footer" id="contact">
-  <div class="page-container footer-grid">
-    <div class="footer-cta">
-      <p class="eyebrow scroll-reveal">联系</p>
-      <h2 class="scroll-reveal">一起把东西<br>做出来</h2>
-      <p class="scroll-reveal">对轮腿机器人、嵌入式调试或者 sim2real 有想法，欢迎来 GitHub 上聊。</p>
-      <a class="btn btn-primary scroll-reveal" href="https://github.com/Minhyuin" target="_blank" rel="noopener">
-        在 GitHub 上找我<span class="arrow" aria-hidden="true">↗</span>
-      </a>
-    </div>
-
-    <div class="footer-meta">
-      <ul class="footer-links">
-        <li><a href="https://github.com/Minhyuin" target="_blank" rel="noopener">GitHub</a></li>
-        <li><a href="https://github.com/Minhyuin?tab=repositories" target="_blank" rel="noopener">全部仓库</a></li>
-        <li><a href="#top">回到顶部</a></li>
-      </ul>
-      <p class="fineprint">
-        © <span id="year">2026</span> Myuin · 由 GitHub Pages 托管<br>
-        设计规范参考 <a href="https://github.com/TartSlayer/anthropic-style-cn" target="_blank" rel="noopener">anthropic-style-cn</a>；
-        字体 Lora / Poppins / JetBrains Mono 依 SIL OFL 1.1 授权
-      </p>
-    </div>
-  </div>
-</footer>
 
 <script src="assets/site.js" defer></script>
 <script src="assets/particles.js" defer></script>
