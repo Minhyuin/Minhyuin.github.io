@@ -25,7 +25,7 @@ PORT=8080 ./scripts/preview.sh
 2. 本地预览确认效果，例如 <http://localhost:4173/#projects>。
 3. 等老大确认后，再提交 / 推送（push 前先征得同意）。
 
-页面是单页哈希路由，五个面板对应：`#index`（首页）、`#information`（关于）、`#projects`（项目）、`#skills`（技术栈）、`#contact`（联系）；滚轮在面板边界可切换到相邻面板，长内容会先正常滚动。
+页面是单页哈希路由，三个面板对应：`#index`（首页）、`#information`（关于）、`#projects`（项目）；未知哈希（包括旧的 `#skills`、`#contact`）会回退到 `#index`。滚轮在面板边界可在三个面板间切换（到首尾停住），长内容会先正常滚动。页脚是页面底部的窄条，不属于路由。
 
 ## 多语言
 

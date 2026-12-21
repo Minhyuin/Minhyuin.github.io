@@ -27,7 +27,7 @@
     root.classList.add('js');
     try {
       var hash = location.hash.slice(1);
-      var known = { index: 1, information: 1, projects: 1, skills: 1, contact: 1 };
+      var known = { index: 1, information: 1, projects: 1 };
       root.setAttribute('data-route', known[hash] ? hash : 'index');
     } catch (e) { /* 忽略 */ }
     try {
@@ -82,8 +82,6 @@
       <li><a href="#index" data-i18n="nav.home">首页</a></li>
       <li><a href="#information" data-i18n="nav.about">关于</a></li>
       <li><a href="#projects" data-i18n="nav.projects">项目</a></li>
-      <li><a href="#skills" data-i18n="nav.skills">技术栈</a></li>
-      <li><a href="#contact" data-i18n="nav.contact">联系</a></li>
     </ul>
 
     <div class="lang-switch" role="group" aria-label="语言" data-i18n-aria-label="lang.label">
@@ -522,84 +520,18 @@
     </div>
   </section>
 
-  <!-- ═══════════ 技术栈 ═══════════ -->
-  <section class="section panel" id="skills" data-panel="skills" tabindex="-1" aria-labelledby="skills-title">
-    <div class="page-container">
-      <header class="section-head">
-        <p class="eyebrow scroll-reveal" data-i18n="skills.eyebrow">技术栈</p>
-        <h2 class="scroll-reveal" id="skills-title" data-i18n="skills.title">用过的工具</h2>
-        <p class="section-sub scroll-reveal" data-i18n="skills.sub">按「从板子到策略」的顺序排列。</p>
-      </header>
-
-      <div class="skill-grid">
-        <article class="skill-group scroll-reveal">
-          <h3><span class="skill-index">01</span><span data-i18n="skills.g1">嵌入式与实时系统</span></h3>
-          <ul class="chips">
-            <li>STM32H723</li>
-            <li>FreeRTOS</li>
-            <li>Keil MDK</li>
-            <li>J-Link</li>
-            <li>GDB</li>
-            <li>SEGGER SystemView</li>
-            <li data-i18n="skills.chipSerial">CAN / 串口通信</li>
-          </ul>
-        </article>
-
-        <article class="skill-group scroll-reveal">
-          <h3><span class="skill-index">02</span><span data-i18n="skills.g2">机器人控制与学习</span></h3>
-          <ul class="chips">
-            <li>ROS 2</li>
-            <li data-i18n="skills.chipRL">强化学习</li>
-            <li>Sim2Sim</li>
-            <li>Sim2Real</li>
-            <li data-i18n="skills.chipLocomotion">轮腿 / 足式运动控制</li>
-            <li data-i18n="skills.chipDynamics">动力学建模</li>
-          </ul>
-        </article>
-
-        <article class="skill-group scroll-reveal">
-          <h3><span class="skill-index">03</span><span data-i18n="skills.g3">仿真与工具链</span></h3>
-          <ul class="chips">
-            <li>MATLAB / Simulink</li>
-            <li>Python</li>
-            <li>C / C++</li>
-            <li>Git</li>
-            <li data-i18n="skills.chipAgent">Agent Skill 开发</li>
-            <li>Linux / Windows</li>
-          </ul>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═══════════ 联系 / 页脚 ═══════════ -->
-  <footer class="site-footer panel" id="contact" data-panel="contact" tabindex="-1" aria-labelledby="contact-title">
-    <div class="page-container footer-grid">
-      <div class="footer-cta">
-        <p class="eyebrow scroll-reveal" data-i18n="contact.eyebrow">联系</p>
-        <h2 class="scroll-reveal" id="contact-title" data-i18n="contact.title">一起把东西<br>做出来</h2>
-        <p class="scroll-reveal" data-i18n="contact.body">对轮腿机器人、嵌入式调试或者 sim2real 有想法，欢迎来 GitHub 上聊。</p>
-        <a class="btn btn-primary scroll-reveal" href="https://github.com/Minhyuin" target="_blank" rel="noopener">
-          <span data-i18n="contact.cta">在 GitHub 上找我</span><span class="arrow" aria-hidden="true">↗</span>
-        </a>
-      </div>
-
-      <div class="footer-meta">
-        <ul class="footer-links">
-          <li><a href="https://github.com/Minhyuin" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="https://github.com/Minhyuin?tab=repositories" target="_blank" rel="noopener" data-i18n="footer.allRepos">全部仓库</a></li>
-          <li><a href="#index" data-i18n="footer.top">回到顶部</a></li>
-        </ul>
-        <p class="fineprint">
-          © <span id="year">2026</span> Mingyuan Yu · <span data-i18n="footer.hosted">由 GitHub Pages 托管</span><br>
-          <span data-i18n="footer.credits">设计规范参考 <a href="https://github.com/TartSlayer/anthropic-style-cn" target="_blank" rel="noopener">anthropic-style-cn</a>；字体 Lora / Poppins / JetBrains Mono 依 SIL OFL 1.1 授权</span>
-        </p>
-      </div>
-    </div>
-  </footer>
-
 </main>
 
+<footer class="site-footer">
+  <div class="page-container footer-inner">
+    <p class="fineprint">© <span id="year">2026</span> Mingyuan Yu · <span data-i18n="footer.hosted">由 GitHub Pages 托管</span></p>
+    <ul class="footer-links">
+      <li><a href="https://github.com/Minhyuin" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="#index" data-i18n="footer.top">回到顶部</a></li>
+    </ul>
+    <p class="fineprint footer-credits" data-i18n="footer.credits">设计规范参考 <a href="https://github.com/TartSlayer/anthropic-style-cn" target="_blank" rel="noopener">anthropic-style-cn</a>；字体 Lora / Poppins / JetBrains Mono 依 SIL OFL 1.1 授权</p>
+  </div>
+</footer>
 <!-- 词典与首屏翻译：同步加载，在首屏绘制前把已保存语言应用到 DOM -->
 <script src="assets/i18n.js"></script>
 <script src="assets/site.js" defer></script>

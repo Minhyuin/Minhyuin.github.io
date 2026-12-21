@@ -24,8 +24,6 @@
     'nav.home': 'Home',
     'nav.about': 'About',
     'nav.projects': 'Projects',
-    'nav.skills': 'Skills',
-    'nav.contact': 'Contact',
     'nav.open': 'Open navigation menu',
     'nav.close': 'Close navigation menu',
     'lang.label': 'Language',
@@ -140,25 +138,8 @@
     'projects.tagSimulation': 'Simulation',
     'projects.tagEmbedded': 'Embedded',
 
-    /* 技术栈 */
-    'skills.eyebrow': 'Tech stack',
-    'skills.title': "Tools I've used",
-    'skills.sub': 'Arranged from the board up to the policy.',
-    'skills.g1': 'Embedded & real-time systems',
-    'skills.g2': 'Robot control & learning',
-    'skills.g3': 'Simulation & toolchain',
-    'skills.chipSerial': 'CAN / serial communication',
-    'skills.chipRL': 'Reinforcement learning',
-    'skills.chipLocomotion': 'Wheel-legged / legged motion control',
-    'skills.chipDynamics': 'Dynamics modeling',
-    'skills.chipAgent': 'Agent Skill development',
 
-    /* 联系 / 页脚 */
-    'contact.eyebrow': 'Contact',
-    'contact.title': "Let's build things<br>together",
-    'contact.body': 'Have ideas about wheel-legged robotics, embedded debugging, or sim2real? Happy to chat on GitHub.',
-    'contact.cta': 'Find me on GitHub',
-    'footer.allRepos': 'All repositories',
+    /* 页脚 */
     'footer.top': 'Back to top',
     'footer.hosted': 'Hosted on GitHub Pages',
     'footer.credits': 'Design guidelines reference <a href="https://github.com/TartSlayer/anthropic-style-cn" target="_blank" rel="noopener">anthropic-style-cn</a>; fonts Lora / Poppins / JetBrains Mono are licensed under SIL OFL 1.1'

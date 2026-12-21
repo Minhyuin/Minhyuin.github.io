@@ -1,6 +1,6 @@
 /* Myuin — 交互脚本
  * 1) 滚动入场（IntersectionObserver，尊重 prefers-reduced-motion）
- * 2) 哈希路由：单页面板切换 #index / #information / #projects / #skills / #contact
+ * 2) 哈希路由：单页面板切换 #index / #information / #projects（三个面板）
  * 3) 滚轮切换面板（面板内容先自然滚动）
  * 4) 深色 / 浅色主题切换（localStorage 持久化）
  * 5) 移动端导航菜单
@@ -79,7 +79,7 @@
   }
 
   /* ── 2. 哈希路由面板 ────────────────────────────────────── */
-  var ROUTES = ['index', 'information', 'projects', 'skills', 'contact'];
+  var ROUTES = ['index', 'information', 'projects'];
   var panels = {};
   ROUTES.forEach(function (route) {
     var el = document.querySelector('[data-panel="' + route + '"]');
@@ -722,9 +722,17 @@
   placeIndicator();
   updateScroll();
 
-  /* ── 7. 页脚年份 ────────────────────────────────────────── */
+  /* ── 7. 页脚年份 + 页脚高度（面板最小高度据此扣除） ────────── */
   var year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
+  var siteFooter = document.querySelector('.site-footer');
+  function syncFooterHeight() {
+    if (siteFooter) root.style.setProperty('--footer-height', siteFooter.offsetHeight + 'px');
+  }
+  syncFooterHeight();
+  window.addEventListener('resize', syncFooterHeight);
+  document.addEventListener('myuin:langchange', syncFooterHeight);
+  if ('ResizeObserver' in window && siteFooter) new ResizeObserver(syncFooterHeight).observe(siteFooter);
 
   /* ── 启动 ───────────────────────────────────────────────── */
   syncFromLocation({ focus: false });
