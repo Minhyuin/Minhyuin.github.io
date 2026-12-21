@@ -646,66 +646,123 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 }
 .about-profile dd { font-size: var(--text-base); line-height: var(--leading-cn-snug); }
 
-/* 经历时间线：左侧时间、中间刻线与节点、右侧内容 */
-.timeline { --tl-time: 6rem; --tl-gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
+/* 经历时间线：折叠态只显示 logo 节点；点击节点展开详情。
+   默认（无 JS / 脚本失败）：竖向列表，详情全部可见。
+   JS 初始化后加 .is-interactive：桌面横向刻线 + 单张详情卡，手机竖向手风琴。 */
+.timeline {
+  --tile: 64px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
 .tl-item {
   position: relative;
   display: grid;
-  grid-template-columns: var(--tl-time) minmax(0, 1fr);
-  column-gap: calc(var(--tl-gap) * 2 + 12px);
-  padding-bottom: clamp(24px, 4vh, 40px);
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "node tick" "node detail";
+  column-gap: var(--space-5);
+  align-items: start;
+  padding-bottom: var(--space-8);
 }
 .tl-item:last-child { padding-bottom: 0; }
-/* 节点 */
+.tl-node { grid-area: node; }
+.tl-tick {
+  display: none;                 /* 静态态详情里已有日期，刻度只在交互态显示 */
+  grid-area: tick;
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary);
+}
+.tl-detail { grid-area: detail; padding-top: var(--space-2); min-width: 0; }
+.tl-detail[hidden] { display: none; }
+/* 无 JS 时的竖线 */
 .tl-item::before {
   content: "";
   position: absolute;
-  top: 0.5em;
-  left: calc(var(--tl-time) + var(--tl-gap));
-  width: 12px; height: 12px;
-  box-sizing: border-box;
-  border: 2px solid var(--color-accent-orange);
-  border-radius: 50%;
-  background-color: var(--color-bg-raised);
-  z-index: 1;
-  transition: background-color var(--duration-normal) var(--ease-gentle),
-              transform var(--duration-normal) var(--ease-default);
-}
-/* 刻线 */
-.tl-item::after {
-  content: "";
-  position: absolute;
-  top: calc(0.5em + 12px);
-  bottom: calc(-0.5em);
-  left: calc(var(--tl-time) + var(--tl-gap) + 5.5px);
+  left: calc(var(--tile) / 2);
+  top: var(--tile);
+  bottom: 0;
   width: 1px;
   background: var(--color-border-strong);
-  opacity: 0.55;
-  transform-origin: top;
+  opacity: 0.5;
 }
-.tl-item:last-child::after { display: none; }
-.tl-item:hover::before,
-.tl-item:focus-within::before,
-.tl-item-latest::before { background-color: var(--color-accent-orange); }
-.tl-item:hover::before { transform: scale(1.2); }
+.tl-item:last-child::before { display: none; }
 
-.tl-time {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
-  line-height: 1.2;
+/* 节点：统一的浅色圆角底片，深浅主题下 logo 都清晰 */
+.tl-node {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--tile);
+  height: var(--tile);
+  padding: 0 12px;
+  background-color: #FDFCF8;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  cursor: default;
+  transition: transform var(--duration-normal) var(--ease-default),
+              border-color var(--duration-normal) var(--ease-gentle),
+              box-shadow var(--duration-normal) var(--ease-gentle);
 }
-.tl-year { font-family: var(--font-display); font-size: var(--text-2xl); font-variant-numeric: lining-nums; letter-spacing: -0.01em; }
-.tl-month {
-  margin-top: 2px;
+.tl-logos { display: inline-flex; align-items: center; gap: 8px; }
+.tl-node img { display: block; height: 36px; width: auto; max-width: 44px; object-fit: contain; }
+.tl-badge {
+  position: absolute;
+  top: -6px; left: -6px;
+  width: 18px; height: 18px;
+  fill: var(--color-accent-strong);
+  filter: drop-shadow(0 0 0 #FDFCF8);
+  border: 2px solid var(--color-bg-raised);
+  border-radius: 50%;
+  box-sizing: content-box;
+}
+/* 可点击提示：右下角的小 + ，展开时旋转成 × */
+.tl-toggle { display: none; }
+.is-interactive .tl-node { cursor: pointer; }
+.is-interactive .tl-tick { display: block; }
+.is-interactive .tl-toggle {
+  display: block;
+  position: absolute;
+  right: -6px; bottom: -6px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background-color: var(--color-accent-strong);
+  border: 2px solid var(--color-bg-raised);
+  box-sizing: content-box;
+  transition: transform var(--duration-normal) var(--ease-default);
+}
+.is-interactive .tl-toggle::before,
+.is-interactive .tl-toggle::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 8px; height: 1.5px;
+  margin: -0.75px 0 0 -4px;
+  background: #fff;
+  border-radius: 1px;
+}
+.is-interactive .tl-toggle::after { transform: rotate(90deg); }
+.is-interactive .tl-node:hover { transform: translateY(-2px); border-color: var(--color-accent-orange); box-shadow: var(--shadow-elevated); }
+.is-interactive .tl-node:active { transform: translateY(0) scale(0.97); }
+.is-interactive .tl-node[aria-expanded="true"] { border-color: var(--color-accent-orange); box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.28), var(--shadow-card); }
+.is-interactive .tl-node[aria-expanded="true"] .tl-toggle { transform: rotate(45deg); }
+.tl-node:disabled { opacity: 1; }
+
+/* 详情内容 */
+.tl-date {
+  margin-bottom: var(--space-1);
   font-family: var(--font-heading);
   font-size: var(--text-xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--color-text-secondary);
 }
-.tl-body { min-width: 0; padding-top: 0.2em; }
 .tl-title {
   font-family: var(--font-heading-cn);
   font-size: var(--text-md);
@@ -726,6 +783,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   line-height: var(--leading-cn-normal);
   color: var(--color-text-secondary);
 }
+.tl-desc:has(.tl-now) { margin-top: var(--space-2); }
 .tl-now {
   display: inline-block;
   padding: 1px var(--space-3);
@@ -735,6 +793,68 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   font-size: var(--text-xs);
   letter-spacing: 0.06em;
   color: var(--color-accent-ink);
+}
+
+/* 交互态·桌面：横向刻线，节点等分，选中的详情显示在刻线下方的一张卡片里 */
+@media (min-width: 761px) {
+  .timeline.is-interactive {
+    display: flex;
+    min-height: 17rem;            /* 预留详情卡高度，展开收起不挪动页面其它内容 */
+  }
+  .timeline.is-interactive::before {
+    content: "";
+    position: absolute;
+    left: 10%; right: 10%;
+    top: calc(var(--tile) / 2);
+    height: 1px;
+    background: var(--color-border-strong);
+    opacity: 0.55;
+    transform-origin: left;
+  }
+  .is-interactive .tl-item {
+    position: static;           /* 让详情卡相对整条时间线定位 */
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0;
+  }
+  .is-interactive .tl-item::before { display: none; }
+  .is-interactive .tl-tick { align-self: auto; }
+  .is-interactive .tl-detail {
+    position: absolute;
+    left: 0; right: 0;
+    top: calc(var(--tile) + 2.6rem);
+    padding: var(--space-5) var(--space-6);
+    background-color: var(--color-bg-overlay);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+  .is-interactive .tl-detail::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: calc(var(--caret, 50%) - 6px);
+    width: 12px; height: 12px;
+    background-color: var(--color-bg-overlay);
+    border-left: 1px solid var(--color-border-subtle);
+    border-top: 1px solid var(--color-border-subtle);
+    transform: rotate(45deg);
+  }
+}
+/* 交互态·手机：竖向手风琴，刻线在节点中心下方 */
+@media (max-width: 760px) {
+  .timeline { --tile: 56px; }
+  .tl-item { column-gap: var(--space-4); }
+  .tl-node { min-width: var(--tile); padding: 0 8px; }
+  .tl-node img { height: 30px; max-width: 36px; }
+  .tl-item::before { left: calc(var(--tile) / 2); }
+  .tl-detail { padding-top: 0; }
+  .is-interactive .tl-item { grid-template-areas: "node tick" "line detail"; }
+  .is-interactive .tl-detail { grid-column: 2; padding-top: var(--space-2); padding-bottom: var(--space-2); }
 }
 
 /* 首页 ⇄ 关于：共享人像飞行层（JS 创建，落地后移除） */
@@ -1122,11 +1242,15 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
                 stroke 0.4s var(--ease-gentle) !important;
   }
 
-  /* 时间线：刻线自上而下画出，节点弹出；随条目入场 */
-  .js .tl-item.is-visible::after { animation: tl-line 0.9s var(--ease-default) 0.15s backwards; }
-  .js .tl-item.is-visible::before { animation: tl-node 0.5s var(--ease-default) backwards; }
-  @keyframes tl-line { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-  @keyframes tl-node { from { transform: scale(0.3); opacity: 0; } }
+  /* 时间线：横向刻线画出；详情展开淡入 */
+  @media (min-width: 761px) {
+    .js .timeline.is-interactive::before { animation: tl-line-x 1s var(--ease-default) 0.2s backwards; }
+  }
+  .js .tl-item.is-visible .tl-node { animation: tl-node 0.5s var(--ease-default) backwards; }
+  .tl-detail:not([hidden]) { animation: tl-detail-in 0.32s var(--ease-default); }
+  @keyframes tl-line-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes tl-node { from { transform: scale(0.6); opacity: 0; } }
+  @keyframes tl-detail-in { from { opacity: 0; transform: translateY(6px); } }
 }
 @media (prefers-reduced-motion: reduce) {
   .scroll-progress, .nav-indicator { display: none; }
@@ -1160,17 +1284,6 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   .nav-links { gap: 0; }
   .nav-links a { padding: var(--space-2) var(--space-3); }
   .brand-name { font-size: var(--text-sm); white-space: nowrap; }
-}
-
-@media (max-width: 640px) {
-  .timeline { --tl-time: 0px; --tl-gap: 0px; }
-  .tl-item { grid-template-columns: minmax(0, 1fr); padding-left: 28px; row-gap: 2px; }
-  .tl-item::before { left: 0; top: 0.55em; }
-  .tl-item::after { left: 5.5px; top: calc(0.55em + 12px); }
-  .tl-time { flex-direction: row; align-items: baseline; gap: var(--space-2); text-align: left; }
-  .tl-year { font-size: var(--text-xl); }
-  .tl-month { margin: 0; }
-  .tl-body { padding-top: 0; }
 }
 
 @media (max-width: 640px) {
