@@ -982,7 +982,6 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   justify-content: space-between;
   gap: var(--space-1) var(--space-6);
 }
-.footer-credits { flex-basis: 100%; }
 .footer-links { display: flex; flex-wrap: wrap; gap: var(--space-5); }
 .footer-links a {
   position: relative;

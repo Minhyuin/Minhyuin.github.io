@@ -141,8 +141,6 @@
 
     /* 页脚 */
     'footer.top': 'Back to top',
-    'footer.hosted': 'Hosted on GitHub Pages',
-    'footer.credits': 'Design guidelines reference <a href="https://github.com/TartSlayer/anthropic-style-cn" target="_blank" rel="noopener">anthropic-style-cn</a>; fonts Lora / Poppins / JetBrains Mono are licensed under SIL OFL 1.1'
   };
 
   var textItems = [];
