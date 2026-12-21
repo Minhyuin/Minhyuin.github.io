@@ -15,6 +15,10 @@
   var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var i18n = window.MYUIN_I18N || null;
 
+  function motionReduced() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
   // 动态文案：英文取词典，中文走内联兜底；词典缺失时始终显示中文
   function msg(key, zhFallback) {
     var value = i18n ? i18n.t(key) : null;
@@ -72,8 +76,11 @@
   });
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
   var skipLink = document.querySelector('.skip-link');
+  var main = document.querySelector('main.panels');
   var activeRoute = '';
   var mounted = false;
+  var transitionTimer = 0;
+  var transitionVersion = 0;
 
   function isRoute(name) {
     return ROUTES.indexOf(name) !== -1;
@@ -131,27 +138,76 @@
     });
   }
 
+  function clearPanelTransition() {
+    transitionVersion += 1;
+    window.clearTimeout(transitionTimer);
+    transitionTimer = 0;
+    if (main) main.classList.remove('is-transitioning');
+    ROUTES.forEach(function (route) {
+      if (!panels[route]) return;
+      panels[route].classList.remove(
+        'panel-outgoing', 'panel-incoming', 'panel-next', 'panel-prev'
+      );
+    });
+  }
+
+  function settleRoute(route, opts) {
+    opts = opts || {};
+    activeRoute = route;
+    root.setAttribute('data-route', route);
+    setNavState(route);
+    closeMenu();
+    scrollToTop();
+    if (opts.focus) focusPanel(panels[route] || panels.index);
+    revealPanel(panels[route] || panels.index);
+  }
+
   function showRoute(route, opts) {
     opts = opts || {};
     var panel = panels[route] || panels.index;
     if (!panel) return;
     var changed = activeRoute !== route || !mounted;
 
-    activeRoute = route;
-    root.setAttribute('data-route', route);
-    setNavState(route);
-    closeMenu();
-
     if (changed) {
+      var oldRoute = activeRoute || route;
+      var oldPanel = panels[oldRoute] || null;
+      var fromIndex = ROUTES.indexOf(oldRoute);
+      var toIndex = ROUTES.indexOf(route);
+      var direction = toIndex >= fromIndex ? 'next' : 'prev';
+      clearPanelTransition();
+
+      if (!mounted || motionReduced() || prefersReduced || !oldPanel || oldPanel === panel) {
+        settleRoute(route, opts);
+        mounted = true;
+        return;
+      }
+
+      activeRoute = route;
+      root.setAttribute('data-route', route);
+      setNavState(route);
+      closeMenu();
       scrollToTop();
+
+      var version = transitionVersion;
+      oldPanel.classList.add('panel-outgoing', 'panel-' + direction);
+      panel.classList.add('panel-incoming', 'panel-' + direction);
+      if (main) main.classList.add('is-transitioning');
       if (opts.focus) focusPanel(panel);
       revealPanel(panel);
+
+      transitionTimer = window.setTimeout(function () {
+        if (version !== transitionVersion) return;
+        clearPanelTransition();
+        settleRoute(route, opts);
+      }, 520);
+      mounted = true;
     } else if (opts.sameRoute) {
-      // 点击当前路由链接 / 跳转链接：不切换面板，只回到顶部并聚焦
-      scrollToTop();
-      if (opts.focus) focusPanel(panel);
+      clearPanelTransition();
+      settleRoute(route, opts);
+    } else {
+      clearPanelTransition();
+      settleRoute(route, opts);
     }
-    mounted = true;
   }
 
   function syncFromLocation(opts) {
@@ -274,7 +330,7 @@
   /* ── 5. 滚轮切换面板 ─────────────────────────────────────── */
   var WHEEL_THRESHOLD = 80;
   var WHEEL_IDLE_DELAY = 180;
-  var WHEEL_COOLDOWN = 700;
+  var WHEEL_COOLDOWN = 560;
   var wheelDelta = 0;
   var wheelDirection = 0;
   var wheelLocked = false;

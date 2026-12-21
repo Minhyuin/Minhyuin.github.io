@@ -84,6 +84,7 @@
   --ease-default: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-gentle:  cubic-bezier(0.4, 0, 0.2, 1);
   --duration-fast: 150ms; --duration-normal: 250ms; --duration-slow: 400ms;
+  --duration-panel-out: 220ms; --duration-panel-in: 520ms;
 
   /* 阴影（暖色调统一） */
   --shadow-card:     0 2px 12px rgba(20, 20, 19, 0.07);
@@ -694,7 +695,6 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 .js[data-route="skills"] [data-panel="skills"],
 .js[data-route="contact"] [data-panel="contact"] {
   display: block;
-  animation: panel-in var(--duration-normal) var(--ease-default) both;
 }
 /* 首页与联系页内容较少：铺满视口并垂直居中 */
 .js[data-route="index"] [data-panel="index"],
@@ -703,9 +703,61 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   flex-direction: column;
   justify-content: center;
 }
-@keyframes panel-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* 面板切换：同一短暂网格行内叠放新旧面板，避免高度闪动与空白。
+   旧面板先浅出，新面板再从行进方向的小偏移进入。 */
+.js .panels.is-transitioning {
+  display: grid;
+}
+.js .panels.is-transitioning [data-panel] {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+.js .panels.is-transitioning [data-panel].panel-outgoing,
+.js .panels.is-transitioning [data-panel].panel-incoming {
+  display: block;
+}
+.js .panels.is-transitioning [data-panel="index"].panel-outgoing,
+.js .panels.is-transitioning [data-panel="index"].panel-incoming,
+.js .panels.is-transitioning [data-panel="contact"].panel-outgoing,
+.js .panels.is-transitioning [data-panel="contact"].panel-incoming {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.js .panels.is-transitioning [data-panel].panel-incoming {
+  z-index: 2;
+}
+.js .panels.is-transitioning [data-panel].panel-outgoing {
+  z-index: 1;
+  pointer-events: none;
+}
+.panel-outgoing.panel-next {
+  animation: panel-out-next var(--duration-panel-out) var(--ease-gentle) both;
+}
+.panel-outgoing.panel-prev {
+  animation: panel-out-prev var(--duration-panel-out) var(--ease-gentle) both;
+}
+.panel-incoming.panel-next {
+  animation: panel-in-next var(--duration-panel-in) var(--ease-default) both;
+}
+.panel-incoming.panel-prev {
+  animation: panel-in-prev var(--duration-panel-in) var(--ease-default) both;
+}
+@keyframes panel-out-next {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-10px); }
+}
+@keyframes panel-out-prev {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(10px); }
+}
+@keyframes panel-in-next {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes panel-in-prev {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* 面板由 JS 程序聚焦（tabindex="-1"）时不显示大焦点框 */
@@ -795,7 +847,12 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .js[data-route] [data-panel] { animation: none; }
+  .js[data-route] [data-panel],
+  .js .panels.is-transitioning [data-panel] {
+    animation: none;
+  }
+  .js .panels.is-transitioning { display: block; }
+  .js .panels.is-transitioning [data-panel].panel-outgoing { display: none; }
   .scroll-reveal { opacity: 1; transform: none; }
 }
 
