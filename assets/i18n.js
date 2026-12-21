@@ -41,15 +41,23 @@
 
     /* 关于 */
     'about.eyebrow': 'About',
-    'about.title': 'This page',
-    'about.body': 'A hand-written static site — no framework, no build step, hosted on GitHub Pages.',
-    'about.card': 'Profile',
+    'about.title': 'Experience',
     'about.focusLabel': 'Focus',
     'about.focusValue': 'Wheel-legged robotics · Embedded control · Reinforcement learning deployment',
-    'about.platformLabel': 'Platform',
     'about.locationLabel': 'Location',
     'about.locationValue': 'Guangdong · Guangzhou',
-    'about.mottoLabel': 'Motto',
+
+    /* 经历时间线 */
+    'tl.m10': 'Oct',
+    'tl.m11': 'Nov',
+    'tl.now': 'Present',
+    'tl.2023.title': 'Began undergraduate studies',
+    'tl.2023.desc': 'School of Information and Optoelectronic Science and Engineering, South China Normal University',
+    'tl.2023-10.title': 'Joined the South China Normal University <a href="https://github.com/SCNU-PIONEER" target="_blank" rel="noopener">PIONEER Robotics Team<span class="arrow" aria-hidden="true">↗</span></a>',
+    'tl.2024-10.title': 'Became Vice Captain of the PIONEER Robotics Team',
+    'tl.2026-10.title': 'Joined the <a href="https://pairslab.github.io/" target="_blank" rel="noopener">Physical AI and Robotic Systems Lab<span class="arrow" aria-hidden="true">↗</span></a> at HKUST (Guangzhou) as an R&amp;D Intern',
+    'tl.2026-11.title': 'Confirmed recommendation for postgraduate study at the same college',
+    'tl.2026-11.desc': 'Academic master\'s programme · School of Information and Optoelectronic Science and Engineering, South China Normal University',
 
     /* 项目 */
     'projects.eyebrow': 'Projects',

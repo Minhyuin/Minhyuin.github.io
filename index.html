@@ -150,39 +150,59 @@
         </span>
       </figure>
 
-      <div class="about-copy">
-        <p class="eyebrow scroll-reveal" data-i18n="about.eyebrow">关于</p>
-        <h2 class="scroll-reveal" id="information-title" data-i18n="about.title">这个页面</h2>
-        <p class="scroll-reveal" data-i18n="about.body">
-          手写的静态站点——没有框架，没有构建步骤，托管在 GitHub Pages 上。
-        </p>
+      <div class="about-main">
+        <header class="about-head">
+          <p class="eyebrow scroll-reveal" data-i18n="about.eyebrow">关于</p>
+          <h2 class="scroll-reveal" id="information-title" data-i18n="about.title">经历</h2>
+        </header>
+
+        <ol class="timeline">
+          <li class="tl-item scroll-reveal">
+            <time class="tl-time" datetime="2023"><span class="tl-year">2023</span></time>
+            <div class="tl-body">
+              <h3 class="tl-title" data-i18n="tl.2023.title">就读本科</h3>
+              <p class="tl-desc" data-i18n="tl.2023.desc">华南师范大学 信息光电子科技学院</p>
+            </div>
+          </li>
+          <li class="tl-item scroll-reveal">
+            <time class="tl-time" datetime="2023-10"><span class="tl-year">2023</span><span class="tl-month" data-i18n="tl.m10">10 月</span></time>
+            <div class="tl-body">
+              <h3 class="tl-title" data-i18n="tl.2023-10.title">加入华南师范大学 <a href="https://github.com/SCNU-PIONEER" target="_blank" rel="noopener">PIONEER 机器人战队<span class="arrow" aria-hidden="true">↗</span></a></h3>
+            </div>
+          </li>
+          <li class="tl-item scroll-reveal">
+            <time class="tl-time" datetime="2024-10"><span class="tl-year">2024</span><span class="tl-month" data-i18n="tl.m10">10 月</span></time>
+            <div class="tl-body">
+              <h3 class="tl-title" data-i18n="tl.2024-10.title">担任 PIONEER 机器人战队副队长</h3>
+            </div>
+          </li>
+          <li class="tl-item scroll-reveal">
+            <time class="tl-time" datetime="2026-10"><span class="tl-year">2026</span><span class="tl-month" data-i18n="tl.m10">10 月</span></time>
+            <div class="tl-body">
+              <h3 class="tl-title" data-i18n="tl.2026-10.title">作为 R&amp;D Intern 加入香港科技大学（广州） <a href="https://pairslab.github.io/" target="_blank" rel="noopener">Physical AI and Robotic Systems Lab<span class="arrow" aria-hidden="true">↗</span></a></h3>
+              <p class="tl-desc"><span class="tl-now" data-i18n="tl.now">至今</span></p>
+            </div>
+          </li>
+          <li class="tl-item tl-item-latest scroll-reveal">
+            <time class="tl-time" datetime="2026-11"><span class="tl-year">2026</span><span class="tl-month" data-i18n="tl.m11">11 月</span></time>
+            <div class="tl-body">
+              <h3 class="tl-title" data-i18n="tl.2026-11.title">确认保送至本院继续深造</h3>
+              <p class="tl-desc" data-i18n="tl.2026-11.desc">学术型硕士研究生 · 华南师范大学 信息光电子科技学院</p>
+            </div>
+          </li>
+        </ol>
       </div>
 
-      <aside class="about-card scroll-reveal">
-        <h3 class="card-title" data-i18n="about.card">名片</h3>
-        <dl class="card-list">
-          <div>
-            <dt>ID</dt>
-            <dd>Minhyuin / Mingyuan Yu</dd>
-          </div>
-          <div>
-            <dt data-i18n="about.focusLabel">方向</dt>
-            <dd data-i18n="about.focusValue">轮腿机器人 · 嵌入式电控 · 强化学习部署</dd>
-          </div>
-          <div>
-            <dt data-i18n="about.platformLabel">平台</dt>
-            <dd>STM32H723 · FreeRTOS · ROS 2 · MATLAB</dd>
-          </div>
-          <div>
-            <dt data-i18n="about.locationLabel">所在地</dt>
-            <dd data-i18n="about.locationValue">广东 · 广州</dd>
-          </div>
-          <div>
-            <dt data-i18n="about.mottoLabel">座右铭</dt>
-            <dd lang="en" class="serif">Per aspera, ad astra.</dd>
-          </div>
-        </dl>
-      </aside>
+      <dl class="about-profile scroll-reveal">
+        <div>
+          <dt data-i18n="about.focusLabel">方向</dt>
+          <dd data-i18n="about.focusValue">轮腿机器人 · 嵌入式电控 · 强化学习部署</dd>
+        </div>
+        <div>
+          <dt data-i18n="about.locationLabel">所在地</dt>
+          <dd data-i18n="about.locationValue">广东 · 广州</dd>
+        </div>
+      </dl>
     </div>
   </section>
 
