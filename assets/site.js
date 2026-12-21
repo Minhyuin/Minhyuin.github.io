@@ -43,6 +43,7 @@
     // 同一屏内的元素错落 80ms 出现
     var siblings = el.parentNode ? Array.prototype.slice.call(el.parentNode.children) : [];
     var index = Math.min(Math.max(siblings.indexOf(el), 0), 6);
+    if (el.classList.contains('tl-item')) index = index % 3;
     el.style.transitionDelay = (index * 80) + 'ms';
     el.classList.add('is-visible');
     // 入场完成后清掉内联延迟，免得它拖慢之后的悬停过渡
@@ -682,6 +683,29 @@
         if (!wasOpen) {
           tlSetOpen(item, true);
         }
+      });
+    });
+    // 奖项分组：默认折叠，点击分组行才展开
+    var groupBtns = Array.prototype.slice.call(timeline.querySelectorAll('.tl-gbtn'));
+    function tlSetGroup(btn, open) {
+      btn.setAttribute('aria-expanded', String(open));
+      (btn.getAttribute('aria-controls') || '').split(' ').forEach(function (id, i) {
+        var li = document.getElementById(id);
+        if (!li) return;
+        li.classList.toggle('is-collapsed', !open);
+        if (open) {
+          li.style.animationDelay = (i * 35) + 'ms';
+          li.classList.add('is-visible');
+        } else {
+          li.style.animationDelay = '';
+          tlSetOpen(li, false);
+        }
+      });
+    }
+    groupBtns.forEach(function (btn) {
+      tlSetGroup(btn, false);
+      btn.addEventListener('click', function () {
+        tlSetGroup(btn, btn.getAttribute('aria-expanded') !== 'true');
       });
     });
     // Esc 收起并把焦点留在节点上
