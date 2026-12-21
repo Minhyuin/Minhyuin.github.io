@@ -387,65 +387,133 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 .hero {
   position: relative;
   overflow: hidden;
-  padding-top: clamp(72px, 10vw, 140px);
-  padding-bottom: clamp(48px, 6vw, 88px);
-  /* 背景技法 A + B：径向晕染 + 噪点纹理，制造氛围与深度 */
+  padding-top: clamp(28px, 4.5vh, 56px);
+  padding-bottom: clamp(40px, 6vh, 72px);
   background-image:
-    radial-gradient(ellipse 70% 55% at 12% 4%, rgba(217, 119, 87, 0.10) 0%, transparent 62%),
-    radial-gradient(ellipse 55% 45% at 88% 78%, rgba(106, 155, 204, 0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 50% 30%, rgba(217, 119, 87, 0.09) 0%, transparent 65%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
   background-color: var(--color-bg-base);
 }
-.hero-inner {
-  position: relative;
-  z-index: 1;            /* 压住描边水印，内容永远在上面 */
-  display: grid;
-  /* 非对称两栏：文字宽、标志窄，右侧留白比左侧多 */
-  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
-  gap: clamp(28px, 4.5vw, 64px);
-  align-items: center;
-}
-.hero-copy { min-width: 0; }
-/* 头像加载失败时粒子脚本会给内层加 .no-mark，退回单栏，不留空列 */
-.hero-inner.no-mark { grid-template-columns: minmax(0, 1fr); }
-
-/* 粒子标志：静止时先显示原图，粒子就绪后淡出交给 canvas */
-.hero-mark {
-  position: relative;
-  width: 100%;
-  max-width: 460px;
-  margin-left: auto;
-  aspect-ratio: 1 / 1;
-  isolation: isolate;
-}
-.hero-mark-img,
-.particle-canvas {
+/* 细网格线：四条竖线，与参考的网格底纹呼应 */
+.hero::before {
+  content: "";
   position: absolute;
   inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to right, var(--color-border-subtle) 1px, transparent 1px);
+  background-size: 25% 100%;
+  background-position: 12.5% 0;
+  opacity: 0.8;
+}
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(24px, 4vh, 44px);
+}
+
+/* 深色主题下描边用强调色本体，对比度更足 */
+:root[data-theme="dark"] .hero-stage { --hero-stroke: var(--color-accent-orange); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hero-stage { --hero-stroke: var(--color-accent-orange); }
+}
+
+/* 名字 + 人像：三列网格，名字错落在人像两侧 */
+.hero-stage {
+  --hero-stroke: var(--color-accent-strong);
+  --photo-h: clamp(300px, 47vh, 470px);
+  --photo-w: calc(var(--photo-h) * 0.8);
+  --name-size: min(calc(var(--photo-h) * 0.245), 9.4vw);
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr var(--photo-w) 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+.hero-name { display: contents; font-size: inherit; }
+.hero-first, .hero-last {
+  font-family: var(--font-display);
+  font-size: var(--name-size);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  min-width: 0;
+}
+.hero-first {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  justify-self: end;
+  align-self: end;
+  margin-right: calc(var(--photo-w) * 0.97);
+  margin-bottom: -0.06em;
+  z-index: 1;
+  color: var(--color-text-primary);
+}
+.hero-last {
+  grid-column: 2 / 4;
+  grid-row: 2;
+  justify-self: start;
+  align-self: end;
+  margin-left: calc(var(--photo-w) * 0.8);
+  margin-bottom: -0.1em;
+  z-index: 3;
+  color: transparent;
+  font-size: calc(var(--name-size) * 1.2);
+  -webkit-text-stroke: 1.75px var(--hero-stroke);
+  paint-order: stroke fill;
+}
+.hero-photo {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  z-index: 2;
+  margin: 0;
+  width: var(--photo-w);
+  aspect-ratio: 4 / 5;
+  position: relative;
+  box-shadow: var(--shadow-elevated);
+  background-color: var(--color-bg-inverted);
+}
+.hero-photo::after {
+  /* 错位的细边框，编辑感 */
+  content: "";
+  position: absolute;
+  inset: 12px -12px -12px 12px;
+  border: 1px solid var(--color-accent-orange);
+  opacity: 0.55;
+  z-index: -1;
+  pointer-events: none;
+}
+.hero-photo img {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: 62% 30%;
 }
-.hero-mark-img {
-  object-fit: contain;
-  z-index: 1;
-  transition: opacity 480ms var(--ease-default);
-}
-.hero-mark.is-live .hero-mark-img { opacity: 0; }
-.particle-canvas { touch-action: pan-y; }
 
-.hero-title { margin-bottom: var(--space-6); }
+/* 介绍块：居中，两个方正按钮并排 */
+.hero-intro {
+  width: min(100%, 640px);
+  padding: clamp(20px, 3vh, 32px) clamp(16px, 3vw, 40px);
+  text-align: center;
+  border-top: 1px solid var(--color-border-default);
+  border-bottom: 1px solid var(--color-border-default);
+  background-color: color-mix(in srgb, var(--color-bg-raised) 70%, transparent);
+}
+.hero-intro .eyebrow { margin-bottom: var(--space-3); }
 .hero-lede {
   max-width: 46ch;
+  margin-inline: auto;
   font-family: var(--font-body-cn);
   font-size: var(--text-md);
   line-height: var(--leading-cn-normal);
   color: var(--color-text-secondary);
+  text-wrap: balance;
 }
 .hero-quote {
-  margin-top: var(--space-6);
-  padding-left: var(--space-5);
-  border-left: 2px solid var(--color-accent-orange);
+  margin-top: var(--space-3);
   font-family: var(--font-display);
   font-style: italic;
   font-size: var(--text-md);
@@ -453,31 +521,20 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 }
 .hero-quote-cn {
   display: block;
-  margin-top: var(--space-1);
+  margin-top: 2px;
   font-family: var(--font-display-cn);
   font-style: normal;
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
-.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-8); }
-
-/* 描边水印（突破网格的装饰） */
-.hero-watermark {
-  position: absolute;
-  right: -2vw;
-  bottom: -0.18em;
-  font-family: var(--font-display);
-  font-size: clamp(4rem, 14vw, 11rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1px var(--color-border-default);
-  opacity: 0.75;
-  pointer-events: none;
-  user-select: none;
+.hero-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
 }
+.hero-actions .btn { border-radius: var(--radius-sm); min-width: 148px; justify-content: center; }
+
 
 /* ── 9. 关于（非对称分栏 1 : 1.618 的倒数） ─────────────────── */
 .about-grid {
@@ -787,8 +844,6 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 }
 
 @media (max-width: 860px) {
-  .hero-inner { grid-template-columns: minmax(0, 1fr); }
-  .hero-mark { max-width: 360px; margin: var(--space-8) auto 0; }
 }
 
 @media (max-width: 640px) {
@@ -836,14 +891,39 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
     font-size: var(--text-base);
   }
 
-  .hero { padding-top: 56px; }
   .hero-quote { font-size: var(--text-base); }
   .btn { width: 100%; justify-content: center; }
-  .hero-actions { flex-direction: column; align-items: stretch; }
-  .hero-mark { max-width: 260px; }
+  .hero-actions { gap: var(--space-2); }
+  .hero-actions .btn { flex: 1 1 0; min-width: 0; padding-inline: var(--space-4); }
+  .hero { padding-top: 20px; }
+  .hero-inner { gap: 20px; }
+  .hero-intro { padding-block: 18px; }
+  .hero-intro .eyebrow { margin-bottom: var(--space-2); letter-spacing: 0.1em; }
+  .hero-actions { margin-top: var(--space-4); }
+  .hero::before { background-size: 50% 100%; background-position: 25% 0; }
+  /* 手机：名字上、人像中、姓氏描边压在人像右下 */
+  .hero-stage {
+    --photo-w: min(56vw, 240px);
+    --name-size: 17.5vw;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    justify-items: center;
+  }
+  .hero-first {
+    grid-column: 1; grid-row: 1;
+    justify-self: start;
+    margin: 0 0 -0.12em;
+    z-index: 3;
+  }
+  .hero-photo { grid-column: 1; grid-row: 2; }
+  .hero-last {
+    grid-column: 1; grid-row: 3;
+    justify-self: end;
+    margin: -0.45em 0 0 0;
+    position: relative;
+  }
   .project-card a { min-height: 0; padding: var(--space-6); }
   .about-card { padding: var(--space-6); }
-  .hero-watermark { opacity: 0.5; }
 }
 
 /* 窄屏：名字换成全名后收紧顶栏间距，避免主题按钮被挤到第二行 */
@@ -873,7 +953,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 
 /* ── 17. 打印 ───────────────────────────────────────────────── */
 @media print {
-  .site-header, .theme-toggle, .hero-watermark, .hero-mark { display: none; }
+  .site-header, .theme-toggle, .hero::before { display: none; }
   .scroll-reveal { opacity: 1; transform: none; }
   .section-dark, .site-footer { background: none; color: #000; }
   .js [data-panel] { display: block !important; min-height: 0; animation: none; }

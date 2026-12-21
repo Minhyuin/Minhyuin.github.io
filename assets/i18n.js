@@ -38,6 +38,7 @@
     'hero.lede': 'Personal homepage. Projects and code live on GitHub.',
     'hero.quote': 'Through hardships, to the stars.',
     'hero.projects': 'View projects',
+    'hero.photoAlt': 'Mingyuan Yu crouching in front of a robot',
 
     /* 关于 */
     'about.eyebrow': 'About',
@@ -117,6 +118,14 @@
         attr: 'aria-label',
         key: el.getAttribute('data-i18n-aria-label'),
         value: el.getAttribute('aria-label') || ''
+      });
+    });
+    document.querySelectorAll('[data-i18n-alt]').forEach(function (el) {
+      attrItems.push({
+        el: el,
+        attr: 'alt',
+        key: el.getAttribute('data-i18n-alt'),
+        value: el.getAttribute('alt') || ''
       });
     });
     document.querySelectorAll('[data-i18n-content]').forEach(function (el) {
