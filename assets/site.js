@@ -659,10 +659,9 @@
   /* 经历时间线：折叠为 logo 节点，点击展开详情（一次一个） */
   var timeline = document.querySelector('.timeline');
   var tlItems = timeline ? Array.prototype.slice.call(timeline.querySelectorAll('.tl-item')) : [];
-  var tlTick = false;
 
   function tlSetOpen(item, open) {
-    var btn = item.querySelector('.tl-node');
+    var btn = item.querySelector('.tl-row');
     var detail = item.querySelector('.tl-detail');
     if (!btn || !detail) return;
     btn.setAttribute('aria-expanded', String(open));
@@ -670,26 +669,10 @@
     item.classList.toggle('is-open', open);
   }
 
-  function tlPlaceCaret() {
-    tlTick = false;
-    if (!timeline) return;
-    var open = timeline.querySelector('.tl-item.is-open');
-    if (!open) return;
-    var tr = timeline.getBoundingClientRect();
-    var r = open.getBoundingClientRect();
-    if (r.width) timeline.style.setProperty('--caret', Math.round(r.left - tr.left + r.width / 2) + 'px');
-  }
-
-  function tlScheduleCaret() {
-    if (tlTick) return;
-    tlTick = true;
-    window.requestAnimationFrame(tlPlaceCaret);
-  }
-
   if (timeline && tlItems.length) {
     timeline.classList.add('is-interactive');
     tlItems.forEach(function (item) {
-      var btn = item.querySelector('.tl-node');
+      var btn = item.querySelector('.tl-row');
       if (!btn) return;
       btn.disabled = false;
       tlSetOpen(item, false);
@@ -698,7 +681,6 @@
         tlItems.forEach(function (other) { tlSetOpen(other, false); });
         if (!wasOpen) {
           tlSetOpen(item, true);
-          tlPlaceCaret();
         }
       });
     });
@@ -708,11 +690,9 @@
       var open = timeline.querySelector('.tl-item.is-open');
       if (!open) return;
       tlSetOpen(open, false);
-      var b = open.querySelector('.tl-node');
+      var b = open.querySelector('.tl-row');
       if (b) b.focus();
     });
-    window.addEventListener('resize', tlScheduleCaret);
-    document.addEventListener('myuin:langchange', tlScheduleCaret);
   }
 
   placeIndicator();

@@ -49,11 +49,8 @@
 
     /* 经历时间线 */
     'tl.now': 'Present',
-    'tl.d2023': '2023',
-    'tl.d2023-10': 'Oct 2023',
-    'tl.d2024-10': 'Oct 2024',
-    'tl.d2026-10': 'Oct 2026',
-    'tl.d2026-11': 'Nov 2026',
+    'tl.m10': 'Oct',
+    'tl.m11': 'Nov',
     'tl.aria.1': '2023 · Began undergraduate studies',
     'tl.aria.2': 'Oct 2023 · Joined the PIONEER Robotics Team',
     'tl.aria.3': 'Oct 2024 · Became Vice Captain of the PIONEER Robotics Team',
@@ -62,6 +59,7 @@
     'tl.1.title': 'Began undergraduate studies',
     'tl.1.desc': 'School of Information and Optoelectronic Science and Engineering, SCNU',
     'tl.2.title': 'Joined the <a href="https://github.com/SCNU-PIONEER" target="_blank" rel="noopener">PIONEER Robotics Team<span class="arrow" aria-hidden="true">↗</span></a>',
+    'tl.2.desc': 'Joined the team as a core technical member, working on robot hardware, embedded software, and motion-control algorithm development.',
     'tl.3.title': 'Became Vice Captain of the PIONEER Robotics Team',
     'tl.4.title': 'Joined the <a href="https://pairslab.github.io/" target="_blank" rel="noopener">Physical AI and Robotic Systems Lab<span class="arrow" aria-hidden="true">↗</span></a> at HKUST(GZ) as an R&amp;D Intern',
     'tl.5.title': 'Confirmed recommendation for postgraduate study at the same college',
