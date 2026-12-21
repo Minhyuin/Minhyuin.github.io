@@ -9,4 +9,3 @@ Used only to identify the organisations in the About timeline. All marks belong 
 | pioneer.png | https://github.com/SCNU-PIONEER organisation avatar (resized) |
 | pairs.png | https://pairslab.github.io/brand/favicon/pairs-lab-favicon-180.png (resized) |
 | hkustgz.png | HKUST(GZ) favicon, https://material.hkust-gz.edu.cn/wp-content/uploads/2023/04/cropped-favicon-1-1-192x192.png (resized) |
-| ose.png | School of Optoelectronic Science and Engineering (SCNU) wordmark, https://statics.scnu.edu.cn/statics/images/ose/oselogo.png (official college site https://ose.scnu.edu.cn/) |
