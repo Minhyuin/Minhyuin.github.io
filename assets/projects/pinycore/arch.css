@@ -147,6 +147,8 @@ a.pc-chip:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--
 }
 .pc-card { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: var(--space-5) clamp(24px, 4vw, 48px); align-items: start; }
 .pc-card-l, .pc-card-r { min-width: 0; }
+.pc-card--solo { grid-template-columns: minmax(0, 1fr); }
+.pc-card--solo .pw-lead { max-width: 36em; }
 .pc-card[data-card="overview"] { --pc-bg: var(--pc-top-bg); --pc-bd: var(--pc-top-bd); }
 .pc-card[data-card="app"] { --pc-bg: var(--pc-app-bg); --pc-bd: var(--pc-app-bd); }
 .pc-card:is([data-card="bsp"], [data-card="ext"], [data-card="soc"], [data-card="kernel"]) { --pc-bg: var(--pc-com-bg); --pc-bd: var(--pc-com-bd); }
@@ -180,7 +182,7 @@ a.pc-chip:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--
   padding: 1px 7px; border: 1px solid var(--color-border-subtle); border-radius: 6px; background: var(--color-bg-base);
 }
 
-/* 总览：三条设计思路 + 启动顺序 */
+/* 总览：三条设计思路 */
 .pc-ideas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .pc-ideas li {
   display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 2px 12px; align-items: baseline;
@@ -189,9 +191,8 @@ a.pc-chip:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--
 }
 :root[lang="en-US"] .pc-ideas li { grid-template-columns: 8em minmax(0, 1fr); }
 .pc-ideas b { font-family: var(--font-heading-cn); font-weight: 600; color: var(--color-text-primary); }
-.pc-h4 { margin: var(--space-5) 0 var(--space-2); font-family: var(--font-heading-cn); font-size: var(--text-sm); font-weight: 600; color: var(--color-accent-ink); }
 
-/* 编号步骤（启动顺序 / 构建流程）：圆形序号 + 竖向连线 */
+/* 构建流程：圆形序号 + 竖向连线，每步一行 */
 .pc-steps { list-style: none; margin: 0; padding: 0; counter-reset: pcs; }
 .pc-steps > li { counter-increment: pcs; position: relative; padding: 3px 0 9px 32px; min-width: 0; }
 .pc-steps > li::before {
@@ -199,17 +200,12 @@ a.pc-chip:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--
   background: var(--color-accent-strong); color: #fff; font: 600 11px/21px var(--font-heading); text-align: center;
 }
 .pc-steps > li:not(:last-child)::after { content: ""; position: absolute; left: 10px; top: 26px; bottom: 0; border-left: 1.5px solid var(--color-border-default); }
-.pc-boot > li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-family: var(--font-body-cn); font-size: var(--text-sm); line-height: 1.6; color: var(--color-text-secondary); }
+.pc-flow > li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding-bottom: 7px; }
 .pc-flow-k { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
-.pc-or { font-family: var(--font-heading-cn); font-size: 12px; color: var(--color-text-muted); }
-.pc-flow-p { margin: 3px 0 0; font-family: var(--font-body-cn); font-size: var(--text-sm); line-height: 1.6; color: var(--color-text-secondary); }
+.pc-flow-p { margin: 0; font-family: var(--font-body-cn); font-size: var(--text-sm); line-height: 1.6; color: var(--color-text-secondary); }
 
-/* Motor：品牌 → 型号 */
-.pc-vendors { margin: var(--space-3) 0 0; display: grid; gap: 6px; }
-.pc-vendors > div { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); gap: 8px; align-items: baseline; }
-.pc-vendors dt { font-family: var(--font-heading-cn); font-size: 12.5px; font-weight: 600; color: var(--color-text-primary); }
-.pc-vendors dd { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; }
-.pc-vendors dd span, .pc-pills li {
+/* Mathematica：算法标签 */
+.pc-pills li {
   font-family: var(--font-mono); font-size: 11px; line-height: 1.6; padding: 0 8px;
   border: 1px solid var(--color-border-default); border-radius: var(--radius-full); background: var(--color-bg-base); color: var(--color-text-secondary);
 }
@@ -224,26 +220,23 @@ a.pc-chip:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--
 }
 .pc-code code { font: inherit; }
 
-/* SOC：三颗芯片 */
+/* SOC：三颗芯片及内核 */
 .pc-hw { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .pc-hw li {
-  display: grid; grid-template-columns: 7.2em 6.6em minmax(0, 1fr); align-items: baseline; gap: 2px 12px;
+  display: grid; grid-template-columns: 7.2em minmax(0, 1fr); align-items: baseline; gap: 2px 12px;
   padding: 6px 12px; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-sm); background: var(--color-bg-base);
   font-family: var(--font-heading-cn); font-size: 12.5px; color: var(--color-text-secondary);
 }
 .pc-hw code { font-family: var(--font-mono); font-size: 12px; color: var(--color-text-primary); }
 
-/* Topic：发布者 → 话题 → 各订阅者的队列 */
-.pc-ps { margin: 0; }
+/* Topic：Publisher → Topic → 多个 Subscriber */
 .pc-ps-dia { display: grid; grid-template-columns: auto 34px auto minmax(0, 1fr); align-items: center; font-family: var(--pc-comic); color: var(--pc-ink); }
 .pc-ps-node {
-  margin: 0; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 12px;
+  margin: 0; display: inline-flex; align-items: center; padding: 8px 12px;
   border: 2px solid var(--pc-sys-bd); border-radius: 10px; background: var(--pc-sys-bg); box-shadow: 2px 2px 0 var(--pc-shadow);
   font-size: 15px; line-height: 1.2;
 }
-.pc-ps-node code { font-family: var(--font-mono); font-size: 11.5px; color: var(--color-text-secondary); }
-.pc-ps-topic code { font-size: 12.5px; color: var(--color-text-primary); }
-.pc-ps-node b { font-weight: 400; }
+.pc-ps-node code { font-family: var(--font-mono); font-size: 12.5px; color: var(--color-text-primary); }
 .pc-ps-arrow, .pc-ps-sub { position: relative; }
 .pc-ps-arrow { margin: 0; height: 2px; background: var(--pc-ink); }
 .pc-ps-arrow::after, .pc-ps-sub::after {
@@ -254,15 +247,9 @@ a.pc-chip:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--
 .pc-ps-fan { position: relative; display: grid; gap: 12px; justify-items: start; padding-left: 34px; }
 .pc-ps-fan::before { content: ""; position: absolute; left: 0; width: 14px; top: 50%; border-top: 2px solid var(--pc-ink); }
 .pc-ps-fan::after { content: ""; position: absolute; left: 14px; top: 25%; bottom: 25%; border-left: 2px solid var(--pc-ink); }
-.pc-ps-sub { flex-direction: row; gap: 8px; border-color: var(--pc-app-bd); background: var(--pc-app-bg); }
+.pc-ps-sub { border-color: var(--pc-app-bd); background: var(--pc-app-bg); }
 .pc-ps-sub::before { content: ""; position: absolute; left: -22px; width: 18px; top: 50%; border-top: 2px solid var(--pc-ink); }
 .pc-ps-sub::after { left: -12px; }
-.pc-q { display: inline-flex; gap: 2px; }
-.pc-q s { display: block; width: 6px; height: 14px; border: 1.5px solid var(--pc-ink); border-radius: 2px; background: var(--pc-chip-bg); }
-.pc-ps figcaption { margin-top: var(--space-4); }
-
-/* Kernel：任务思维导图（沿用 pw-mm-tree） */
-.pc-tasks { margin-top: 0; }
 
 /* ── 应用示例：两块主控 + 中间的 FDCAN 数据包 ── */
 .pc-ex-sheet { padding: 22px; }
@@ -272,11 +259,8 @@ a.pc-chip:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--
   border: 2px solid var(--pc-ink); border-radius: 12px; background: var(--color-bg-overlay); box-shadow: 4px 4px 0 var(--pc-shadow);
 }
 .pc-board-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; margin: 0 0 8px; font-family: var(--pc-comic); font-size: 18px; font-weight: 400; color: var(--color-text-primary); }
-.pc-board-h code { font-family: var(--font-mono); font-size: 12px; color: var(--color-accent-ink); }
 .pc-board ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
 .pc-board li { font-family: var(--font-body-cn); font-size: var(--text-sm); line-height: 1.5; color: var(--color-text-secondary); word-break: keep-all; overflow-wrap: break-word; }
-.pc-board li.pc-board-m { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
-.pc-board-m code { padding: 1px 7px; border: 1.5px solid var(--pc-ink); border-radius: 6px; background: var(--color-bg-raised); font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; color: var(--color-text-primary); }
 .pc-wire { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 14px; text-align: center; font-family: var(--pc-comic); }
 .pc-wire p { margin: 0; }
 .pc-wire-bus { font-size: 15px; color: var(--color-accent-ink); }
@@ -286,8 +270,7 @@ a.pc-chip:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--
 .pc-wire-r::after { right: 4px; transform: rotate(45deg); }
 .pc-wire-l::after { left: 4px; transform: rotate(-135deg); }
 .pc-common { margin: 16px 0 0; padding: 7px 12px; border: 1.5px dashed var(--color-border-strong); border-radius: 10px; font-family: var(--pc-comic); font-size: 14px; line-height: 1.5; text-align: center; color: var(--color-text-secondary); }
-.pc-ex-more { margin: var(--space-5) 0 0; max-width: var(--max-width-prose); font-family: var(--font-body-cn); font-size: var(--text-md); line-height: var(--leading-cn-normal); color: var(--color-text-secondary); }
-.pc-go { margin: var(--space-2) 0 0; }
+.pc-go { margin: var(--space-4) 0 0; }
 .pc-go a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-family: var(--font-heading-cn); font-size: var(--text-sm); font-weight: 500; color: var(--color-accent-ink); text-decoration: none; }
 .pc-go a:hover span:first-child { text-decoration: underline; text-underline-offset: 3px; }
 .pc-go .arrow { transition: transform var(--duration-normal) var(--ease-default); }
@@ -326,9 +309,8 @@ a.pc-chip:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--
   .pc-box .pc-bt:focus-visible::after { outline: 2px solid var(--color-accent-orange); outline-offset: 3px; }
   .pc-top { min-height: 40px; font-size: 15px; }
   .pc-legend { margin-left: calc(var(--pc-gutter) + 8px); }
-  .pc-ideas li, :root[lang="en-US"] .pc-ideas li { grid-template-columns: minmax(0, 1fr); }
-  .pc-hw li { grid-template-columns: auto minmax(0, 1fr); }
-  .pc-hw li > :last-child { grid-column: 1 / -1; }
+  .pc-ideas li, :root[lang="en-US"] .pc-ideas li { display: block; }
+  .pc-ideas b { margin-right: 8px; }
   .pc-ps-dia { grid-template-columns: auto 22px auto minmax(0, 1fr); }
   .pc-ps-node { padding: 6px 8px; font-size: 13px; }
   .pc-ps-fan { padding-left: 26px; }
