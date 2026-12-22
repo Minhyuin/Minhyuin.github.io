@@ -47,6 +47,8 @@
     syncToggle();
     syncMenuLabel();
     syncOutput();
+    syncRot();
+    relabel();
   }
   langBtns.forEach(function (b) {
     b.addEventListener('click', function () { if (I18N) I18N.set(b.getAttribute('data-lang')); });
@@ -125,6 +127,14 @@
   var chips = Array.prototype.slice.call(document.querySelectorAll('.pw-chips a'));
   var pins = Array.prototype.slice.call(document.querySelectorAll('.pw-pin'));
   var active = 'overview';
+  var gl = null, pins3d = [], glBox = document.querySelector('.pw-gl-box'), rotBtn = document.querySelector('.pw-rot');
+  var userPaused = false, hoverId = '';
+
+  function relabel() {
+    var N = { leg: 1, spring: 2, mcu: 3 };
+    pins3d.forEach(function (b) { var id = b.getAttribute('data-part'); b.setAttribute('aria-label', N[id] + ' · ' + partName(id)); });
+    parts.forEach(function (g) { g.setAttribute('aria-label', partName(g.getAttribute('data-part'))); });
+  }
 
   function partName(id) {
     var a = chips.filter(function (c) { return c.getAttribute('data-part') === id; })[0];
@@ -150,6 +160,8 @@
       g.setAttribute('aria-pressed', String(on));
     });
     pins.forEach(function (g) { g.classList.toggle('is-active', g.getAttribute('data-part') === id); });
+    pins3d.forEach(function (b) { var on = b.getAttribute('data-part') === id; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on)); });
+    if (gl) gl.setSelected(id);
     chips.forEach(function (c) {
       var on = c.getAttribute('data-part') === id;
       c.classList.toggle('is-active', on);
@@ -197,7 +209,7 @@
       if (navList && navList.classList.contains('is-open')) return;
       select('overview', { hash: true });
     });
-    // hover 预览：高亮对应的胶囊（只在精细指针下）
+    // hover 预览：高亮对应的胶囊 / 编号 / 三维部件（只在精细指针下）
     if (window.matchMedia('(hover: hover)').matches) {
       parts.forEach(function (g) {
         var id = g.getAttribute('data-part');
@@ -205,10 +217,19 @@
         g.addEventListener('mouseleave', function () { setHover(id, false); });
       });
     }
+    chips.forEach(function (c) {
+      var id = c.getAttribute('data-part');
+      var on = function () { markHover(id); if (gl) { gl.setHover(id); gl.poke(); } };
+      var off = function () { markHover(''); if (gl) gl.setHover(''); };
+      c.addEventListener('mouseenter', on); c.addEventListener('mouseleave', off);
+      c.addEventListener('focus', on); c.addEventListener('blur', off);
+    });
   }
-  function setHover(id, on) {
-    chips.forEach(function (c) { if (c.getAttribute('data-part') === id) c.classList.toggle('is-hover', on); });
-    pins.forEach(function (g) { if (g.getAttribute('data-part') === id) g.classList.toggle('is-hover', on); });
+  function setHover(id, on) { markHover(on ? id : ''); }
+  function markHover(id) {
+    hoverId = id;
+    chips.forEach(function (c) { c.classList.toggle('is-hover', !!id && c.getAttribute('data-part') === id); });
+    pins.concat(pins3d).forEach(function (g) { g.classList.toggle('is-hover', !!id && g.getAttribute('data-part') === id); });
   }
 
   /* 腿长：在已解出的闭链位姿之间线性插值，轮子始终贴地 */
@@ -259,10 +280,74 @@
       g.setAttribute('transform', 'translate(' + (x + +g.getAttribute('data-dx')).toFixed(1) + ' ' + (y + +g.getAttribute('data-dy')).toFixed(1) + ')');
     });
     lastL = P.L;
+    if (gl) gl.setPose(P);
     syncOutput();
   }
   var lastL = 0;
   function syncOutput() { if (out && lastL) out.textContent = Math.round(lastL) + ' mm'; }
+
+  /* ── 三维模型（自研 WebGL）：初始化失败 / 无 WebGL / 上下文丢失 → 保留静态 SVG 侧视图 ── */
+  function toggleSel(id) { select(active === id ? 'overview' : id, { focusPanel: true, hash: true }); }
+  function placePins() {
+    if (!gl) return;
+    var anc = gl.anchors();
+    pins3d.forEach(function (b, i) {
+      var a = anc[i]; if (!a) return;
+      var pt = gl.project(a.p);
+      b.style.transform = 'translate(' + pt.x.toFixed(1) + 'px,' + pt.y.toFixed(1) + 'px) translate(-50%,-50%)';
+    });
+  }
+  function syncRot() {
+    if (!rotBtn) return;
+    var show = !!gl && !reduced.matches;
+    rotBtn.hidden = !show;
+    var playing = !userPaused;
+    rotBtn.setAttribute('aria-pressed', String(playing));
+    var lab = rotBtn.querySelector('[data-pw-rot-label]');
+    if (lab) lab.textContent = playing ? msg('pw.rot.pause', '暂停旋转') : msg('pw.rot.play', '自动旋转');
+  }
+  function drop3D() {
+    gl = null; pins3d.forEach(function (b) { b.remove(); }); pins3d = [];
+    if (glBox) glBox.hidden = true;
+    var w = document.querySelector('.pw-svg-wrap'); if (w) w.classList.remove('pw-gl-on');
+    syncRot();
+  }
+  function init3D() {
+    var canvas = glBox && glBox.querySelector('canvas');
+    if (!canvas || !window.PWL_3D || !M) return;
+    var wrap = document.querySelector('.pw-svg-wrap');
+    glBox.hidden = false; wrap.classList.add('pw-gl-on');
+    try {
+      gl = window.PWL_3D.create({
+        wrap: glBox, canvas: canvas, reduced: reduced, speed: 0.11, autoRotate: !reduced.matches,
+        onSelect: function (part) { if (part) toggleSel(part); else select('overview', { hash: true }); },
+        onHover: function (part) { markHover(part || ''); },
+        onFrame: placePins,
+        onLost: drop3D
+      });
+    } catch (e) { gl = null; glBox.hidden = true; wrap.classList.remove('pw-gl-on'); return; }
+    var host = glBox.querySelector('.pw-pins3d');
+    gl.anchors && [0, 1, 2, 3].forEach(function (i) {
+      var part = ['leg', 'spring', 'mcu', 'mcu'][i];
+      var n = { leg: 1, spring: 2, mcu: 3 }[part];
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pw-pin3d'; b.setAttribute('data-part', part); b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', n + ' · ' + partName(part)); b.textContent = String(n);
+      b.addEventListener('click', function () { toggleSel(part); });
+      b.addEventListener('pointerenter', function () { markHover(part); gl.setHover(part); gl.poke(); });
+      b.addEventListener('pointermove', function () { gl.poke(); });
+      b.addEventListener('pointerleave', function () { markHover(''); gl.setHover(''); });
+      b.addEventListener('focus', function () { markHover(part); gl.setHover(part); gl.poke(); });
+      b.addEventListener('blur', function () { markHover(''); gl.setHover(''); });
+      host.appendChild(b); pins3d.push(b);
+    });
+    if (rotBtn) rotBtn.addEventListener('click', function () { userPaused = !userPaused; if (gl) gl.setAuto(!userPaused && !reduced.matches); syncRot(); });
+    var onMotion = function () { if (gl) gl.setAuto(!userPaused && !reduced.matches); syncRot(); };
+    if (reduced.addEventListener) reduced.addEventListener('change', onMotion);
+    gl.setPose(lerpPose(slider ? parseFloat(slider.value) : 0.5));
+    gl.setSelected(active);
+    syncRot();
+  }
 
   if (M && svg && panel) {
     enhanceHotspots();
@@ -280,6 +365,7 @@
       });
       setPose(D0);
     }
+    init3D();
     root.classList.add('pw-ready');
     // 初始：哈希 #pw-d-xxx 直达部件，否则总览
     var m = /^#pw-d-([a-z]+)$/.exec(location.hash);

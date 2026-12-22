@@ -100,14 +100,18 @@
     <header class="pw-model-head">
       <p class="eyebrow pw-reveal" data-i18n="pw.model.eyebrow">交互模型</p>
       <h2 class="pw-reveal" id="pw-model-title" data-i18n="pw.model.title">点击机器人的部件</h2>
-      <p class="pw-model-sub pw-reveal" data-i18n="pw.model.sub">模型取自项目的 URDF（wheelleg_v3），按闭链几何实时求解；点击带编号的部件，或用下方的部件列表，查看它的嵌入式实现与控制算法。</p>
+      <p class="pw-model-sub pw-reveal" data-i18n="pw.model.sub">模型取自项目的 URDF（wheelleg_v3）：腿按闭链几何实时求解，车体与云台由网格包围盒简化而来。点击带编号的部件或下方的部件列表（三维视图可拖动旋转），查看它的嵌入式实现与控制算法。</p>
     </header>
 
     <div class="pw-stage pw-reveal">
       <div class="pw-figure">
         <div class="pw-svg-wrap">
+          <div class="pw-gl-box" hidden>
+            <canvas class="pw-gl" tabindex="0" role="img" aria-label="三维模型：可拖动旋转，方向键调整视角，点击带编号的部件查看详情" data-i18n-aria-label="pw.gl.label" width="600" height="610"></canvas>
+            <div class="pw-pins3d" aria-hidden="false"></div>
+          </div>
 <svg class="pw-svg" viewBox="-300 -150 600 610" role="img" focusable="false" aria-labelledby="pw-svg-title pw-svg-desc">
-<title id="pw-svg-title" data-i18n="pw.svg.title">轮腿机器人简化 URDF 侧视模型</title>
+<title id="pw-svg-title" data-i18n="pw.svg.title">轮腿机器人简化侧视模型（三维不可用时的备用图）</title>
 <desc id="pw-svg-desc" data-i18n="pw.svg.desc">由 wheelleg_v3 的 URDF 几何求解出的侧视简化模型。可点击带编号的部件查看嵌入式实现与控制算法。</desc>
 <line class="pw-ground" x1="-320" y1="429.0" x2="320" y2="429.0"/>
 <g id="pw-robot" class="pw-robot" transform="translate(0 164.5)">
@@ -143,15 +147,11 @@
 <path class="pw-spoke" d="M0 0 L-43.5 -14.1"/>
 <circle class="pw-hub" r="9"/></g>
 <g class="pw-mcu-g" transform="translate(-62 52)"><rect class="pw-chip" x="-20" y="-14" width="40" height="28" rx="4"/><path class="pw-chip-pin" d="M-12 -20v6M-4 -20v6M4 -20v6M12 -20v6M-12 14v6M-4 14v6M4 14v6M12 14v6"/></g>
-<g class="pw-imu-g" transform="translate(62 52)"><circle class="pw-imu" r="15"/><path class="pw-imu-axes" d="M-9 0H9M0 -9V9"/></g>
-<g class="pw-part" data-part="wheel"><circle class="pw-hit" data-at="wheel" cx="5.8" cy="205.8" r="64.7"/></g>
-<g class="pw-part" data-part="hip"><circle class="pw-hit" cx="0" cy="0" r="34"/></g>
-<g class="pw-part" data-part="leg"><path class="pw-hit pw-hit-line" data-names="hip f2" d="M0.0 0.0 L109.8 28.4"/><path class="pw-hit pw-hit-line" data-names="f2 f3" d="M109.8 28.4 L3.1 111.1"/><path class="pw-hit pw-hit-line" data-names="f3 a3f f4" d="M3.1 111.1 L-108.0 34.5 L-151.6 -16.4"/><path class="pw-hit pw-hit-line" data-names="f4 a4f" d="M-151.6 -16.4 L-243.6 13.0"/><path class="pw-hit pw-hit-line" data-names="hip a3r r2" d="M0.0 0.0 L-108.0 34.5 L-200.0 63.9"/><path class="pw-hit pw-hit-line" data-names="a4r r2 s2 wheel" d="M-243.6 13.0 L-200.0 63.9 L-137.3 99.8 L5.8 205.8"/></g>
+<g class="pw-mcu-g pw-mcu-g2" transform="translate(-96 -168)"><rect class="pw-chip" x="-20" y="-14" width="40" height="28" rx="4"/><path class="pw-chip-pin" d="M-12 -20v6M-4 -20v6M4 -20v6M12 -20v6M-12 14v6M-4 14v6M4 14v6M12 14v6"/></g>
+<g class="pw-part" data-part="leg"><circle class="pw-hit" data-at="wheel" cx="5.8" cy="205.8" r="64.7"/><circle class="pw-hit" cx="0" cy="0" r="34"/><path class="pw-hit pw-hit-line" data-names="hip f2" d="M0.0 0.0 L109.8 28.4"/><path class="pw-hit pw-hit-line" data-names="f2 f3" d="M109.8 28.4 L3.1 111.1"/><path class="pw-hit pw-hit-line" data-names="f3 a3f f4" d="M3.1 111.1 L-108.0 34.5 L-151.6 -16.4"/><path class="pw-hit pw-hit-line" data-names="f4 a4f" d="M-151.6 -16.4 L-243.6 13.0"/><path class="pw-hit pw-hit-line" data-names="hip a3r r2" d="M0.0 0.0 L-108.0 34.5 L-200.0 63.9"/><path class="pw-hit pw-hit-line" data-names="a4r r2 s2 wheel" d="M-243.6 13.0 L-200.0 63.9 L-137.3 99.8 L5.8 205.8"/></g>
 <g class="pw-part" data-part="spring"><path class="pw-hit pw-hit-line" data-names="s1 s2" d="M9.5 49.4 L-137.3 99.8"/></g>
-<g class="pw-part" data-part="mcu"><rect class="pw-hit" x="-88" y="26" width="52" height="52" rx="8"/></g>
-<g class="pw-part" data-part="imu"><circle class="pw-hit" cx="62" cy="52" r="26"/></g>
-<g class="pw-part" data-part="balance"><path class="pw-hit pw-hit-line pw-hit-thin" data-names="hip wheel" d="M0.0 0.0 L5.8 205.8"/></g>
-<g class="pw-pins"><g class="pw-pin" data-part="wheel" data-at="wheel" data-dx="54" data-dy="-50" transform="translate(59.8 155.8)"><circle r="13"/><text y="4.5">1</text></g><g class="pw-pin" data-part="hip" data-at="hip" data-dx="-44" data-dy="-40" transform="translate(-44.0 -40.0)"><circle r="13"/><text y="4.5">2</text></g><g class="pw-pin" data-part="leg" data-at="f3|f4" data-dx="-6" data-dy="-34" transform="translate(-80.2 13.4)"><circle r="13"/><text y="4.5">3</text></g><g class="pw-pin" data-part="spring" data-at="s1|s2" data-dx="4" data-dy="34" transform="translate(-59.9 108.6)"><circle r="13"/><text y="4.5">4</text></g><g class="pw-pin" data-part="mcu" data-at="@-62,52" data-dx="26" data-dy="-34" transform="translate(-36.0 18.0)"><circle r="13"/><text y="4.5">5</text></g><g class="pw-pin" data-part="imu" data-at="@62,52" data-dx="24" data-dy="-34" transform="translate(86.0 18.0)"><circle r="13"/><text y="4.5">6</text></g><g class="pw-pin" data-part="balance" data-at="hip|wheel" data-dx="34" data-dy="36" transform="translate(36.9 138.9)"><circle r="13"/><text y="4.5">7</text></g></g>
+<g class="pw-part" data-part="mcu"><rect class="pw-hit" x="-88" y="26" width="52" height="52" rx="8"/><rect class="pw-hit" x="-122" y="-194" width="52" height="52" rx="8"/></g>
+<g class="pw-pins"><g class="pw-pin" data-part="leg" data-at="hip|wheel" data-dx="34" data-dy="-6" transform="translate(36.9 96.9)"><circle r="13"/><text y="4.5">1</text></g><g class="pw-pin" data-part="spring" data-at="s1|s2" data-dx="4" data-dy="34" transform="translate(-59.9 108.6)"><circle r="13"/><text y="4.5">2</text></g><g class="pw-pin" data-part="mcu" data-at="@-62,52" data-dx="26" data-dy="-34" transform="translate(-36.0 18.0)"><circle r="13"/><text y="4.5">3</text></g><g class="pw-pin" data-part="mcu" data-at="@-96,-168" data-dx="26" data-dy="-34" transform="translate(-70.0 -202.0)"><circle r="13"/><text y="4.5">3</text></g></g>
 </g>
 </svg>
         </div>
@@ -161,18 +161,15 @@
             <input id="pw-length" type="range" min="0" max="1" step="0.001" value="0.5" aria-describedby="pw-length-out">
             <output id="pw-length-out" for="pw-length">206 mm</output>
           </label>
-          <p class="pw-note" data-i18n="pw.model.note">灰色部分（云台）仅作轮廓参考；5、6 号标记的位置为示意。</p>
+          <button class="pw-rot" type="button" aria-pressed="true" hidden><span data-pw-rot-label>暂停旋转</span></button>
+          <p class="pw-note" data-i18n="pw.model.note">模型由 URDF 的闭链几何与网格包围盒简化而成；控制板与 IMU 标记的位置为示意。三维视图可拖动旋转，点击部件查看详情。</p>
         </div>
         <nav class="pw-chips" aria-label="部件列表" data-i18n-aria-label="pw.parts.label">
           <ol>
           <li><a class="pw-chip" href="#pw-d-overview" data-part="overview"><span class="pw-num pw-num-o" aria-hidden="true">·</span><span data-i18n="pw.chip.overview">总览</span></a></li>
-          <li><a class="pw-chip" href="#pw-d-wheel" data-part="wheel"><span class="pw-num" aria-hidden="true">1</span><span data-i18n="pw.chip.wheel">驱动轮</span></a></li>
-          <li><a class="pw-chip" href="#pw-d-hip" data-part="hip"><span class="pw-num" aria-hidden="true">2</span><span data-i18n="pw.chip.hip">髋电机</span></a></li>
-          <li><a class="pw-chip" href="#pw-d-leg" data-part="leg"><span class="pw-num" aria-hidden="true">3</span><span data-i18n="pw.chip.leg">五连杆腿</span></a></li>
-          <li><a class="pw-chip" href="#pw-d-spring" data-part="spring"><span class="pw-num" aria-hidden="true">4</span><span data-i18n="pw.chip.spring">气弹簧</span></a></li>
-          <li><a class="pw-chip" href="#pw-d-mcu" data-part="mcu"><span class="pw-num" aria-hidden="true">5</span><span data-i18n="pw.chip.mcu">主控板</span></a></li>
-          <li><a class="pw-chip" href="#pw-d-imu" data-part="imu"><span class="pw-num" aria-hidden="true">6</span><span data-i18n="pw.chip.imu">IMU</span></a></li>
-          <li><a class="pw-chip" href="#pw-d-balance" data-part="balance"><span class="pw-num" aria-hidden="true">7</span><span data-i18n="pw.chip.balance">平衡 LQR</span></a></li>
+          <li><a class="pw-chip" href="#pw-d-leg" data-part="leg"><span class="pw-num" aria-hidden="true">1</span><span data-i18n="pw.chip.leg">腿部模型</span></a></li>
+          <li><a class="pw-chip" href="#pw-d-spring" data-part="spring"><span class="pw-num" aria-hidden="true">2</span><span data-i18n="pw.chip.spring">气弹簧</span></a></li>
+          <li><a class="pw-chip" href="#pw-d-mcu" data-part="mcu"><span class="pw-num" aria-hidden="true">3</span><span data-i18n="pw.chip.mcu">主控板</span></a></li>
           </ol>
         </nav>
       </div>
@@ -181,67 +178,106 @@
       <article class="pw-detail" id="pw-d-overview" data-part="overview" tabindex="-1" aria-labelledby="pw-d-overview-t">
         <p class="pw-kicker"><span data-i18n="pw.p.overview.kicker">总览</span></p>
         <h3 id="pw-d-overview-t" data-i18n="pw.p.overview.title">控制系统总览</h3>
-        <p class="pw-lead" data-i18n="pw.p.overview.lead">这是一台带五连杆腿的双轮腿式平衡机器人（轮腿步兵）。固件把整条控制链放进 1 kHz 的 FreeRTOS 循环里；点击模型上的编号，看每个部件对应的嵌入式实现和控制算法。</p>
+        <p class="pw-lead" data-i18n="pw.p.overview.lead">这是一台带闭链腿的双轮腿式平衡机器人（轮腿步兵），底盘和云台各有一块主控板。固件把整条控制链放进 1 kHz 的 FreeRTOS 循环里；点击带编号的部件（三维视图可拖动旋转），看它对应的嵌入式实现和控制算法。</p>
         <ol class="pw-flow" aria-label="控制链路" data-i18n-aria-label="pw.p.overview.flowLabel"><li><strong><span data-i18n="pw.p.overview.fl1">传感</span></strong><span><span data-i18n="pw.p.overview.fs1">IMU · 电机反馈</span></span></li><li><strong><span data-i18n="pw.p.overview.fl2">估计</span></strong><span><span data-i18n="pw.p.overview.fs2">姿态 · 速度 · 离地</span></span></li><li><strong><span data-i18n="pw.p.overview.fl3">决策</span></strong><span><span data-i18n="pw.p.overview.fs3">13 状态状态机</span></span></li><li><strong><span data-i18n="pw.p.overview.fl4">平衡</span></strong><span><span data-i18n="pw.p.overview.fs4">增益调度 LQR</span></span></li><li><strong><span data-i18n="pw.p.overview.fl5">腿部</span></strong><span><span data-i18n="pw.p.overview.fs5">VMC · 腿长环</span></span></li><li><strong><span data-i18n="pw.p.overview.fl6">执行</span></strong><span><span data-i18n="pw.p.overview.fs6">CAN · 力矩 / 电流</span></span></li></ol>
         <h4 class="pw-feat-h" data-i18n="pw.p.overview.fh">固件已实现的功能</h4>
         <ul class="pw-feats"><li><span data-i18n="pw.p.overview.ft1">基础平衡与制动</span></li><li><span data-i18n="pw.p.overview.ft2">滚转角控制</span></li><li><span data-i18n="pw.p.overview.ft3">腿长控制</span></li><li><span data-i18n="pw.p.overview.ft4">滞空控制优化</span></li><li><span data-i18n="pw.p.overview.ft5">小位移自启</span></li><li><span data-i18n="pw.p.overview.ft6">小陀螺</span></li><li><span data-i18n="pw.p.overview.ft7">原地跳跃</span></li><li><span data-i18n="pw.p.overview.ft8">台阶跨越</span></li><li><span data-i18n="pw.p.overview.ft9">稳定飞坡</span></li><li><span data-i18n="pw.p.overview.ft10">翻倒自救</span></li><li><span data-i18n="pw.p.overview.ft11">气弹簧补偿</span></li><li><span data-i18n="pw.p.overview.ft12">异常检测</span></li><li><span data-i18n="pw.p.overview.ft13">全向移动</span></li><li><span data-i18n="pw.p.overview.ft14">车体前后同一化</span></li></ul>
       </article>
-      <article class="pw-detail" id="pw-d-wheel" data-part="wheel" tabindex="-1" aria-labelledby="pw-d-wheel-t">
-        <p class="pw-kicker"><span class="pw-num" aria-hidden="true">1</span><span data-i18n="pw.p.wheel.kicker">驱动</span></p>
-        <h3 id="pw-d-wheel-t" data-i18n="pw.p.wheel.title">驱动轮 · M3508</h3>
-        <p class="pw-lead" data-i18n="pw.p.wheel.lead">每条腿末端是一个直径 117 mm 的驱动轮，由 DJI M3508 电机经 C620 电调以电流环驱动。平衡全靠它：向前倒，轮子就往前追。</p>
-        <ul class="pw-facts" aria-hidden="false"><li>ø 117 mm</li><li>CAN · 1 kHz</li><li>20 Hz LPF</li></ul>
-        <div class="pw-cols">
-          <section class="pw-col" aria-labelledby="pw-d-wheel-eh">
-            <h4 id="pw-d-wheel-eh" data-i18n="pw.h.emb">嵌入式实现</h4>
-            <ul><li><span data-i18n="pw.p.wheel.e1">M3508 经 CAN（HCAN1）挂总线，固件里以电流模式（QUAD_CURR）下发；目标力矩按电机转矩常数换算成电流指令。</span></li><li><span data-i18n="pw.p.wheel.e2">电机管理任务与通信都是 1 kHz；轮转速先过 20 Hz 三阶巴特沃斯低通，再进里程计。</span></li><li><span data-i18n="pw.p.wheel.e3">轮力矩输出在固件里统一限幅，避免电调过载。</span></li></ul>
-          </section>
-          <section class="pw-col" aria-labelledby="pw-d-wheel-ah">
-            <h4 id="pw-d-wheel-ah" data-i18n="pw.h.alg">控制算法</h4>
-            <ul><li><span data-i18n="pw.p.wheel.a1">轮速换算成机体速度：x˙ = ω·r + L·φ˙·cosφ + L˙·sinφ，其中 ω 已叠加机体俯仰角速度与腿摆角速度；左右轮取平均。</span></li><li><span data-i18n="pw.p.wheel.a2">速度与 IMU 水平加速度一起进常加速度模型的卡尔曼滤波，得到速度 ṡ 与加速度；位移 s 在接近静止时积分，用来抑制原地漂移。</span></li><li><span data-i18n="pw.p.wheel.a3">轮力矩 T_w 是 LQR 输出的前两项；腿离地时对应轮的力矩置 0。</span></li></ul>
-          </section>
-        </div>
-        <p class="pw-src"><span data-i18n="pw.h.src">对应源码</span> · <code>Bipedal.cpp · Observe.cpp · M3508</code></p>
-      </article>
-      <article class="pw-detail" id="pw-d-hip" data-part="hip" tabindex="-1" aria-labelledby="pw-d-hip-t">
-        <p class="pw-kicker"><span class="pw-num" aria-hidden="true">2</span><span data-i18n="pw.p.hip.kicker">关节</span></p>
-        <h3 id="pw-d-hip-t" data-i18n="pw.p.hip.title">髋关节电机 · DM8009</h3>
-        <p class="pw-lead" data-i18n="pw.p.hip.lead">每条腿有前、后两台达妙 DM8009 髋电机，与五连杆的两根主动杆相连；整车一共 4 台髋电机，2 台驱动轮电机。</p>
-        <ul class="pw-facts" aria-hidden="false"><li><span data-i18n="pw.p.hip.f1">4 台 · 9:1</span></li><li>FDCAN · 1 kHz</li><li>≤ 30 N·m</li></ul>
-        <div class="pw-cols">
-          <section class="pw-col" aria-labelledby="pw-d-hip-eh">
-            <h4 id="pw-d-hip-eh" data-i18n="pw.h.emb">嵌入式实现</h4>
-            <ul><li><span data-i18n="pw.p.hip.e1">髋电机走 FDCAN（HCAN2），1 kHz 收发；以 MIT 模式下发纯力矩帧（Kp = Kd = 0），力矩与角速度各用 12 位编码，量程 ±40 N·m、±10.47 rad/s。</span></li><li><span data-i18n="pw.p.hip.e2">固件把单个髋电机的输出夹在 30 N·m：四台同时大力矩会拉低电池电压，影响姿态。</span></li><li><span data-i18n="pw.p.hip.e3">固件里记录了各髋电机的标定零位，用来把电机角度换算成腿平面里的连杆角 φ1 / φ4。</span></li></ul>
-          </section>
-          <section class="pw-col" aria-labelledby="pw-d-hip-ah">
-            <h4 id="pw-d-hip-ah" data-i18n="pw.h.alg">控制算法</h4>
-            <ul><li><span data-i18n="pw.p.hip.a1">髋电机并不各自做位置环：它们只接收腿部控制器算出的任务空间指令，也就是摆动力矩 T_p 和沿腿方向的虚拟推力 F_d。</span></li><li><span data-i18n="pw.p.hip.a2">两路力矩由 VMC 的雅可比换算：[τ1, τ4]ᵀ = Jᵀ·R·M·[T_p, F_d]ᵀ。</span></li></ul>
-          </section>
-        </div>
-        <p class="pw-src"><span data-i18n="pw.h.src">对应源码</span> · <code>WheelLegged.cpp · DM8009 driver</code></p>
-      </article>
       <article class="pw-detail" id="pw-d-leg" data-part="leg" tabindex="-1" aria-labelledby="pw-d-leg-t">
-        <p class="pw-kicker"><span class="pw-num" aria-hidden="true">3</span><span data-i18n="pw.p.leg.kicker">腿部</span></p>
-        <h3 id="pw-d-leg-t" data-i18n="pw.p.leg.title">五连杆腿 · VMC</h3>
-        <p class="pw-lead" data-i18n="pw.p.leg.lead">腿是一个五连杆：两台髋电机同轴，轮子就是连杆的末端。控制器不直接想“电机转多少度”，而是想“这条腿多长、往哪摆”。</p>
-        <ul class="pw-facts" aria-hidden="false"><li>L0 0.16–0.32 m</li><li>L1…L4 210 / 250 mm</li><li>VMC · 1 kHz</li></ul>
+        <p class="pw-kicker"><span class="pw-num" aria-hidden="true">1</span><span data-i18n="pw.p.leg.kicker">腿部</span></p>
+        <h3 id="pw-d-leg-t" data-i18n="pw.p.leg.title">腿部模型</h3>
+        <p class="pw-lead" data-i18n="pw.p.leg.lead">每条腿由两台同轴的髋电机驱动一个闭链连杆，末端是驱动轮；整车一共 4 台髋电机、2 台轮电机。控制器不直接想“电机转多少度”，而是想“这条腿多长、往哪摆”，再把这两个量换算成电机力矩。</p>
+        <ul class="pw-facts" aria-hidden="false"><li>4 × DM8009</li><li>2 × M3508</li><li>L1…L4 210 / 250 mm</li><li>ø 117 mm</li><li>VMC · 1 kHz</li></ul>
+        <div class="pw-figs">
+          <figure class="pw-fig">
+            <figcaption class="pw-fig-title"><span data-i18n="pw.fig.a.title">闭链结构</span><small><span data-i18n="pw.fig.a.sub">URDF · 单条腿 · 默认姿态 L0 ≈ 206 mm</span></small></figcaption>
+            <svg class="pw-fig-svg" viewBox="-300 -58 470 360" role="img" focusable="false" aria-labelledby="pw-figa-t">
+<title id="pw-figa-t" data-i18n="pw.fig.a.alt">单条腿的闭链结构：前后两条链在三个球铰处闭合</title>
+<line class="pw-fig-ground" x1="-290" y1="264.5" x2="160" y2="264.5"/>
+<path class="pw-fig-front" d="M0.0 0.0 L109.8 28.4 L3.1 111.1 L-108.0 34.5 L-151.6 -16.4 L-243.6 13.0"/>
+<path class="pw-fig-rear" d="M0.0 0.0 L-108.0 34.5 L-200.0 63.9"/>
+<path class="pw-fig-rear" d="M-243.6 13.0 L-200.0 63.9 L-137.3 99.8 L5.8 205.8"/>
+<path class="pw-fig-spring" d="M9.5 49.4 L-137.3 99.8"/>
+<path class="pw-fig-ref" d="M0.0 0.0 L5.8 205.8"/>
+<circle class="pw-fig-wheel" cx="5.8" cy="205.8" r="58.7"/><circle class="pw-fig-hub" cx="5.8" cy="205.8" r="8"/>
+<circle class="pw-fig-joint" cx="109.8" cy="28.4" r="5"/>
+<circle class="pw-fig-joint" cx="3.1" cy="111.1" r="5"/>
+<circle class="pw-fig-joint" cx="-151.6" cy="-16.4" r="5"/>
+<circle class="pw-fig-joint" cx="-200.0" cy="63.9" r="5"/>
+<circle class="pw-fig-loop" cx="-108.0" cy="34.5" r="8"/>
+<circle class="pw-fig-loop" cx="-243.6" cy="13.0" r="8"/>
+<circle class="pw-fig-loop" cx="-137.3" cy="99.8" r="8"/>
+<circle class="pw-fig-joint" cx="9.5" cy="49.4" r="4"/>
+<circle class="pw-fig-hip" cx="0" cy="0" r="22"/><circle class="pw-fig-hip" cx="0" cy="0" r="13"/><circle class="pw-fig-hubdot" cx="0" cy="0" r="4"/>
+<g class="pw-fig-badge" transform="translate(-4.0 -40.0)"><circle r="9.5"/><text y="4">1</text></g>
+<g class="pw-fig-badge" transform="translate(62.0 -6.0)"><circle r="9.5"/><text y="4">2</text></g>
+<g class="pw-fig-badge" transform="translate(-56.0 -8.0)"><circle r="9.5"/><text y="4">3</text></g>
+<g class="pw-fig-badge" transform="translate(-110.0 152.0)"><circle r="9.5"/><text y="4">4</text></g>
+<g class="pw-fig-badge" transform="translate(-90.0 56.0)"><circle r="9.5"/><text y="4">5</text></g>
+<g class="pw-fig-badge" transform="translate(-40.0 98.0)"><circle r="9.5"/><text y="4">6</text></g>
+<g class="pw-fig-badge" transform="translate(97.8 201.8)"><circle r="9.5"/><text y="4">7</text></g>
+</svg>
+            <ol class="pw-fig-legend"><li><span class="pw-fig-n" aria-hidden="true">1</span><span data-i18n="pw.fig.a.l1">髋电机 A：前、后两台，同轴（DM8009 × 2）</span></li><li><span class="pw-fig-n" aria-hidden="true">2</span><span data-i18n="pw.fig.a.l2">前链 front1–4：把前髋电机的转动传到后腿小腿上的 a4 点</span></li><li><span class="pw-fig-n" aria-hidden="true">3</span><span data-i18n="pw.fig.a.l3">rear1：髋到膝，0.210 m，由后髋电机驱动</span></li><li><span class="pw-fig-n" aria-hidden="true">4</span><span data-i18n="pw.fig.a.l4">rear2：膝到轮轴，0.250 m，末端是驱动轮</span></li><li><span class="pw-fig-n" aria-hidden="true">5</span><span data-i18n="pw.fig.a.l5">闭环球铰：f3–r1 与 f4–r2（连杆闭环）</span></li><li><span class="pw-fig-n" aria-hidden="true">6</span><span data-i18n="pw.fig.a.l6">气弹簧 s1–s2（闭环 s2–r2）</span></li><li><span class="pw-fig-n" aria-hidden="true">7</span><span data-i18n="pw.fig.a.l7">驱动轮，半径 58.7 mm（ø 117 mm）</span></li></ol>
+          </figure>
+          <figure class="pw-fig">
+            <figcaption class="pw-fig-title"><span data-i18n="pw.fig.b.title">等效结构</span><small><span data-i18n="pw.fig.b.sub">固件 VMC 的模型 · L0 ≈ 205 mm</span></small></figcaption>
+            <svg class="pw-fig-svg" viewBox="0 0 540 262" role="img" focusable="false" aria-labelledby="pw-figb-t">
+<title id="pw-figb-t" data-i18n="pw.fig.b.alt">等效结构：对称五连杆折算成一根长度 L0、摆角 φ0 的虚拟腿</title>
+<defs><marker id="pw-arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="pw-fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+<path class="pw-fig-front" d="M165.0 52.0 L315.6 65.2 L193.2 197.1"/>
+<path class="pw-fig-rear" d="M165.0 52.0 L30.3 120.6 L193.2 197.1"/>
+<path class="pw-fig-ref" d="M165.0 52.0 L193.2 197.1"/>
+<circle class="pw-fig-joint" cx="315.6" cy="65.2" r="5"/>
+<circle class="pw-fig-joint" cx="30.3" cy="120.6" r="5"/>
+<circle class="pw-fig-hip" cx="165.0" cy="52.0" r="14"/><circle class="pw-fig-hubdot" cx="165.0" cy="52.0" r="4"/>
+<text class="pw-fig-t mid" x="157.0" y="38.0">A</text>
+<text class="pw-fig-t " x="295.6" y="69.2">B</text>
+<text class="pw-fig-t " x="40.3" y="124.6">D</text>
+<text class="pw-fig-t " x="209.2" y="179.1">C</text>
+<text class="pw-fig-t " x="202.3" y="54.6">L<tspan dy="3" font-size="10">1</tspan></text>
+<text class="pw-fig-t " x="220.4" y="141.2">L<tspan dy="3" font-size="10">2</tspan></text>
+<text class="pw-fig-t " x="105.6" y="80.3">L<tspan dy="3" font-size="10">4</tspan></text>
+<text class="pw-fig-t " x="119.7" y="170.9">L<tspan dy="3" font-size="10">3</tspan></text>
+<circle class="pw-fig-wheel" cx="193.2" cy="197.1" r="42.3"/><circle class="pw-fig-hub" cx="193.2" cy="197.1" r="5"/>
+<line class="pw-fig-ground" x1="35.0" y1="239.4" x2="295.0" y2="239.4"/>
+<path class="pw-fig-axis" d="M410.0 52.0 L410.0 233.9"/>
+<rect class="pw-fig-bodybox" x="348.0" y="8.0" width="124" height="34" rx="7"/>
+<text class="pw-fig-t mid small" x="410.0" y="30.0" data-i18n="pw.fig.b.body">机身</text>
+<path class="pw-fig-leg" d="M410.0 52.0 L438.2 197.1"/>
+<circle class="pw-fig-hip" cx="410.0" cy="52.0" r="12"/><circle class="pw-fig-hubdot" cx="410.0" cy="52.0" r="4"/>
+<path class="pw-fig-arc" d="M410.0 108.0 A56 56 0 0 0 420.7 107.0"/>
+<text class="pw-fig-t " x="416.0" y="130.0">φ<tspan dy="3" font-size="10">0</tspan></text>
+<text class="pw-fig-t " x="438.1" y="120.6">L<tspan dy="3" font-size="10">0</tspan></text>
+<path class="pw-fig-force" d="M426.0 134.3 L415.7 81.3" marker-end="url(#pw-arr)"/>
+<text class="pw-fig-t acc" x="381.7" y="75.3">F<tspan dy="3" font-size="10">d</tspan></text>
+<path class="pw-fig-torque" d="M388.0 66.0 A26 26 0 1 1 434.0 72.0" marker-end="url(#pw-arr)"/>
+<text class="pw-fig-t acc" x="442.0" y="62.0">T<tspan dy="3" font-size="10">p</tspan></text>
+<circle class="pw-fig-wheel" cx="438.2" cy="197.1" r="42.3"/><circle class="pw-fig-hub" cx="438.2" cy="197.1" r="5"/>
+<line class="pw-fig-ground" x1="280.0" y1="239.4" x2="540.0" y2="239.4"/>
+<path class="pw-fig-equiv" d="M286 120 H 326" marker-end="url(#pw-arr)"/>
+<text class="pw-fig-t mid" x="306" y="110">≡</text>
+</svg>
+            <ul class="pw-fig-legend pw-fig-legend-b"><li><span data-i18n="pw.fig.b.l1">A：前、后髋电机（同轴，L5 = 0）；B、D：两个膝点；C：轮轴</span></li><li><span data-i18n="pw.fig.b.l2">L1 = L4 = 0.210 m，L2 = L3 = 0.250 m</span></li><li><span data-i18n="pw.fig.b.l3">L0：虚拟腿长（髋到轮轴），φ0：虚拟腿相对竖直的摆角</span></li><li><span data-i18n="pw.fig.b.l4">F_d：沿虚拟腿的推力，T_p：绕髋的摆动力矩；两者经雅可比换成两台髋电机的力矩</span></li></ul>
+          </figure>
+        </div>
         <div class="pw-cols">
           <section class="pw-col" aria-labelledby="pw-d-leg-eh">
             <h4 id="pw-d-leg-eh" data-i18n="pw.h.emb">嵌入式实现</h4>
-            <ul><li><span data-i18n="pw.p.leg.e1">VMC 每个 1 kHz 周期更新一次：由两个髋角解出中间连杆角 φ2、φ3，再得到等效摆杆长度 L0、摆角 φ0 与雅可比矩阵。</span></li><li><span data-i18n="pw.p.leg.e2">三角函数与开方用 CMSIS-DSP 的 arm_sin_f32 / arm_cos_f32 / arm_sqrt_f32；径向、切向速度再过 5 Hz 低通。</span></li><li><span data-i18n="pw.p.leg.e3">同一套雅可比也用来反推：由两台髋电机的实际力矩估算腿端受力，用于离地检测。</span></li></ul>
+            <ul><li><span data-i18n="pw.p.leg.e1">髋电机：4 台达妙 DM8009，走 FDCAN（HCAN2），1 kHz 收发；以 MIT 模式下发纯力矩帧（Kp = Kd = 0），力矩与角速度各用 12 位编码，量程 ±40 N·m、±10.47 rad/s。</span></li><li><span data-i18n="pw.p.leg.e2">固件把单个髋电机的输出夹在 30 N·m：四台同时大力矩会拉低电池电压；各髋电机的标定零位用来把电机角度换成腿平面里的连杆角 φ1 / φ4。</span></li><li><span data-i18n="pw.p.leg.e3">驱动轮：2 台大疆 M3508，经 C620 电调走 CAN（HCAN1），电流模式（QUAD_CURR）下发，目标力矩按转矩常数换算成电流；轮转速先过 20 Hz 三阶巴特沃斯低通再进里程计。</span></li><li><span data-i18n="pw.p.leg.e4">VMC 每个 1 kHz 周期更新一次：由两个髋角解出中间连杆角 φ2、φ3，再得到等效摆杆长度 L0、摆角 φ0 与雅可比矩阵。三角函数与开方用 CMSIS-DSP（arm_sin_f32 / arm_cos_f32 / arm_sqrt_f32），径向、切向速度再过 5 Hz 低通。</span></li><li><span data-i18n="pw.p.leg.e5">同一套雅可比也用来反推：由两台髋电机的实际力矩估算腿端受力，用于离地检测。</span></li></ul>
           </section>
           <section class="pw-col" aria-labelledby="pw-d-leg-ah">
             <h4 id="pw-d-leg-ah" data-i18n="pw.h.alg">控制算法</h4>
-            <ul><li><span data-i18n="pw.p.leg.a1">杆长 L1 = L4 = 0.210 m、L2 = L3 = 0.250 m，髋电机同轴（L5 = 0）；URDF 里量出的髋到后连杆铰点 210.0 mm、铰点到轮轴 250.0 mm 与之一致。</span></li><li><span data-i18n="pw.p.leg.a2">腿长环是串级 PID：腿长误差 → 期望伸缩速度 → 沿腿方向的虚拟推力 F_d；再叠加重力补偿力矩，并扣除气弹簧已经提供的推力。</span></li><li><span data-i18n="pw.p.leg.a3">腿长范围 0.16 – 0.32 m；左右腿各自控制长度，同时用防劈叉力矩把两条腿的全局摆角拉齐。</span></li></ul>
+            <ul><li><span data-i18n="pw.p.leg.a1">闭链结构：URDF 里每条腿是一个闭环，前后两条链在 3 个球铰处闭合（f3–r1、f4–r2 为连杆闭环，s2–r2 为气弹簧）；q = 0 时严格闭合，下方左图即由它求解。</span></li><li><span data-i18n="pw.p.leg.a2">等效结构：固件把它当成杆长 L1 = L4 = 0.210 m、L2 = L3 = 0.250 m、髋电机同轴（L5 = 0）的五连杆；URDF 里量出的髋到后连杆铰点 210.0 mm、铰点到轮轴 250.0 mm 与之一致。五连杆再折算成一根虚拟腿：长度 L0、摆角 φ0。</span></li><li><span data-i18n="pw.p.leg.a3">任务空间指令：髋电机不各自做位置环，只接收摆动力矩 T_p 与沿腿方向的虚拟推力 F_d，再由 VMC 的雅可比换成两路电机力矩：[τ1, τ4]ᵀ = Jᵀ·R·M·[T_p, F_d]ᵀ。</span></li><li><span data-i18n="pw.p.leg.a4">腿长环是串级 PID：腿长误差 → 期望伸缩速度 → 虚拟推力 F_d，再叠加重力补偿力矩并扣除气弹簧已提供的推力；腿长范围 0.16 – 0.32 m，左右腿各控长度，再用防劈叉力矩把两条腿的全局摆角拉齐。</span></li><li><span data-i18n="pw.p.leg.a5">平衡由一个 10 状态、4 输入的增益调度 LQR 完成：u = [T_wl, T_wr, T_pl, T_pr] = K(L_l, L_r)·(x_ref − x)，K 离线求解后按左右腿长拟合成三次多项式；前两项是轮力矩，后两项就是上面的 T_p。一条腿腾空时，对应轮力矩置 0。</span></li><li><span data-i18n="pw.p.leg.a6">轮速换算成机体速度：x˙ = ω·r + L·φ˙·cosφ + L˙·sinφ，与 IMU 水平加速度一起进常加速度模型的卡尔曼滤波，得到速度与加速度。</span></li></ul>
           </section>
         </div>
-        <p class="pw-src"><span data-i18n="pw.h.src">对应源码</span> · <code>VMC.cpp · WheelLegged.cpp</code></p>
+        <p class="pw-src"><span data-i18n="pw.h.src">对应源码</span> · <code>VMC.cpp · WheelLegged.cpp · WBRController.cpp · URDF</code></p>
       </article>
       <article class="pw-detail" id="pw-d-spring" data-part="spring" tabindex="-1" aria-labelledby="pw-d-spring-t">
-        <p class="pw-kicker"><span class="pw-num" aria-hidden="true">4</span><span data-i18n="pw.p.spring.kicker">被动</span></p>
+        <p class="pw-kicker"><span class="pw-num" aria-hidden="true">2</span><span data-i18n="pw.p.spring.kicker">被动</span></p>
         <h3 id="pw-d-spring-t" data-i18n="pw.p.spring.title">气弹簧</h3>
         <p class="pw-lead" data-i18n="pw.p.spring.lead">每条腿并联一根气弹簧，帮髋电机托住车重。它是被动元件，但控制器必须“知道”它在出多少力。</p>
         <ul class="pw-facts" aria-hidden="false"><li>F = k − f·v</li><li>−15 … +65 mm</li></ul>
+
         <div class="pw-cols">
           <section class="pw-col" aria-labelledby="pw-d-spring-eh">
             <h4 id="pw-d-spring-eh" data-i18n="pw.h.emb">嵌入式实现</h4>
@@ -255,55 +291,22 @@
         <p class="pw-src"><span data-i18n="pw.h.src">对应源码</span> · <code>GasSpring.cpp · URDF</code></p>
       </article>
       <article class="pw-detail" id="pw-d-mcu" data-part="mcu" tabindex="-1" aria-labelledby="pw-d-mcu-t">
-        <p class="pw-kicker"><span class="pw-num" aria-hidden="true">5</span><span data-i18n="pw.p.mcu.kicker">电控</span></p>
-        <h3 id="pw-d-mcu-t" data-i18n="pw.p.mcu.title">主控板 · 固件架构</h3>
-        <p class="pw-lead" data-i18n="pw.p.mcu.lead">底盘固件基于团队的 PinyCore 框架：STM32H723 上跑 FreeRTOS，C++23 写成，用 CMake + Ninja 构建，Kconfig 管理功能开关。</p>
-        <ul class="pw-facts" aria-hidden="false"><li>STM32H723</li><li>FreeRTOS · 1 kHz</li><li>13 states</li></ul>
+        <p class="pw-kicker"><span class="pw-num" aria-hidden="true">3</span><span data-i18n="pw.p.mcu.kicker">电控</span></p>
+        <h3 id="pw-d-mcu-t" data-i18n="pw.p.mcu.title">主控板 · 分布式控制</h3>
+        <p class="pw-lead" data-i18n="pw.p.mcu.lead">机器人是分布式的：底盘一块主控板，云台一块主控板，两块都是 STM32H723，跑同一套 PinyCore 固件，按配置分别编译成“底盘板”和“云台板”。每块板自带一颗板载 BMI088 IMU。</p>
+        <ul class="pw-facts" aria-hidden="false"><li>2 × STM32H723</li><li>CAN · HCAN3</li><li>2 × BMI088</li><li>FreeRTOS · 1 kHz</li><li>13 states</li></ul>
+
         <div class="pw-cols">
           <section class="pw-col" aria-labelledby="pw-d-mcu-eh">
             <h4 id="pw-d-mcu-eh" data-i18n="pw.h.emb">嵌入式实现</h4>
-            <ul><li><span data-i18n="pw.p.mcu.e1">分层：BSP（CAN / SPI / PWM / DMA / 定时器）→ 电机抽象 IMotor（大疆、达妙驱动）→ System（INS、话题发布订阅、守护任务、板间通信）→ App（底盘、云台等模块）。</span></li><li><span data-i18n="pw.p.mcu.e2">主循环每拍执行所有模块再 vTaskDelay(1)，系统节拍 1 kHz；与云台板之间以数据包收发指令与状态。</span></li><li><span data-i18n="pw.p.mcu.e3">调试工具链：OpenOCD、Ozone、FreeMASTER、SystemView；另有 Hardfault 处理，以及 200 Hz 的守护任务（Daemons）。</span></li></ul>
+            <ul><li><span data-i18n="pw.p.mcu.e1">底盘板：Bipedal 轮腿底盘模块，驱动 4 台髋电机（FDCAN）和 2 台轮电机（CAN），还带拨弹模块；做平衡、腿部与里程计，也发送底盘状态、裁判数据和发射策略数据包给云台板。</span></li><li><span data-i18n="pw.p.mcu.e2">云台板：标准双轴云台与双摩擦轮发射机构，并接遥控器、视觉通信；把摇杆等操作解算成底盘指令，再发给底盘板。</span></li><li><span data-i18n="pw.p.mcu.e3">板间通信：两块板之间走 CAN（HCAN3），自定义数据包（ID 0x21 底盘指令、0x22 拨弹指令、0x23 云台状态等共 0x21 – 0x27 七种，单包 4 或 8 字节）；代码里配置的发送频率：指令约 500 Hz，云台状态 30 Hz，底盘状态与发射策略 20 Hz，裁判数据 50 Hz。</span></li><li><span data-i18n="pw.p.mcu.e4">板载 IMU：每块板各有一颗 BMI088（SPI），INS 任务 1 kHz，DCM 互补滤波解算姿态（工程里同时保留了 Mahony 实现）。加速度计六面标定矩阵与陀螺零偏、杠杆臂修正、机体系到水平系的旋转都在 INS 里，两块板各有自己的一套标定与轴向映射；结果以话题发布。</span></li><li><span data-i18n="pw.p.mcu.e5">固件分层：BSP（CAN / SPI / PWM / DMA / 定时器）→ 电机抽象 IMotor（大疆、达妙驱动）→ System（INS、话题、守护任务、板间通信）→ App（底盘、云台等模块）；FreeRTOS，系统节拍 1 kHz，C++23，CMake + Ninja，Kconfig 管理功能开关。</span></li><li><span data-i18n="pw.p.mcu.e6">调试工具链：OpenOCD、Ozone、FreeMASTER、SystemView；另有 Hardfault 处理，以及 200 Hz 的守护任务（Daemons）。</span></li></ul>
           </section>
           <section class="pw-col" aria-labelledby="pw-d-mcu-ah">
             <h4 id="pw-d-mcu-ah" data-i18n="pw.h.alg">控制算法</h4>
-            <ul><li><span data-i18n="pw.p.mcu.a1">底盘是一个 13 状态的有限状态机：待机、停止、站立、启动、转向、坦克、小陀螺（及退出）、台阶（及准备）、跳跃、翻倒自救与测试。</span></li><li><span data-i18n="pw.p.mcu.a2">每个状态只负责给出参考量（速度、偏航、腿长、腿角……），交给平衡控制器去跟踪，不同状态选用不同的增益。</span></li></ul>
+            <ul><li><span data-i18n="pw.p.mcu.a1">底盘板上是一个 13 状态的有限状态机：待机、停止、站立、启动、转向、坦克、小陀螺（及退出）、台阶（及准备）、跳跃、翻倒自救与测试。</span></li><li><span data-i18n="pw.p.mcu.a2">每个状态只负责给出参考量（速度、偏航、腿长、腿角……），交给平衡控制器去跟踪，不同状态选用不同的增益。</span></li><li><span data-i18n="pw.p.mcu.a3">底盘板的 IMU 提供平衡误差里的机体俯仰 θ、θ˙ 和偏航 ψ、ψ˙，竖直加速度参与离地检测；异常检测：倾角越界判定翻倒，陀螺长时间静止判定“卡住”，机体加速度反向判定倒扣，随后进入翻倒自救状态。</span></li><li><span data-i18n="pw.p.mcu.a4">云台板的 IMU 用于云台的 IMU 控制（项目 README 中标记为已完成）。</span></li></ul>
           </section>
         </div>
-        <p class="pw-src"><span data-i18n="pw.h.src">对应源码</span> · <code>PinyCore · AppManager · State/*</code></p>
-      </article>
-      <article class="pw-detail" id="pw-d-imu" data-part="imu" tabindex="-1" aria-labelledby="pw-d-imu-t">
-        <p class="pw-kicker"><span class="pw-num" aria-hidden="true">6</span><span data-i18n="pw.p.imu.kicker">传感</span></p>
-        <h3 id="pw-d-imu-t" data-i18n="pw.p.imu.title">IMU · 姿态估计</h3>
-        <p class="pw-lead" data-i18n="pw.p.imu.lead">机体里的 BMI088 提供角速度与加速度，INS 任务把它们变成俯仰、横滚、偏航，以及平衡控制最需要的俯仰角速度。</p>
-        <ul class="pw-facts" aria-hidden="false"><li>BMI088</li><li>INS · 1 kHz</li><li>DCM</li></ul>
-        <div class="pw-cols">
-          <section class="pw-col" aria-labelledby="pw-d-imu-eh">
-            <h4 id="pw-d-imu-eh" data-i18n="pw.h.emb">嵌入式实现</h4>
-            <ul><li><span data-i18n="pw.p.imu.e1">INS 任务 1 kHz 运行，姿态用 DCM 互补滤波解算（工程里同时保留了 Mahony 实现）。</span></li><li><span data-i18n="pw.p.imu.e2">加速度计六面标定矩阵与陀螺静态零偏写在 INS 里，另有杠杆臂修正与机体系 → 水平系的旋转。</span></li><li><span data-i18n="pw.p.imu.e3">结果通过话题发布，底盘模块订阅使用。</span></li></ul>
-          </section>
-          <section class="pw-col" aria-labelledby="pw-d-imu-ah">
-            <h4 id="pw-d-imu-ah" data-i18n="pw.h.alg">控制算法</h4>
-            <ul><li><span data-i18n="pw.p.imu.a1">平衡误差里的机体俯仰 θ、θ˙ 和偏航 ψ、ψ˙ 都来自这里；竖直加速度用来参与离地检测。</span></li><li><span data-i18n="pw.p.imu.a2">异常检测：倾角越界判定翻倒，陀螺长时间静止判定“卡住”，机体加速度反向判定倒扣，随后进入翻倒自救状态。</span></li></ul>
-          </section>
-        </div>
-        <p class="pw-src"><span data-i18n="pw.h.src">对应源码</span> · <code>INS.cpp · Bmi088 · Observe.cpp</code></p>
-      </article>
-      <article class="pw-detail" id="pw-d-balance" data-part="balance" tabindex="-1" aria-labelledby="pw-d-balance-t">
-        <p class="pw-kicker"><span class="pw-num" aria-hidden="true">7</span><span data-i18n="pw.p.balance.kicker">控制</span></p>
-        <h3 id="pw-d-balance-t" data-i18n="pw.p.balance.title">等效倒立摆 · 增益调度 LQR</h3>
-        <p class="pw-lead" data-i18n="pw.p.balance.lead">从轮子到机身质心画一条线，就是一根倒立摆。整机的平衡是一个 10 状态、4 输入的 LQR：轮子负责前后与偏航，髋电机负责把摆杆与机身稳住。</p>
-        <ul class="pw-facts" aria-hidden="false"><li>10 × 4 LQR</li><li><span data-i18n="pw.p.balance.f2">K(L_l, L_r) 三次</span></li><li><span data-i18n="pw.p.balance.f3">4 套增益</span></li></ul>
-        <div class="pw-cols">
-          <section class="pw-col" aria-labelledby="pw-d-balance-eh">
-            <h4 id="pw-d-balance-eh" data-i18n="pw.h.emb">嵌入式实现</h4>
-            <ul><li><span data-i18n="pw.p.balance.e1">增益矩阵 K 是离线求好的，再按左右腿长 L_l、L_r 拟合成三次多项式，直接写成固件里的 C++ 表达式，在线只算多项式。</span></li><li><span data-i18n="pw.p.balance.e2">平衡、小陀螺、台阶、跳跃四种模式各有一套增益，由同一个函数模板按模式实例化。</span></li><li><span data-i18n="pw.p.balance.e3">控制器用定长矩阵类型（如 4×10 的增益矩阵），增益每个周期按当前腿长现算现用。</span></li></ul>
-          </section>
-          <section class="pw-col" aria-labelledby="pw-d-balance-ah">
-            <h4 id="pw-d-balance-ah" data-i18n="pw.h.alg">控制算法</h4>
-            <ul><li><span data-i18n="pw.p.balance.a1">状态 x = [s, ṡ, ψ, ψ˙, φ_l, φ˙_l, φ_r, φ˙_r, θ, θ˙]，输入 u = [T_wl, T_wr, T_pl, T_pr]，控制律 u = K(L_l, L_r)·(x_ref − x)。</span></li><li><span data-i18n="pw.p.balance.a2">平衡模式的权重：Q = diag(2500, 1, 600, 200, 8000, 3, 8000, 3, 80000, 400)，R = diag(50, 50, 6, 6)；机身俯仰权重最大。</span></li><li><span data-i18n="pw.p.balance.a3">一条腿腾空时，对应轮力矩置 0，腿力矩只保留腿摆角相关项；停车时对位移 s 做前馈与积分，让刹停后停在原地。</span></li></ul>
-          </section>
-        </div>
-        <p class="pw-src"><span data-i18n="pw.h.src">对应源码</span> · <code>WBRController.cpp · Balance.cpp</code></p>
+        <p class="pw-src"><span data-i18n="pw.h.src">对应源码</span> · <code>AppManager.cpp · Comm/PacketImpl.hpp · INS.cpp · mconfig / sconfig</code></p>
       </article>
       </div>
     </div>
@@ -355,6 +358,7 @@
 <script src="../assets/projects/pinywheellegged/i18n.js"></script>
 <script src="../assets/i18n.js"></script>
 <script src="../assets/projects/pinywheellegged/model.js" defer></script>
+<script src="../assets/projects/pinywheellegged/model3d.js" defer></script>
 <script src="../assets/project.js" defer></script>
 </body>
 </html>

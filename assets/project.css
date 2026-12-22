@@ -181,3 +181,67 @@ html:not(.pw-ready) .pw-slider { display: none; }
   .pw-svg-wrap { padding: var(--space-2); }
 }
 @media print { .pw-controls, .pw-chips { display: none; } .pw-detail[hidden] { display: block; } }
+
+/* ── 三维模型（WebGL）：就绪后替换静态 SVG；SVG 作为无 JS / 无 WebGL 的后备 ── */
+.pw-gl-on .pw-svg { display: none; }
+.pw-gl-box {
+  position: relative; margin-inline: auto; aspect-ratio: 600 / 610;
+  width: min(100%, calc(min(72vh, 720px) * 600 / 610));
+}
+.pw-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; border-radius: var(--radius-md); }
+.pw-gl:focus-visible { outline: 2px solid var(--color-accent-orange); outline-offset: 2px; }
+.pw-pins3d { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.pw-pin3d {
+  position: absolute; left: 0; top: 0; width: 28px; height: 28px; padding: 0; border-radius: 50%;
+  pointer-events: auto; cursor: pointer; will-change: transform;
+  background: var(--color-bg-overlay); border: 2.5px solid var(--color-accent-strong); color: var(--color-accent-ink);
+  font-family: var(--font-heading); font-size: 13px; font-weight: 600; line-height: 1;
+  display: grid; place-items: center;
+  transition: background var(--duration-fast), color var(--duration-fast), box-shadow var(--duration-fast);
+}
+.pw-pin3d::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; }   /* 44px 触控区 */
+.pw-pin3d:hover, .pw-pin3d.is-hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent-orange) 30%, transparent); }
+.pw-pin3d.is-active { background: var(--color-accent-strong); color: #fff; }
+.pw-pin3d:focus-visible { outline: 2px solid var(--color-accent-orange); outline-offset: 3px; }
+.pw-rot {
+  font-family: var(--font-heading); font-size: var(--text-xs); color: var(--color-text-secondary);
+  background: transparent; border: 1px solid var(--color-border-default); border-radius: var(--radius-full);
+  min-height: 36px; padding: 0 14px; cursor: pointer;
+}
+.pw-rot:hover, .pw-rot:focus-visible { border-color: var(--color-accent-orange); color: var(--color-text-primary); }
+.pw-rot[hidden] { display: none; }
+.pw-rot[aria-pressed="false"] { background: var(--color-accent-strong); border-color: var(--color-accent-strong); color: #fff; }
+
+/* ── 腿部详情里的示意图：闭链结构 / 等效结构（静态 SVG） ── */
+.pw-figs { display: grid; gap: var(--space-5); margin-top: var(--space-6); }
+.pw-fig { margin: 0; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-bg-base); padding: var(--space-4); }
+.pw-fig-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); font-family: var(--font-heading); font-size: var(--text-sm); font-weight: 600; }
+.pw-fig-title small { font-weight: 400; font-size: var(--text-xs); color: var(--color-text-muted); }
+.pw-fig-svg { display: block; width: 100%; height: auto; margin-top: var(--space-3); overflow: visible; }
+.pw-fig-ground { stroke: var(--color-border-strong); stroke-width: 1.6; stroke-dasharray: 2 6; stroke-linecap: round; }
+.pw-fig-front, .pw-fig-rear, .pw-fig-leg { fill: none; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.pw-fig-front { stroke: var(--color-text-primary); opacity: .88; }
+.pw-fig-rear { stroke: var(--color-accent-orange); }
+.pw-fig-leg { stroke: var(--color-accent-strong); stroke-width: 6; }
+.pw-fig-spring { fill: none; stroke: var(--color-accent-green); stroke-width: 5; stroke-dasharray: 3 5; stroke-linecap: round; }
+.pw-fig-ref, .pw-fig-axis, .pw-fig-equiv { fill: none; stroke: var(--color-text-muted); stroke-width: 1.6; stroke-dasharray: 5 5; }
+.pw-fig-equiv { stroke-dasharray: none; stroke: var(--color-text-secondary); stroke-width: 2; }
+.pw-fig-wheel { fill: none; stroke: var(--color-text-primary); stroke-width: 5; }
+.pw-fig-hub, .pw-fig-hubdot { fill: var(--color-text-primary); }
+.pw-fig-joint, .pw-fig-hip { fill: var(--color-bg-overlay); stroke: var(--color-text-primary); stroke-width: 2.6; }
+.pw-fig-loop { fill: var(--color-bg-overlay); stroke: var(--color-accent-strong); stroke-width: 3.2; }
+.pw-fig-bodybox { fill: var(--color-bg-overlay); stroke: var(--color-border-strong); stroke-width: 2; }
+.pw-fig-arc { fill: none; stroke: var(--color-text-secondary); stroke-width: 2; }
+.pw-fig-force, .pw-fig-torque { fill: none; stroke: var(--color-accent-ink); stroke-width: 3; stroke-linecap: round; }
+.pw-fig-arrowhead { fill: var(--color-accent-ink); }
+.pw-fig-badge circle { fill: var(--color-accent-strong); }
+.pw-fig-badge text { fill: #fff; font-family: var(--font-heading); font-size: 11px; font-weight: 600; text-anchor: middle; }
+.pw-fig-t { font-family: var(--font-display); font-style: italic; font-size: 17px; fill: var(--color-text-primary); }
+.pw-fig-t.mid { text-anchor: middle; }
+.pw-fig-t.small { font-style: normal; font-family: var(--font-heading); font-size: 12px; fill: var(--color-text-secondary); }
+.pw-fig-t.acc { fill: var(--color-accent-ink); }
+.pw-fig-legend { list-style: none; padding: 0; margin: var(--space-3) 0 0; display: grid; gap: 6px; }
+.pw-fig-legend li { display: flex; gap: 10px; align-items: flex-start; font-family: var(--font-body-cn); font-size: var(--text-sm); line-height: 1.6; color: var(--color-text-secondary); }
+.pw-fig-n { flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; background: var(--color-accent-strong); color: #fff; font-family: var(--font-heading); font-size: 11px; font-weight: 600; display: grid; place-items: center; }
+.pw-fig-legend-b li::before { content: ""; flex: none; width: 6px; height: 1px; margin-top: .85em; background: var(--color-accent-orange); }
+@media print { .pw-gl-box { display: none; } .pw-gl-on .pw-svg { display: block; } }
