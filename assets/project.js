@@ -217,6 +217,128 @@
       });
     });
   }
+  /* 状态机图（tmp/pw_sm3.py 生成静态 SVG）：拖动节点时按同一套公式重画相连的连线和标签（data-two = 双箭头）；
+     跳跃节点点击（未拖动）或 Enter / Space 展开子状态机（.is-open）。位置不保存，「重置布局」恢复初始位置。 */
+  function initStateMaps() {
+    Array.prototype.forEach.call(document.querySelectorAll('.pw-sm3'), function (box) {
+      var svg = box.querySelector('.pw-sm3-svg'); if (!svg || !svg.getScreenCTM) return;
+      var W = +svg.getAttribute('data-w'), H = +svg.getAttribute('data-h');
+      var nodes = {}, edges = [], labs = {};
+      Array.prototype.forEach.call(svg.querySelectorAll('.pw-sm3-n'), function (g) {
+        var r = g.querySelector('rect');
+        var m = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(g.getAttribute('transform'));
+        nodes[g.getAttribute('data-id')] = { el: g, x: +m[1], y: +m[2], x0: +m[1], y0: +m[2], w: +r.getAttribute('width'), h: +r.getAttribute('height'), sub: g.classList.contains('is-sub') };
+      });
+      var subBox = svg.querySelector('.pw-sm3-subnodes');
+      var sb = subBox ? subBox.getAttribute('data-box').split(' ').map(Number) : null;
+      Array.prototype.forEach.call(svg.querySelectorAll('.pw-sm3-lab'), function (l) { labs[l.getAttribute('data-for')] = l; });
+      // 起点圆点：跟随它指向的节点一起移动
+      Array.prototype.forEach.call(svg.querySelectorAll('.pw-sm3-dot'), function (c) {
+        var id = c.getAttribute('data-node'), x = +c.getAttribute('cx'), y = +c.getAttribute('cy');
+        nodes[id] = { el: c, dot: true, x: x, y: y, x0: x, y0: y, w: 12, h: 12 };
+      });
+      Array.prototype.forEach.call(svg.querySelectorAll('.pw-sm3-e'), function (p) {
+        var e = { el: p, a: p.getAttribute('data-a'), b: p.getAttribute('data-b'), bend: +p.getAttribute('data-bend'), t: +p.getAttribute('data-t'), two: p.hasAttribute('data-two'), lab: labs[p.id] };
+        edges.push(e);
+        if (nodes[e.a] && nodes[e.a].dot) nodes[e.a].follow = e.b;
+      });
+      function border(c, n, ux, uy, gap) {
+        var tx = Math.abs(ux) > 1e-9 ? (n.w / 2) / Math.abs(ux) : 1e9, ty = Math.abs(uy) > 1e-9 ? (n.h / 2) / Math.abs(uy) : 1e9;
+        var t = Math.min(tx, ty) + gap; return [c[0] + ux * t, c[1] + uy * t];
+      }
+      function unit(dx, dy) { var L = Math.hypot(dx, dy) || 1; return [dx / L, dy / L]; }
+      function route(e) {
+        var A = nodes[e.a], B = nodes[e.b]; if (!A || !B) return;
+        var ca = [A.x, A.y], cb = [B.x, B.y], u = unit(cb[0] - ca[0], cb[1] - ca[1]);
+        var m = [(ca[0] + cb[0]) / 2 - u[1] * e.bend, (ca[1] + cb[1]) / 2 + u[0] * e.bend];
+        var ua = unit(m[0] - ca[0], m[1] - ca[1]), ub = unit(m[0] - cb[0], m[1] - cb[1]);
+        var s = border(ca, A, ua[0], ua[1], e.two ? 3 : 2), t2 = border(cb, B, ub[0], ub[1], 3), t = e.t;
+        var f = function (v) { return Math.round(v * 10) / 10; };
+        e.el.setAttribute('d', 'M' + f(s[0]) + ' ' + f(s[1]) + ' Q' + f(m[0]) + ' ' + f(m[1]) + ' ' + f(t2[0]) + ' ' + f(t2[1]));
+        if (e.lab) {
+          var lx = (1 - t) * (1 - t) * s[0] + 2 * (1 - t) * t * m[0] + t * t * t2[0];
+          var ly = (1 - t) * (1 - t) * s[1] + 2 * (1 - t) * t * m[1] + t * t * t2[1];
+          e.lab.setAttribute('transform', 'translate(' + f(lx) + ' ' + f(ly) + ')');
+        }
+      }
+      function place(id) {
+        var n = nodes[id];
+        if (n.dot) { n.el.setAttribute('cx', n.x); n.el.setAttribute('cy', n.y); }
+        else n.el.setAttribute('transform', 'translate(' + (Math.round(n.x * 10) / 10) + ' ' + (Math.round(n.y * 10) / 10) + ')');
+        edges.forEach(function (e) { if (e.a === id || e.b === id) route(e); });
+      }
+      function moveTo(id, x, y) {
+        var n = nodes[id], lo = [n.w / 2 + 3, n.h / 2 + 3], hi = [W - n.w / 2 - 3, H - n.h / 2 - 3];
+        if (n.sub && sb) { lo = [sb[0] + n.w / 2 + 3, sb[1] + n.h / 2 + 3]; hi = [sb[0] + sb[2] - n.w / 2 - 3, sb[1] + sb[3] - n.h / 2 - 3]; }
+        x = Math.max(lo[0], Math.min(hi[0], x)); y = Math.max(lo[1], Math.min(hi[1], y));
+        var dx = x - n.x, dy = y - n.y; n.x = x; n.y = y; place(id);
+        Object.keys(nodes).forEach(function (k) {   // 起点圆点跟随
+          var d = nodes[k]; if (d.dot && d.follow === id) { d.x += dx; d.y += dy; place(k); }
+        });
+      }
+      function measure() {
+        Object.keys(labs).forEach(function (k) {
+          var l = labs[k], tx = l.querySelector('text'), r = l.querySelector('rect'), w;
+          try { w = tx.getBBox().width; } catch (err) { w = 0; }
+          if (w > 0) { r.setAttribute('width', Math.round(w + 9)); r.setAttribute('x', -Math.round(w + 9) / 2); }
+        });
+      }
+      // 子状态机
+      var exp = svg.querySelector('.pw-sm3-n[data-exp]');
+      function setExpanded(open) {
+        if (!exp) return;
+        exp.setAttribute('aria-expanded', String(open));
+        box.classList.toggle('is-open', open);
+      }
+      // 拖动：超过 5 px 才算拖动，否则视为点击
+      Object.keys(nodes).forEach(function (id) {
+        var n = nodes[id]; if (n.dot) return;
+        var drag = null;
+        n.el.addEventListener('pointerdown', function (ev) {
+          if (ev.button !== 0) return;
+          ev.preventDefault();
+          try { n.el.setPointerCapture(ev.pointerId); } catch (err) { /* 忽略 */ }
+          drag = { id: ev.pointerId, cx: ev.clientX, cy: ev.clientY, x: n.x, y: n.y, moved: false, k: svg.getScreenCTM().a || 1 };
+          n.el.focus({ preventScroll: true });
+        });
+        n.el.addEventListener('pointermove', function (ev) {
+          if (!drag || ev.pointerId !== drag.id) return;
+          var dx = ev.clientX - drag.cx, dy = ev.clientY - drag.cy;
+          if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+          drag.moved = true; n.el.classList.add('is-drag');
+          moveTo(id, drag.x + dx / drag.k, drag.y + dy / drag.k);
+        });
+        function end(ev) {
+          if (!drag || ev.pointerId !== drag.id) return;
+          var wasClick = !drag.moved && ev.type === 'pointerup';
+          drag = null; n.el.classList.remove('is-drag');
+          if (wasClick && n.el === exp) setExpanded(exp.getAttribute('aria-expanded') !== 'true');
+        }
+        n.el.addEventListener('pointerup', end);
+        n.el.addEventListener('pointercancel', end);
+        n.el.addEventListener('keydown', function (ev) {
+          var st = ev.shiftKey ? 2 : 10, d = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[ev.key];
+          if (d) { ev.preventDefault(); moveTo(id, n.x + d[0], n.y + d[1]); return; }
+          if ((ev.key === 'Enter' || ev.key === ' ') && n.el === exp) { ev.preventDefault(); setExpanded(exp.getAttribute('aria-expanded') !== 'true'); }
+        });
+      });
+      var bar = box.querySelector('.pw-sm3-bar');
+      var reset = box.querySelector('.pw-sm3-reset');
+      if (reset) reset.addEventListener('click', function () {
+        Object.keys(nodes).forEach(function (k) { var n = nodes[k]; n.x = n.x0; n.y = n.y0; place(k); });
+      });
+      document.addEventListener('myuin:langchange', measure);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+      if (bar) bar.hidden = false;
+      var scroller = box.querySelector('.pw-sm3-scroll');   // 窄屏下图比框宽时提示可横向滑动
+      function panHint() { box.classList.toggle('is-pan', scroller.scrollWidth > scroller.clientWidth + 1); }
+      window.addEventListener('resize', panHint);
+      panHint();
+      setExpanded(false);
+      measure();
+      edges.forEach(route);
+    });
+  }
   function enhanceHotspots() {
     parts.forEach(function (g) {
       var id = g.getAttribute('data-part');
@@ -448,6 +570,7 @@
     root.classList.add('pw-ready');
     initMindmapTabs();
     initMindmapExpand();
+    initStateMaps();
     // 初始：哈希 #pw-d-xxx 直达部件，否则总览
     var m = /^#pw-d-([a-z-]+)$/.exec(location.hash);
     select(m && details[m[1]] ? m[1] : 'overview', { force: true });
