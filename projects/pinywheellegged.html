@@ -189,52 +189,7 @@
         <p class="pw-kicker"><span data-i18n="pw.p.overview.kicker">总览</span></p>
         <h3 id="pw-d-overview-t" data-i18n="pw.p.overview.title">控制系统总览</h3>
         <p class="pw-lead" data-i18n="pw.p.overview.lead">这是一台带闭链腿的双轮腿式平衡机器人（轮腿步兵），底盘和云台各有一块主控板。固件把整条控制链放进 1 kHz 的 FreeRTOS 循环里；点击带编号的部件（三维视图可拖动旋转），查看对应部件的说明。</p>
-        <section class="pw-mm" aria-labelledby="pw-mm-os-t">
-        <h4 class="pw-mm-h" id="pw-mm-os-t"><span data-i18n="pw.mm.os.h">操作系统主要任务</span></h4>
-        <p class="pw-mm-sub"><span data-i18n="pw.mm.os.sub">PinyCore 固件跑在 FreeRTOS 上，任务按优先级分三档；优先级数字取自 TaskPriority_e（LOW1 = 1，MID1 = 11，HIGH1 = 21）。</span></p>
-        <div class="pw-mm-tree"><p class="pw-mm-root"><strong><span data-i18n="pw.mm.os.root">PinyCore · FreeRTOS</span></strong><small><span data-i18n="pw.mm.os.rootn">任务全部静态创建 · 1 kHz tick（1 ms）</span></small></p>
-        <ul class="pw-mm-branches">
-        <li><p class="pw-mm-node"><span data-i18n="pw.mm.os.g1">高优先级</span></p><ul class="pw-mm-leaves">
-        <li><p class="pw-mm-leaf"><code>insTask</code><em>HIGH3 · 23</em></p><p class="pw-mm-note"><span data-i18n="pw.mm.os.t1">IMU 与姿态：读取 BMI088、校准、更新姿态解算，每 1 ms 循环一次。</span></p></li>
-        <li><p class="pw-mm-leaf"><code>MotorTask</code><em>HIGH2 · 22</em></p><p class="pw-mm-note"><span data-i18n="pw.mm.os.t2">电机管理：以 1 kHz（vTaskDelayUntil）逐个更新所有已注册的电机。</span></p></li>
-        <li><p class="pw-mm-leaf"><code>AppTask</code><em>HIGH1 · 21</em></p><p class="pw-mm-note"><span data-i18n="pw.mm.os.t3">应用轮询：每 1 ms 按注册顺序依次执行回调，控制逻辑都在这里。</span></p><span class="pw-mm-seq-l"><span data-i18n="pw.mm.os.seql">回调顺序</span></span><ol class="pw-mm-seq"><li><span data-i18n="pw.mm.os.s1">通信接收</span></li><li><span data-i18n="pw.mm.os.s2">UI（底盘板）</span></li><li><span data-i18n="pw.mm.os.s3">Daemons 守护</span></li><li><span data-i18n="pw.mm.os.s4">底盘 · 拨盘装填（底盘板）</span></li><li><span data-i18n="pw.mm.os.s5">云台 · 摩擦轮发射（云台板）</span></li><li><span data-i18n="pw.mm.os.s6">通信发送</span></li></ol></li>
-        </ul></li>
-        <li><p class="pw-mm-node"><span data-i18n="pw.mm.os.g2">中优先级</span></p><ul class="pw-mm-leaves">
-        <li><p class="pw-mm-leaf"><code>UsbTask</code><em>MID1 · 11</em></p><p class="pw-mm-note"><span data-i18n="pw.mm.os.t4">USB CDC：被接收信号量唤醒，把收到的数据交给已注册的回调。</span></p></li>
-        <li><p class="pw-mm-leaf"><code>LEDTask</code><em>MID5 · 15</em></p><p class="pw-mm-note"><span data-i18n="pw.mm.os.t5">灯效：每 20 ms 一帧，从命令队列取灯效。</span></p></li>
-        <li><p class="pw-mm-leaf"><code>BuzzerTask</code><em>MID5 · 15</em></p><p class="pw-mm-note"><span data-i18n="pw.mm.os.t6">蜂鸣器：播放开机音和状态提示音的音符序列。</span></p></li>
-        </ul></li>
-        <li><p class="pw-mm-node"><span data-i18n="pw.mm.os.g3">低优先级</span></p><ul class="pw-mm-leaves">
-        <li><p class="pw-mm-leaf"><code>CmdTask</code><em>LOW2 · 2</em></p><p class="pw-mm-note"><span data-i18n="pw.mm.os.t7">指令：循环解析遥控器与上位机消息，写入消息总线，供底盘、云台读取。</span></p></li>
-        </ul></li>
-        </ul></div></section>
-        <section class="pw-mm" aria-labelledby="pw-mm-fsm-t">
-        <h4 class="pw-mm-h" id="pw-mm-fsm-t"><span data-i18n="pw.mm.fsm.h">控制任务的状态机</span></h4>
-        <p class="pw-mm-sub"><span data-i18n="pw.mm.fsm.sub">底盘控制是一台 13 状态的有限状态机（FSMState_e）：每个状态实现 enter / run / checkChange / exit，由 checkChange 决定下一个状态。</span></p>
-        <div class="pw-mm-tree"><p class="pw-mm-root"><strong><span data-i18n="pw.mm.fsm.root">底盘状态机</span></strong><small><span data-i18n="pw.mm.fsm.rootn">13 个状态 · 来自 FSMState_e</span></small></p>
-        <ul class="pw-mm-branches">
-        <li><p class="pw-mm-node"><span data-i18n="pw.mm.fsm.g1">启停与自恢复</span></p><p class="pw-mm-note"><span data-i18n="pw.mm.fsm.d1">收到停止指令或检测到倾倒就进入 STOP；翻倒时由 RESCUE 把机体翻回来，再经 LAUNCH 收腿转腿、STAND 起身，进入待机。</span></p><ul class="pw-mm-chips">
-        <li><strong><span data-i18n="pw.mm.fsm.n1">停止</span></strong><code>STOP</code></li>
-        <li><strong><span data-i18n="pw.mm.fsm.n2">翻倒自救</span></strong><code>RESCUE</code></li>
-        <li><strong><span data-i18n="pw.mm.fsm.n3">启动</span></strong><code>LAUNCH</code></li>
-        <li><strong><span data-i18n="pw.mm.fsm.n4">站立</span></strong><code>STAND</code></li>
-        </ul></li>
-        <li><p class="pw-mm-node"><span data-i18n="pw.mm.fsm.g2">行驶</span></p><p class="pw-mm-note"><span data-i18n="pw.mm.fsm.d2">IDLE 是平衡行驶的主状态，运动与特殊状态都从它进入；TANK 锁定进入时的航向，TURN 转过目标偏航角后返回。</span></p><ul class="pw-mm-chips">
-        <li><strong><span data-i18n="pw.mm.fsm.n5">待机</span></strong><code>IDLE</code></li>
-        <li><strong><span data-i18n="pw.mm.fsm.n6">坦克</span></strong><code>TANK</code></li>
-        <li><strong><span data-i18n="pw.mm.fsm.n7">转向</span></strong><code>TURN</code></li>
-        </ul></li>
-        <li><p class="pw-mm-node"><span data-i18n="pw.mm.fsm.g3">小陀螺</span></p><p class="pw-mm-note"><span data-i18n="pw.mm.fsm.d3">退出 SPIN 时角速度小于 2 rad/s 直接回 IDLE，否则先经过 SPIN_EXITING。</span></p><ul class="pw-mm-chips">
-        <li><strong><span data-i18n="pw.mm.fsm.n8">小陀螺</span></strong><code>SPIN</code></li>
-        <li><strong><span data-i18n="pw.mm.fsm.n9">退出小陀螺</span></strong><code>SPIN_EXITING</code></li>
-        </ul></li>
-        <li><p class="pw-mm-node"><span data-i18n="pw.mm.fsm.g4">越障与特殊动作</span></p><p class="pw-mm-note"><span data-i18n="pw.mm.fsm.d4">CLIMB_PREPARE 就绪后进入 CLIMB，完成后重新 LAUNCH；JUMP 内部有子状态机（准备 → 起跳 → 腾空 → 落地）；TEST 用于调试，不做平衡、髋关节失能。</span></p><ul class="pw-mm-chips">
-        <li><strong><span data-i18n="pw.mm.fsm.n10">台阶准备</span></strong><code>CLIMB_PREPARE</code></li>
-        <li><strong><span data-i18n="pw.mm.fsm.n11">台阶</span></strong><code>CLIMB</code></li>
-        <li><strong><span data-i18n="pw.mm.fsm.n12">跳跃</span></strong><code>JUMP</code></li>
-        <li><strong><span data-i18n="pw.mm.fsm.n13">测试</span></strong><code>TEST</code></li>
-        </ul></li>
-        </ul></div></section>
+        <div class="pw-mmbox"><div class="pw-mmtabs" role="tablist" hidden><button class="pw-mmtab" type="button" role="tab" id="pw-mmt-os" aria-controls="pw-mmp-os" aria-selected="true" tabindex="0"><span data-i18n="pw.mm.tab.os">操作系统主要任务</span></button><button class="pw-mmtab" type="button" role="tab" id="pw-mmt-fsm" aria-controls="pw-mmp-fsm" aria-selected="false" tabindex="-1"><span data-i18n="pw.mm.tab.fsm">控制任务的状态机</span></button></div><div class="pw-mm-panels"><div class="pw-mm-panel" id="pw-mmp-os" role="tabpanel" aria-labelledby="pw-mmt-os" tabindex="-1"><section class="pw-mm" aria-labelledby="pw-mm-os-t"><h4 class="pw-mm-h" id="pw-mm-os-t"><span data-i18n="pw.mm.os.h">操作系统主要任务</span></h4><div class="pw-mm-tree"><p class="pw-mm-root"><strong><span data-i18n="pw.mm.os.root">PinyCore · FreeRTOS</span></strong><small><span data-i18n="pw.mm.os.rootn">静态任务 · 1 kHz tick</span></small></p><ul class="pw-mm-branches"><li><p class="pw-mm-node"><span data-i18n="pw.mm.os.g1">高优先级</span></p><ul class="pw-mm-leaves"><li><p class="pw-mm-leaf"><code>insTask</code><em>HIGH3·23</em><span data-i18n="pw.mm.os.t1">IMU 姿态 · 1 ms</span></p></li><li><p class="pw-mm-leaf"><code>MotorTask</code><em>HIGH2·22</em><span data-i18n="pw.mm.os.t2">电机更新 · 1 kHz</span></p></li><li><p class="pw-mm-leaf"><code>AppTask</code><em>HIGH1·21</em><span data-i18n="pw.mm.os.t3">应用回调 · 1 ms</span></p><p class="pw-mm-note"><span data-i18n="pw.mm.os.seq">回调：通信收 → UI → 守护 → 底盘｜云台 → 通信发</span></p></li></ul></li><li><p class="pw-mm-node"><span data-i18n="pw.mm.os.g2">中优先级</span></p><ul class="pw-mm-leaves"><li><p class="pw-mm-leaf"><code>UsbTask</code><em>MID1·11</em><span data-i18n="pw.mm.os.t4">USB 接收</span></p></li><li><p class="pw-mm-leaf"><code>LEDTask</code><em>MID5·15</em><span data-i18n="pw.mm.os.t5">灯效 · 20 ms</span></p></li><li><p class="pw-mm-leaf"><code>BuzzerTask</code><em>MID5·15</em><span data-i18n="pw.mm.os.t6">蜂鸣器</span></p></li></ul></li><li><p class="pw-mm-node"><span data-i18n="pw.mm.os.g3">低优先级</span></p><ul class="pw-mm-leaves"><li><p class="pw-mm-leaf"><code>CmdTask</code><em>LOW2·2</em><span data-i18n="pw.mm.os.t7">指令解析</span></p></li></ul></li></ul></div></section></div><div class="pw-mm-panel" id="pw-mmp-fsm" role="tabpanel" aria-labelledby="pw-mmt-fsm" tabindex="-1"><section class="pw-mm" aria-labelledby="pw-mm-fsm-t"><h4 class="pw-mm-h" id="pw-mm-fsm-t"><span data-i18n="pw.mm.fsm.h">控制任务的状态机</span></h4><div class="pw-mm-tree"><p class="pw-mm-root"><strong><span data-i18n="pw.mm.fsm.root">底盘状态机</span></strong><small><span data-i18n="pw.mm.fsm.rootn">13 个状态</span></small></p><ul class="pw-mm-branches"><li><p class="pw-mm-node"><span data-i18n="pw.mm.fsm.g1">启停与自恢复</span><small><span data-i18n="pw.mm.fsm.h1">翻倒 → 自救 → 起身</span></small></p><ul class="pw-mm-chips"><li><strong><span data-i18n="pw.mm.fsm.n1">停止</span></strong><code>STOP</code></li><li><strong><span data-i18n="pw.mm.fsm.n2">翻倒自救</span></strong><code>RESCUE</code></li><li><strong><span data-i18n="pw.mm.fsm.n3">启动</span></strong><code>LAUNCH</code></li><li><strong><span data-i18n="pw.mm.fsm.n4">站立</span></strong><code>STAND</code></li></ul></li><li><p class="pw-mm-node"><span data-i18n="pw.mm.fsm.g2">行驶</span><small><span data-i18n="pw.mm.fsm.h2">IDLE 为主状态</span></small></p><ul class="pw-mm-chips"><li><strong><span data-i18n="pw.mm.fsm.n5">待机</span></strong><code>IDLE</code></li><li><strong><span data-i18n="pw.mm.fsm.n6">坦克</span></strong><code>TANK</code></li><li><strong><span data-i18n="pw.mm.fsm.n7">转向</span></strong><code>TURN</code></li></ul></li><li><p class="pw-mm-node"><span data-i18n="pw.mm.fsm.g3">小陀螺</span><small><span data-i18n="pw.mm.fsm.h3">低于 2 rad/s 直接回 IDLE</span></small></p><ul class="pw-mm-chips"><li><strong><span data-i18n="pw.mm.fsm.n8">小陀螺</span></strong><code>SPIN</code></li><li><strong><span data-i18n="pw.mm.fsm.n9">退出小陀螺</span></strong><code>SPIN_EXITING</code></li></ul></li><li><p class="pw-mm-node"><span data-i18n="pw.mm.fsm.g4">越障与特殊动作</span><small><span data-i18n="pw.mm.fsm.h4">JUMP：准备→起跳→腾空→落地</span></small></p><ul class="pw-mm-chips"><li><strong><span data-i18n="pw.mm.fsm.n10">台阶准备</span></strong><code>CLIMB_PREPARE</code></li><li><strong><span data-i18n="pw.mm.fsm.n11">台阶</span></strong><code>CLIMB</code></li><li><strong><span data-i18n="pw.mm.fsm.n12">跳跃</span></strong><code>JUMP</code></li><li><strong><span data-i18n="pw.mm.fsm.n13">测试</span></strong><code>TEST</code></li></ul></li></ul></div></section></div></div></div>
       </article>
       <article class="pw-detail" id="pw-d-leg" data-part="leg" tabindex="-1" aria-labelledby="pw-d-leg-t">
         <p class="pw-kicker"><span class="pw-num" aria-hidden="true">1</span><span data-i18n="pw.p.leg.kicker">腿部</span></p>
@@ -294,7 +249,7 @@
 </svg>
 </div>
             <p class="pw-fig-eq" aria-label="formulas" lang="en"><span>x<sub>C</sub> = l<sub>1</sub>cosφ<sub>1</sub> + l<sub>2</sub>cosφ<sub>2</sub>,  y<sub>C</sub> = l<sub>1</sub>sinφ<sub>1</sub> + l<sub>2</sub>sinφ<sub>2</sub></span><span>l<sub>0</sub> = √(x<sub>C</sub>² + y<sub>C</sub>²),  φ<sub>0</sub> = arctan(y<sub>C</sub> / x<sub>C</sub>)</span><span>[τ<sub>1</sub>, τ<sub>4</sub>]<sup>T</sup> = J<sup>T</sup>·R·M·[F<sub>d</sub>, T<sub>p</sub>]<sup>T</sup></span></p>
-            <ul class="pw-fig-legend pw-fig-legend-b"><li><span data-i18n="pw.fig.b.l1">本机两台髋电机同轴，A 与 E 重合为同一个髋点（即 l5 = 0）：五连杆退化成 A–B–C–D 的四连杆回路，两个主动关节都在髋点上；C 是轮，B、D 和 C 是从动关节。</span></li><li><span data-i18n="pw.fig.b.l2">杆长 l1 = AB、l2 = BC、l3 = CD、l4 = ED（E 与 A 重合，所以 l1 与 l4 都从髋点出发）；φ1…φ4 是各杆与水平线的夹角。本机 l1 = l4 = 0.210 m，l2 = l3 = 0.250 m。</span></li><li><span data-i18n="pw.fig.b.l3">以髋点 O（A、E 重合处）为原点建立坐标系：由 φ1、φ4 算出轮心 C 的坐标，得到等效腿（虚拟摆杆）的长度 l0 与摆角 φ0。</span></li><li><span data-i18n="pw.fig.b.l4">F_d 是沿 l0 方向的力，T_p 是绕 O 的旋转力矩；虚功原理给出 τ = JᵀF，再经旋转矩阵 R 与映射矩阵 M，就得到两台髋电机的力矩</span></li><li><span data-i18n="pw.fig.b.l5">所以只需操控电机力矩 τ1、τ4，就能控制“等效腿”的伸缩与摆动；反过来，也能由电机的反馈力矩解出等效腿受到的外力</span></li></ul>
+            <ul class="pw-fig-legend pw-fig-legend-b"><li><span data-i18n="pw.fig.b.l1">A、E 同轴，重合为髋点（l5 = 0）：五连杆退化成四连杆 A–B–C–D；C 是轮，B、D、C 为从动关节。</span></li><li><span data-i18n="pw.fig.b.l2">l1 = AB、l2 = BC、l3 = CD、l4 = ED，φ1…φ4 为各杆与水平线的夹角；本机 l1 = l4 = 0.210 m，l2 = l3 = 0.250 m。</span></li><li><span data-i18n="pw.fig.b.l3">以髋点 O 为原点，由 φ1、φ4 得 C 点坐标，进而得到等效腿的长度 l0 与摆角 φ0。</span></li><li><span data-i18n="pw.fig.b.l4">F_d 沿 l0 方向，T_p 绕 O 旋转；虚功原理 τ = JᵀF，经 R、M 得到两台髋电机的力矩。</span></li><li><span data-i18n="pw.fig.b.l5">控制 τ1、τ4 就能控制等效腿的伸缩与摆动；反过来，电机反馈力矩可解出腿受到的外力。</span></li></ul>
           </figure>
         </div>
       </article>

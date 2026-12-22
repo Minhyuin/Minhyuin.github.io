@@ -179,6 +179,33 @@
     }
   }
 
+  // 总览里两张思维导图的标签页：面板叠在同一格里（高度取较高者，切换不跳动），脚本失败时两张图上下堆叠、全部可见
+  function initMindmapTabs() {
+    var box = document.querySelector('.pw-mmbox'); if (!box) return;
+    var list = box.querySelector('[role="tablist"]');
+    var tabs = Array.prototype.slice.call(box.querySelectorAll('[role="tab"]'));
+    var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
+    if (!list || !tabs.length || panels.some(function (p) { return !p; })) return;
+    function pick(i, focus) {
+      tabs.forEach(function (t, j) {
+        var on = i === j;
+        t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+        panels[j].classList.toggle('is-active', on); panels[j].inert = !on;
+      });
+      if (focus) tabs[i].focus({ preventScroll: true });
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { pick(i, false); });
+      t.addEventListener('keydown', function (e) {
+        var n = tabs.length, k = e.key, j = -1;
+        if (k === 'ArrowRight' || k === 'ArrowDown') j = (i + 1) % n;
+        else if (k === 'ArrowLeft' || k === 'ArrowUp') j = (i + n - 1) % n;
+        else if (k === 'Home') j = 0; else if (k === 'End') j = n - 1;
+        if (j < 0) return; e.preventDefault(); pick(j, true);
+      });
+    });
+    list.hidden = false; box.classList.add('is-tabbed'); pick(0, false);
+  }
   function enhanceHotspots() {
     parts.forEach(function (g) {
       var id = g.getAttribute('data-part');
@@ -408,6 +435,7 @@
     }
     init3D();
     root.classList.add('pw-ready');
+    initMindmapTabs();
     // 初始：哈希 #pw-d-xxx 直达部件，否则总览
     var m = /^#pw-d-([a-z-]+)$/.exec(location.hash);
     select(m && details[m[1]] ? m[1] : 'overview', { force: true });
