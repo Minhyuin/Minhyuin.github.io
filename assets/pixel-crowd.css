@@ -13,8 +13,12 @@
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
+  /* 整层半透明（成组合成，贴纸互相叠压处不会透出彼此）：退到背景，标题与卡片为主 */
+  opacity: var(--pc-opacity, 0.56);
   transition: opacity 0.2s var(--ease-gentle), transform 0.26s var(--ease-gentle);
 }
+/* 手机上贴纸少而小，稍微实一点才认得出 */
+@media (max-width: 640px) { .pixel-crowd { --pc-opacity: 0.66; } }
 .pixel-crowd.is-pending { visibility: hidden; }
 /* 离开面板：整群向外散开并淡出（与面板的 220ms 淡出同步） */
 .pixel-crowd.is-leaving { opacity: 0; transform: scale(1.05); }
@@ -34,12 +38,8 @@
   -webkit-user-drag: none;
 }
 
-/* 卡片投在贴纸群上的柔和暗影：卡片四周压暗，屏幕边缘的贴纸保持鲜明 */
-.pixel-crowd-shade {
-  position: absolute;
-  border-radius: var(--radius-lg);
-  box-shadow: 0 0 64px 34px rgba(9, 9, 8, 0.58);
-}
+/* 落定、可以避让之后：贴纸各自走合成层，避让位移只触发合成，不重绘 */
+.pixel-crowd.is-interactive .pixel-crowd-sticker { will-change: transform; }
 
 /* 待机：少数几只靠边的贴纸，隔很久才轻跳一个像素格 */
 @media (prefers-reduced-motion: no-preference) {

@@ -7,9 +7,11 @@
  * - 贴纸层是面板的第一个子元素（绝对定位、裁切、pointer-events: none、aria-hidden），
  *   位于正文之下；随面板一起滚动（布局沿面板铺在标题与主推卡片周围，不固定在视口上）。
  * - 布局按当前尺寸确定性生成（同一尺寸每次相同）：越靠屏幕边缘越密、越大；标题区与
- *   「更多仓库」以下保持空白；可以半藏在卡片后面，但至少露出四成。
+ *   「更多仓库」以下保持空白；可以半藏在卡片后面，但至少露出四成。整层半透明（CSS），退到背景里。
  * - 动画只写 transform / opacity（Web Animations API）；面板不活跃时不做任何工作。
- * - prefers-reduced-motion：不飞入，直接显示静止的贴纸群，也没有待机小跳。
+ * - 落定后，精细指针（鼠标 / 触控笔）靠近时贴纸会轻轻让开、离开后弹回原位（弹簧，位移有上限）；
+ *   只在有东西在动时跑 rAF，指针不动或面板不活跃时没有任何开销；触屏与减少动态时不启用。
+ * - prefers-reduced-motion：不飞入，直接显示静止的贴纸群，也没有待机小跳和避让。
  * - 无 JS：不生成贴纸层，页面照常可用。
  * 不依赖任何第三方库。
  */
@@ -134,12 +136,13 @@
   function plan(g) {
     var W = g.W;
     var mobile = W <= 640;
-    // 每个像素画格子的 CSS 尺寸：小号（靠近内容）/ 大号（靠近屏幕边缘），对齐到整数设备像素
-    var tiers = W >= 1800 ? [3, 4] : W >= 1100 ? [2, 3] : W > 640 ? [1.75, 2.25] : [1.5, 2];
+    // 每个像素画格子的 CSS 尺寸：小号（靠近内容）/ 大号（靠近屏幕边缘）。
+    // 桌面与平板用整数倍，手机对齐到整数设备像素，像素边缘保持锐利
+    var tiers = W >= 1800 ? [4, 5] : W >= 1100 ? [3, 4] : W > 640 ? [2, 3] : [1.75, 2.25];
     tiers = tiers.map(function (t) { return Math.max(1, Math.round(t * g.dpr)) / g.dpr; });
     var pad = mobile ? 14 : 26;                     // 标题文字周围的留白
-    // 窄边距（手机、竖屏平板）：卡片两侧放不下一张小贴纸，贴纸改为聚在标题右侧和卡片上沿
-    var narrow = mobile || g.card.x0 < 34 * tiers[0] * 1.15;
+    // 窄边距（手机、平板，卡片两侧留白不到 80px）：两侧放不下贴纸，改为聚在标题右侧和卡片上沿
+    var narrow = mobile || g.card.x0 < 80;
     var top = 0;
     var bottom = Math.min(g.card.y1 + (narrow ? 12 : 44), g.moreTop - 10);
     if (narrow) bottom = Math.min(bottom, g.screen * 1.08);
@@ -147,14 +150,14 @@
                           x1: g.head.x1 + (mobile ? pad * 2.2 : Math.max(pad * 2.6, 0.07 * W)), y1: g.head.y1 + pad } : null;
     var cardB = g.card;
 
-    // 目标数量：按可用面积估算（约三成覆盖），手机更少
+    // 目标数量：按可用面积估算（约四成覆盖；贴纸大了，数量随之减少），手机更少
     var avg = Math.pow(34 * (tiers[0] + tiers[1]) / 2, 2);
     var region = W * (bottom - top);
     var cardArea = overlap(0, W, cardB.x0, cardB.x1) * overlap(top, bottom, cardB.y0, cardB.y1);
     var headArea = head ? (head.x1 - head.x0) * (head.y1 - head.y0) : 0;
     var free = Math.max(0, region - cardArea - headArea);
-    var n = Math.round(free * (narrow ? 0.3 : 0.34) / avg);
-    n = Math.max(mobile ? 7 : 10, Math.min(mobile ? 11 : narrow ? 16 : 48, n));
+    var n = Math.round(free * (narrow ? 0.34 : 0.42) / avg);
+    n = Math.max(mobile ? 5 : 12, Math.min(mobile ? 9 : narrow ? 14 : 40, n));
 
     // 贴纸序列：五个机器人为主，队徽与 PIONEER 字标点缀
     var seed = (W * 31 + Math.round(bottom / 40)) | 0;
@@ -185,6 +188,7 @@
       // 窄边距时两侧只零星探出：上沿一带优先，两侧降权
       if (narrow) edge = y < cardB.y0 + 20 ? Math.max(edge, 0.6) : edge * 0.35;
       var weight = narrow ? (y < cardB.y0 + 20 ? 1 : 0.16) : 0.08 + 0.92 * Math.pow(edge, 1.4);
+      if (y > g.screen) weight *= 0.4;              // 第一屏以下（要滚动才看得到）放得稀一些
       if (r() > weight) return null;
       var cell = name === 'wordmark' ? tiers[0] : (edge > 0.55 && r() < 0.75 ? tiers[1] : tiers[0]);
       var w = dims[0] * cell, h = dims[1] * cell;
@@ -264,14 +268,9 @@
 
   function render(items, g) {
     cancelAll();
+    avoidStop();
+    geom = g;
     var frag = document.createDocumentFragment();
-    // 卡片投在贴纸群上的柔和暗影：卡片后面那一圈压暗，屏幕边缘保持鲜明
-    var shade = document.createElement('div');
-    shade.className = 'pixel-crowd-shade';
-    shade.style.left = g.card.x0 + 'px';
-    shade.style.top = g.card.y0 + 'px';
-    shade.style.width = (g.card.x1 - g.card.x0) + 'px';
-    shade.style.height = (g.card.y1 - g.card.y0) + 'px';
     stickers = items.map(function (it) {
       var el = document.createElement('span');
       el.className = 'pixel-crowd-sticker';
@@ -290,9 +289,8 @@
       img.draggable = false;
       el.appendChild(img);
       frag.appendChild(el);
-      return { el: el, item: it, anim: null };
+      return { el: el, item: it, anim: null, av: avoidState(it) };
     });
-    frag.appendChild(shade);
     layer.textContent = '';
     layer.appendChild(frag);
     layer.style.transformOrigin = ((g.card.x0 + g.card.x1) / 2) + 'px ' +
@@ -367,7 +365,131 @@
       s.el.style.setProperty('--pc-idle-delay', (-(i * 2.3 + s.item.jitter * 4)).toFixed(1) + 's');
       s.el.classList.add('is-idle');
     });
+    avoidStart();
   }
+
+  /* ── 指针避让：鼠标靠近时贴纸轻轻让开，离开后弹回 ─────────────
+   * 只对精细指针（鼠标 / 触控笔）、只在聚拢落定之后、只在未要求减少动态时启用。
+   * 监听挂在面板上（贴纸层 pointer-events: none），所以指针在卡片、标题上方时也有效。
+   * 每张贴纸一个小弹簧：目标位移 = 背离指针方向 × 最大位移 × 平滑衰减；
+   * 只在有贴纸在动时跑 rAF，全部回到静止就停；只写 transform。 */
+  var fineQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+  var pointer = { inside: false, x: 0, y: 0 };   // 视口坐标
+  var geom = null;
+  var avoidOn = false;
+  var avoidRaf = 0;
+  var avoidLast = 0;
+  var avoidDirty = false;
+  var STIFF = 0.065, DAMP = 0.72, MAX_TILT = 5;     // 略欠阻尼：约 10% 回弹，0.6s 内静止
+
+  function avoidState(it) {
+    var size = Math.max(it.w, it.h);
+    return {
+      R: size * 0.5 + 130,                                   // 影响半径：贴纸半径 + 130px
+      D: Math.max(16, Math.min(40, size * 0.27)),            // 最大位移：约贴纸边长的 1/4，封顶 40px
+      x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0, tx: 0, ty: 0, tr: 0, shown: ''
+    };
+  }
+
+  // 位移后的贴纸盒子不能碰到标题文字，也不能压到「更多仓库」
+  function blocked(it, ox, oy) {
+    if (!geom) return false;
+    var x0 = it.x - it.w / 2 + ox, x1 = x0 + it.w, y0 = it.y - it.h / 2 + oy, y1 = y0 + it.h;
+    var h = geom.head;
+    if (h && x1 > h.x0 - 6 && x0 < h.x1 + 6 && y1 > h.y0 - 6 && y0 < h.y1 + 6) return true;
+    return y1 > geom.moreTop - 6;
+  }
+
+  function avoidTargets() {
+    var px = pointer.x + (window.scrollX || 0);
+    var py = pointer.y + (window.scrollY || 0) - (geom ? geom.panelTop : 0);   // 面板坐标
+    stickers.forEach(function (s) {
+      var a = s.av, it = s.item;
+      a.tx = 0; a.ty = 0; a.tr = 0;
+      if (!pointer.inside) return;
+      var dx = it.x - px, dy = it.y - py;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d >= a.R) return;
+      var f = 1 - d / a.R;
+      f = f * f * (3 - 2 * f);                                // smoothstep：边缘柔和、中心饱和
+      var ux = d > 0.5 ? dx / d : 0, uy = d > 0.5 ? dy / d : -1;
+      var tx = ux * a.D * f, ty = uy * a.D * f;
+      for (var k = 0; k < 4 && blocked(it, tx, ty); k++) { tx *= 0.5; ty *= 0.5; }
+      if (blocked(it, tx, ty)) { tx = 0; ty = 0; }
+      a.tx = tx; a.ty = ty;
+      a.tr = Math.max(-1, Math.min(1, tx / a.D)) * MAX_TILT;  // 往哪边让，就往哪边微微歪一下
+    });
+  }
+
+  function avoidStep(now) {
+    avoidRaf = 0;
+    if (!avoidOn) return;
+    if (avoidDirty) { avoidTargets(); avoidDirty = false; }
+    var n = Math.max(1, Math.min(4, Math.round((now - avoidLast) / 16.7)));   // 与刷新率无关
+    avoidLast = now;
+    var moving = false;
+    stickers.forEach(function (s) {
+      var a = s.av;
+      for (var k = 0; k < n; k++) {
+        a.vx = a.vx * DAMP + (a.tx - a.x) * STIFF; a.x += a.vx;
+        a.vy = a.vy * DAMP + (a.ty - a.y) * STIFF; a.y += a.vy;
+        a.vr = a.vr * DAMP + (a.tr - a.r) * STIFF; a.r += a.vr;
+      }
+      if (Math.abs(a.tx - a.x) < 0.05 && Math.abs(a.ty - a.y) < 0.05 && Math.abs(a.tr - a.r) < 0.02 &&
+          Math.abs(a.vx) + Math.abs(a.vy) < 0.05) {
+        a.x = a.tx; a.y = a.ty; a.r = a.tr; a.vx = a.vy = a.vr = 0;
+      } else {
+        moving = true;
+      }
+      var t = 'translate(' + a.x.toFixed(2) + 'px,' + a.y.toFixed(2) + 'px) rotate(' + (s.item.rot + a.r).toFixed(2) + 'deg)';
+      if (t !== a.shown) { s.el.style.transform = t; a.shown = t; }
+    });
+    if (moving || avoidDirty) avoidRaf = window.requestAnimationFrame(avoidStep);
+  }
+
+  function avoidKick() {
+    avoidDirty = true;
+    if (avoidOn && !avoidRaf) {
+      avoidLast = performance.now();
+      avoidRaf = window.requestAnimationFrame(avoidStep);
+    }
+  }
+
+  function avoidStart() {
+    avoidOn = !!layer && fineQuery.matches && !reduced();
+    if (!avoidOn) return;
+    layer.classList.add('is-interactive');
+    if (pointer.inside) avoidKick();       // 指针已经停在面板上：落定后马上让开
+  }
+
+  // 停止避让：贴纸停在当前位置（离开面板时随贴纸层一起淡出，不再回弹）
+  function avoidStop() {
+    avoidOn = false;
+    if (avoidRaf) window.cancelAnimationFrame(avoidRaf);
+    avoidRaf = 0;
+    if (layer) layer.classList.remove('is-interactive');
+  }
+
+  panel.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    pointer.inside = true;
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    if (avoidOn) avoidKick();
+  }, { passive: true });
+  panel.addEventListener('pointerleave', function (e) {
+    if (e.pointerType === 'touch') return;
+    pointer.inside = false;
+    if (avoidOn) avoidKick();
+  });
+  window.addEventListener('blur', function () {
+    pointer.inside = false;
+    if (avoidOn) avoidKick();
+  });
+  // 指针不动、页面滚动时，指针相对贴纸的位置也变了
+  window.addEventListener('scroll', function () {
+    if (avoidOn && pointer.inside) avoidKick();
+  }, { passive: true });
 
   /* ── 进入 / 离开 / 尺寸变化 ──────────────────────────────── */
   function enter() {
@@ -394,6 +516,7 @@
     var v = ++version;
     if (!layer) return;
     window.clearTimeout(idleTimer);
+    avoidStop();
     if (reduced()) { clear(); return; }
     // 面板淡出（220ms）的同时，整群贴纸向外散开并淡出；面板隐藏后再清空
     layer.classList.add('is-leaving');
@@ -405,6 +528,7 @@
 
   function clear() {
     cancelAll();
+    avoidStop();
     stickers = [];
     if (!layer) return;
     layer.textContent = '';

@@ -35,4 +35,4 @@ PORT=8080 ./scripts/preview.sh
 
 ## 项目面板的像素贴纸背景
 
-切到 `#projects` 面板时，PIONEER 战队的像素机器人贴纸从屏幕四边飞入，簇拥在标题与主推卡片周围（`assets/pixel-crowd.js` + `assets/pixel-crowd.css`，只监听 `<html data-route>`，不改 `site.js`）。贴纸图在 `assets/stickers/`，由 `tools/pdf-page-image.swift` + `tools/build-pioneer-stickers.py` 从战队 21 赛季周边文创说明第 3 页的像素图按原像素网格重建，来源与再生成方法见 `assets/stickers/SOURCES.md`。减少动态时只显示静止的贴纸群；无 JS 时不显示。
+切到 `#projects` 面板时，PIONEER 战队的像素机器人贴纸从屏幕四边飞入，簇拥在标题与主推卡片周围（`assets/pixel-crowd.js` + `assets/pixel-crowd.css`，只监听 `<html data-route>`，不改 `site.js`）。贴纸图在 `assets/stickers/`，由 `tools/pdf-page-image.swift` + `tools/build-pioneer-stickers.py` 从战队 21 赛季周边文创说明第 3 页的像素图按原像素网格重建，来源与再生成方法见 `assets/stickers/SOURCES.md`。贴纸整层半透明，落定后用鼠标靠近会轻轻让开、移开后弹回（只对鼠标 / 触控笔）。减少动态时只显示静止的贴纸群，没有避让；无 JS 时不显示。
