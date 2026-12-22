@@ -10,13 +10,17 @@
  * angles are interpolated between the 15 solved poses and a full 3D forward-kinematics pass poses every link mesh.
  *
  * Coordinates here: X forward, Y up, Z = -(URDF y) (so the robot's RIGHT side is +Z), millimetres, hip axis at
- * the origin before the ground lift. Part ids: 1 = leg model, 2 = gas spring, 3 = controllers / body, 4-8 = motor groups (hip, hub, gimbal yaw, gimbal pitch, friction wheels).
+ * the origin before the ground lift. Part ids: 1 = leg structure (incl. the gas spring), 2 = chassis body, 3 = gimbal assembly,
+ * 4-8 = motor groups (hip, hub, gimbal yaw, gimbal pitch, friction wheels). The mesh pack still carries the older ids
+ * (2 = gas spring, 3 = controllers/body); loadPack() maps them: spring -> leg, body meshes -> chassis or gimbal by link.
  */
 (function () {
   'use strict';
 
-  var PARTS = { leg: 1, spring: 2, mcu: 3, 'mot-hip': 4, 'mot-hub': 5, 'mot-yaw': 6, 'mot-pitch': 7, 'mot-fric': 8 };
-  var PART_NAMES = [null, 'leg', 'spring', 'mcu', 'mot-hip', 'mot-hub', 'mot-yaw', 'mot-pitch', 'mot-fric'];
+  var PARTS = { leg: 1, chassis: 2, gimbal: 3, 'mot-hip': 4, 'mot-hub': 5, 'mot-yaw': 6, 'mot-pitch': 7, 'mot-fric': 8 };
+  var PART_NAMES = [null, 'leg', 'chassis', 'gimbal', 'mot-hip', 'mot-hub', 'mot-yaw', 'mot-pitch', 'mot-fric'];
+  var PARENT = [0, 0, 0, 0, 0, 0, 3, 3, 3];   /* the gimbal motors light up with the gimbal assembly */
+  function packPart(m) { return m.part === 2 ? 1 : m.part === 3 ? (m.link === 'base_link' ? 2 : 3) : m.part; }
   var NP = PART_NAMES.length;
 
   /* ───────── tiny math (column-major mat4) ───────── */
@@ -246,7 +250,7 @@
       pack = parsePack(buf);
       pack.meshes.forEach(function (m) {
         var g = buildMesh(m);
-        var o = { id: m.id, link: m.link, part: m.part, mat: m.mat, n: g.n, m: new Float32Array(16), nm: new Float32Array(9),
+        var o = { id: m.id, link: m.link, part: packPart(m), mat: m.mat, n: g.n, m: new Float32Array(16), nm: new Float32Array(9),
           pos: vbo(gl, g.pos), nrm: vbo(gl, g.nrm), sm: vbo(gl, g.sm), src: m };
         objs.push(o); byId[m.id] = o;
         m.idx = null;                                         // free the index data, keep P for anchor snapping
@@ -311,11 +315,10 @@
       objs.forEach(function (o) { o.m[13] += offsetY; });
       /* anchors for the markers: real surface points of the meshes (the right side faces the default camera) */
       var rear1 = centroidNearest(byId.right_rear1, T.right_rear1_link);
-      var spr = centroidNearest(byId.right_spring2, T.right_spring2_link);
       var chassis = nearest(byId.base_plates, T.base_link, ANCHOR_CHASSIS);
       var gimbal = nearest(byId.pitch_body, T.gimbal_pitch_link, ANCHOR_GIMBAL);
       anchorsW = [
-        { part: 'leg', p: rear1 }, { part: 'spring', p: spr }, { part: 'mcu', p: chassis }, { part: 'mcu', p: gimbal }
+        { part: 'leg', p: rear1 }, { part: 'chassis', p: chassis }, { part: 'gimbal', p: gimbal }
       ];
       MOTORS.forEach(function (m) {
         var o = byId[m.mesh], Tl = T[o.link], p = m.ext ? extreme(o, Tl, m.ext) : nearest(o, Tl, m.t);
@@ -485,7 +488,8 @@
       for (var i = 1; i < NP; i++) if (Math.abs(partHl[i] - target(i)) > .01) return true;
       return false;
     }
-    function target(i) { return (i === selected ? 1 : 0) * .78 + (i === hovered && i !== selected ? .38 : 0) + (i === hovered && i === selected ? .1 : 0); }
+    function hit(i, s) { return !!s && (i === s || PARENT[i] === s); }
+    function target(i) { var a = hit(i, selected), b = hit(i, hovered); return (a ? .78 : 0) + (b && !a ? .38 : 0) + (b && a ? .1 : 0); }
     function kick() { if (!running && wantsLoop()) { running = true; lastT = 0; requestAnimationFrame(frame); } }
     function frame(t) {
       var dt = lastT ? Math.min(.05, (t - lastT) / 1000) : .016; lastT = t;

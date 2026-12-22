@@ -64,8 +64,6 @@
 .pw-rim { fill: var(--color-bg-overlay); }
 .pw-spoke { stroke: var(--color-text-primary); stroke-width: 5; stroke-linecap: round; }
 .pw-hub { fill: var(--color-text-primary); }
-svg .pw-chip { fill: var(--color-bg-overlay); stroke: var(--color-text-primary); stroke-width: 2.5; }
-.pw-chip-pin, .pw-imu-axes { fill: none; stroke: var(--color-text-primary); stroke-width: 2.5; stroke-linecap: round; }
 .pw-imu { fill: var(--color-bg-overlay); stroke: var(--color-text-primary); stroke-width: 2.5; }
 
 /* 选中 / 悬停：对应部件整体变为强调色 */
@@ -121,6 +119,18 @@ html:not(.pw-ready) .pw-slider { display: none; }
 .pw-chips-motors { margin-top: var(--space-3); }
 .pw-chips-h { margin: var(--space-4) 0 calc(-1 * var(--space-2)); font-family: var(--font-heading); font-size: var(--text-xs); letter-spacing: .08em; color: var(--color-text-muted); text-transform: uppercase; }
 .pw-chips-motors ol { margin-top: var(--space-3); }
+/* 胶囊分组：有脚本时用「结构 / 电机」分段开关切换，两组叠在同一格（高度取较高的一组，切换不挪动下方内容）；无脚本时两组带小标题上下排列 */
+.pw-chipsw { display: inline-flex; margin-top: var(--space-4); padding: 3px; border: 1px solid var(--color-border-default); border-radius: var(--radius-full); background: var(--color-bg-raised); }
+.pw-chipsw[hidden] { display: none; }
+.pw-chipsw-btn { min-height: 36px; padding: 0 16px; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-text-secondary); font-family: var(--font-heading); font-size: var(--text-sm); cursor: pointer; transition: background var(--duration-fast), color var(--duration-fast); }
+.pw-chipsw-btn:hover { color: var(--color-text-primary); }
+.pw-chipsw-btn[aria-pressed="true"] { background: var(--color-text-primary); color: var(--color-bg-base); }
+.pw-chipsw-btn:focus-visible { outline: 2px solid var(--color-accent-orange); outline-offset: 2px; }
+.is-grouped .pw-chipgroups { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.is-grouped .pw-chipgroups > nav { grid-area: 1 / 1; margin-top: 0; }
+.is-grouped .pw-chipgroups > nav:not(.is-shown) { visibility: hidden; }
+.is-grouped .pw-chips-h { display: none; }
+.is-grouped .pw-chipgroups .pw-chips ol { margin-top: var(--space-3); }
 
 /* ── 详情面板 ── */
 .pw-panel { min-width: 0; }
@@ -238,7 +248,13 @@ html:not(.pw-ready) .pw-slider { display: none; }
 /* 可展开节点：真正的 button，右侧小箭头；无脚本时子节点直接可见，箭头不显示 */
 .pw-mm-exp { display: inline-flex; align-items: baseline; gap: 6px; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: default; }
 .pw-mm-leaf .pw-mm-exp code { padding: 1px 7px; border-radius: 6px; background: var(--color-bg-raised); border: 1px solid var(--color-border-subtle); }
-.pw-lead a { color: var(--color-accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+.pw-lead a, .pw-more a { color: var(--color-accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+.pw-more { margin-top: var(--space-3); font-family: var(--font-body-cn); font-size: var(--text-md); line-height: var(--leading-cn-normal); color: var(--color-text-secondary); }
+/* 腿部卡片里的气弹簧小节（原独立卡片并入；整段 section 可单独移出） */
+.pw-subsec { margin-top: var(--space-4); padding: 2px 0 2px 14px; border-left: 3px solid var(--color-accent-green); }
+.pw-subsec { font-family: var(--font-body-cn); font-size: var(--text-sm); line-height: 1.65; color: var(--color-text-secondary); }
+.pw-subsec-h { display: inline; margin: 0 .5em 0 0; font-family: var(--font-heading-cn); font-size: inherit; font-weight: 600; color: var(--color-text-primary); }
+.pw-subsec-p { display: inline; margin: 0; }
 /* 状态机（ProcessOn 风格）：SVG 节点按类别填色，连线按类型着色（双箭头 = 往返），只在必要处标短条件；有脚本时可拖动节点、
    点「跳跃」展开子状态机。图在自己的横向滚动框里保持固定尺寸，窄屏不缩小字号；无脚本时跳跃子状态机直接展开。 */
 .pw-sm3 {

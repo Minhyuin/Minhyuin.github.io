@@ -51,9 +51,13 @@ Hip and hub motors are also the ones named in the existing leg text (DM8009 / M3
 ## Real vs approximate
 - Real (from CAD/URDF): every mesh shape, the joint tree and origins, the closed-chain and spring kinematics.
   The sawtooth-looking openings of the wheels and the hexagon perforations of the gimbal are real CAD features.
-- Approximate: the markers for "controllers" (3). The CAD has no electronics labels. The chassis marker is snapped to a
-  flat plate of the `base_link` top deck; the gimbal marker sits on the top cover above the centre of the gimbal
-  (where the gimbal main board is, per the project owner).
+- Structure markers: 1 = leg structure (on the rear link), 2 = chassis (snapped to a flat plate of the `base_link` top
+  deck), 3 = gimbal (on the top cover above the centre of the gimbal). The positions are chosen for readability; the
+  highlight groups are what is real.
+- Highlight groups: the mesh pack still stores the older part ids (2 = gas spring, 3 = controllers/body). `model3d.js`
+  maps them at load time: the gas-spring meshes join the leg structure, and the body meshes become the chassis
+  (`base_link`) or the gimbal (`gimbal_yaw_link`, `gimbal_pitch_link`). Selecting the gimbal also lights its yaw,
+  pitch and friction-wheel motors.
 - Motor groups: see the table above; the friction-wheel motor body is the least certain one.
 
 Debug hook: opening the page with `?pwdebug` exposes `window.__pwgl` (focusOn / setView) for close-up screenshots.

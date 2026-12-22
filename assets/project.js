@@ -132,9 +132,9 @@
   var pinsShown = false; // markers start hidden; not persisted
   var userPaused = false, hoverId = '';
 
+  var NUM = { leg: 1, chassis: 2, gimbal: 3 };   // 结构部件的编号（模型标注 / 胶囊 / 卡片一致）
   function relabel() {
-    var N = { leg: 1, spring: 2, mcu: 3 };
-    pins3d.forEach(function (b) { var id = b.getAttribute('data-part'); b.setAttribute('aria-label', (N[id] ? N[id] + ' · ' : '') + partName(id)); });
+    pins3d.forEach(function (b) { var id = b.getAttribute('data-part'); b.setAttribute('aria-label', (NUM[id] ? NUM[id] + ' · ' : '') + partName(id)); });
     parts.forEach(function (g) { g.setAttribute('aria-label', partName(g.getAttribute('data-part'))); });
   }
 
@@ -170,6 +170,7 @@
       c.classList.toggle('is-active', on);
       if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');
     });
+    showGroup(/^mot-/.test(id) ? 'mot' : 'struct');   // 分组跟随当前选中的部件（在模型上点电机 → 切到「电机」）
     if (opts.focusPanel) {
       // 只移动焦点、不滚动：详情面板高度固定，切换时页面不应跳动
       try { details[id].focus({ preventScroll: true }); } catch (e) { details[id].focus(); }
@@ -179,6 +180,32 @@
     }
   }
 
+  /* 胶囊分组（结构 / 电机）：两组叠在同一格里（高度取较高者），切换只换胶囊、不换卡片；无脚本时两组上下都显示 */
+  var groupBtns = Array.prototype.slice.call(document.querySelectorAll('.pw-chipsw-btn'));
+  var groupNavs = Array.prototype.slice.call(document.querySelectorAll('.pw-chipgroups > nav'));
+  function showGroup(g) {
+    var box = document.querySelector('.pw-chipbox');
+    if (!groupBtns.length || !box || !box.classList.contains('is-grouped')) return;
+    groupBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cg') === g)); });
+    groupNavs.forEach(function (n) { var on = n.getAttribute('data-cg') === g; n.classList.toggle('is-shown', on); n.inert = !on; });
+  }
+  function initGroups() {
+    var sw = document.querySelector('.pw-chipsw'); if (!sw || !groupBtns.length) return;
+    sw.hidden = false;
+    document.querySelector('.pw-chipbox').classList.add('is-grouped');
+    groupBtns.forEach(function (b) { b.addEventListener('click', function () { showGroup(b.getAttribute('data-cg')); }); });
+  }
+  // 卡片里指向其他卡片 / 总览标签页的链接（无脚本时就是普通锚点）
+  function initGoLinks() {
+    panel.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[data-pw-go]'); if (!a) return;
+      var id = a.getAttribute('data-pw-go'); if (!details[id]) return;
+      e.preventDefault();
+      var tab = a.getAttribute('data-pw-tab'), tb = tab && document.getElementById('pw-mmt-' + tab);
+      if (tb) tb.click();
+      select(id, { focusPanel: true, hash: true });
+    });
+  }
   // 总览里两张思维导图的标签页：面板叠在同一格里（高度取较高者，切换不跳动），脚本失败时两张图上下堆叠、全部可见
   function initMindmapTabs() {
     var box = document.querySelector('.pw-mmbox'); if (!box) return;
@@ -489,14 +516,13 @@
   }
   function buildPins() {
     var host = glBox.querySelector('.pw-pins3d');
-    var N = { leg: 1, spring: 2, mcu: 3 };
     pins3d.forEach(function (b) { b.remove(); }); pins3d = [];
     gl.anchors().forEach(function (a) {
       var part = a.part, motor = !!a.motor;
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'pw-pin3d' + (motor ? ' pw-pin3d-m' : ''); b.setAttribute('data-part', part); b.setAttribute('aria-pressed', 'false');
-      b.setAttribute('aria-label', (N[part] ? N[part] + ' · ' : '') + partName(part));
-      if (!motor) b.textContent = String(N[part]);
+      b.setAttribute('aria-label', (NUM[part] ? NUM[part] + ' · ' : '') + partName(part));
+      if (!motor) b.textContent = String(NUM[part]);
       b.addEventListener('click', function () { toggleSel(part); });
       b.addEventListener('pointerenter', function () { markHover(part); gl.setHover(part); gl.poke(); });
       b.addEventListener('pointermove', function () { gl.poke(); });
@@ -591,6 +617,8 @@
     }
     init3D();
     root.classList.add('pw-ready');
+    initGroups();
+    initGoLinks();
     initMindmapTabs();
     initMindmapExpand();
     initStateMaps();
