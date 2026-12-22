@@ -123,7 +123,7 @@ window.MYUIN_EN_EXTRA = Object.assign(window.MYUIN_EN_EXTRA || {}, {
   "pw.rel.1": "A debugging skill for coding agents on STM32H723 / FreeRTOS boards (J-Link + GDB + SystemView).",
   "pw.rel.2": "Sim2sim / sim2real deployment repository for the wheel-legged infantry robot (fork).",
   "pw.rel.title": "Related public repositories",
-  "pw.role.1": "Embedded system development",
+  "pw.role.1": "Whole-robot embedded system development",
   "pw.role.2": "Motion-control algorithm development",
   "pw.role.label": "My role",
   "pw.s1": "control and motor bus",
