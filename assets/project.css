@@ -232,15 +232,31 @@ html:not(.pw-ready) .pw-slider { display: none; }
 .pw-mm-branches > li:not(:last-child)::after, .pw-mm-leaves > li:not(:last-child)::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 2px solid var(--mm-line); }
 .pw-mm-node { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; font-family: var(--font-heading); font-size: var(--text-sm); font-weight: 600; color: var(--color-accent-ink); }
 .pw-mm-node > span { padding: 3px 12px; border: 1.5px solid var(--color-accent-orange); border-radius: 999px; background: var(--color-bg-base); }
-.pw-mm-node small { font-family: var(--font-body-cn); font-size: var(--text-xs); font-weight: 400; color: var(--color-text-muted); }
 .pw-mm-leaf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-family: var(--font-body-cn); font-size: var(--text-xs); color: var(--color-text-secondary); }
 .pw-mm-leaf code, .pw-mm-chips li code { font-family: var(--font-mono); font-size: 11.5px; color: var(--color-text-primary); overflow-wrap: anywhere; }
 .pw-mm-leaf code { padding: 1px 7px; border-radius: 6px; background: var(--color-bg-raised); border: 1px solid var(--color-border-subtle); }
-.pw-mm-leaf em { font-style: normal; font-family: var(--font-mono); font-size: 10.5px; color: var(--color-accent-ink); }
-.pw-mm-note { margin: 2px 0 0 !important; font-family: var(--font-body-cn); font-size: 11.5px; line-height: 1.5; color: var(--color-text-muted); }
+.pw-mm-leaf em { font-style: normal; font-family: var(--font-mono); font-size: 11px; color: var(--color-accent-ink); }
 .pw-mm-chips { display: flex; flex-wrap: wrap; gap: 5px 6px; margin: 6px 0 0 !important; }
 .pw-mm-chips li { display: inline-flex; align-items: baseline; gap: 6px; padding: 2px 10px; border: 1px solid var(--color-border-default); border-radius: 999px; background: var(--color-bg-base); font-family: var(--font-heading); font-size: var(--text-xs); }
 .pw-mm-chips li strong { font-weight: 600; }
+.pw-mm-chips li.has-sub { padding: 0; }
+/* 可展开节点：真正的 button，右侧小箭头；无脚本时子节点直接可见，箭头不显示 */
+.pw-mm-exp { display: inline-flex; align-items: baseline; gap: 6px; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: default; }
+.pw-mm-chips li.has-sub .pw-mm-exp { padding: 2px 10px; border-radius: 999px; }
+.pw-mm-leaf .pw-mm-exp code { padding: 1px 7px; border-radius: 6px; background: var(--color-bg-raised); border: 1px solid var(--color-border-subtle); }
+.pw-mm-chev { display: none; width: 9px; height: 9px; align-self: center; fill: none; stroke: var(--color-accent-ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .18s; }
+.pw-ready .pw-mm-exp { cursor: pointer; }
+.pw-ready .pw-mm-exp .pw-mm-chev { display: block; }
+.pw-ready .pw-mm-exp[aria-expanded="false"] .pw-mm-chev { transform: rotate(-90deg); }
+.pw-ready .pw-mm-exp:hover code { border-color: var(--color-accent-orange); }
+.pw-mm-exp:focus-visible { outline: 2px solid var(--color-accent-orange); outline-offset: 2px; border-radius: 999px; }
+.pw-mm-sub { margin: 6px 0 0 14px !important; padding-left: 14px !important; border-left: 2px solid var(--mm-line); display: flex; flex-wrap: wrap; gap: 5px 6px; }
+.pw-mm-sub[hidden] { display: none; }
+.pw-mm-sub li { counter-increment: s; padding: 1px 9px; border: 1px solid var(--color-border-default); border-radius: 999px; background: var(--color-bg-base); font-family: var(--font-body-cn); font-size: 12px; color: var(--color-text-secondary); display: inline-flex; gap: 6px; align-items: baseline; }
+ol.pw-mm-sub { counter-reset: s; }
+ol.pw-mm-sub li::before { content: counter(s); color: var(--color-accent-ink); font-family: var(--font-mono); font-size: 10px; }
+.pw-mm-subchips li { font-family: var(--font-heading); font-size: var(--text-xs); color: var(--color-text-primary); }
+.pw-mm-subchips li code { font-family: var(--font-mono); font-size: 10.5px; color: var(--color-accent-ink); }
 .pw-mm-chips li code { color: var(--color-accent-ink); font-size: 10.5px; }
 @media (max-width: 520px) { .pw-mm-branches > li { padding-left: 22px; } .pw-mm-leaves { margin-left: 10px; } .pw-mm-leaves > li { padding-left: 20px; } .pw-mm-branches > li::before, .pw-mm-leaves > li::before { width: 14px; } }
 /* ── 腿部详情里的示意图：等效结构（静态 SVG） ── */

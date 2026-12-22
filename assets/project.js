@@ -206,6 +206,17 @@
     });
     list.hidden = false; box.classList.add('is-tabbed'); pick(0, false);
   }
+  // 嵌套状态机 / 回调步骤：默认收起，点击节点展开；无脚本时保持展开
+  function initMindmapExpand() {
+    Array.prototype.forEach.call(document.querySelectorAll('.pw-mm-exp'), function (b) {
+      var t = document.getElementById(b.getAttribute('aria-controls')); if (!t) return;
+      t.hidden = true; b.setAttribute('aria-expanded', 'false');
+      b.addEventListener('click', function () {
+        var open = b.getAttribute('aria-expanded') !== 'true';
+        b.setAttribute('aria-expanded', String(open)); t.hidden = !open;
+      });
+    });
+  }
   function enhanceHotspots() {
     parts.forEach(function (g) {
       var id = g.getAttribute('data-part');
@@ -436,6 +447,7 @@
     init3D();
     root.classList.add('pw-ready');
     initMindmapTabs();
+    initMindmapExpand();
     // 初始：哈希 #pw-d-xxx 直达部件，否则总览
     var m = /^#pw-d-([a-z-]+)$/.exec(location.hash);
     select(m && details[m[1]] ? m[1] : 'overview', { force: true });
