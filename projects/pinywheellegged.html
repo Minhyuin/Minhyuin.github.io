@@ -197,77 +197,64 @@
         <p class="pw-kicker"><span class="pw-num" aria-hidden="true">1</span><span data-i18n="pw.p.leg.kicker">腿部</span></p>
         <h3 id="pw-d-leg-t" data-i18n="pw.p.leg.title">腿部模型</h3>
         <p class="pw-lead" data-i18n="pw.p.leg.lead">每条腿由两台同轴的髋电机驱动一个闭链连杆，末端是驱动轮；整车一共 4 台髋电机、2 台轮电机。控制器不直接想“电机转多少度”，而是想“这条腿多长、往哪摆”，再把这两个量换算成电机力矩。</p>
-        <ul class="pw-facts" aria-hidden="false"><li>4 × DM8009</li><li>2 × M3508</li><li>L1…L4 210 / 250 mm</li><li>ø 117 mm</li><li>VMC · 1 kHz</li></ul>
         <div class="pw-figs">
           <figure class="pw-fig">
-            <figcaption class="pw-fig-title"><span data-i18n="pw.fig.a.title">闭链结构</span><small><span data-i18n="pw.fig.a.sub">URDF · 单条腿 · 默认姿态 L0 ≈ 206 mm</span></small></figcaption>
-            <svg class="pw-fig-svg" viewBox="-300 -58 470 360" role="img" focusable="false" aria-labelledby="pw-figa-t">
-<title id="pw-figa-t" data-i18n="pw.fig.a.alt">单条腿的闭链结构：前后两条链在三个球铰处闭合</title>
-<line class="pw-fig-ground" x1="-290" y1="264.5" x2="160" y2="264.5"/>
-<path class="pw-fig-front" d="M0.0 0.0 L109.8 28.4 L3.1 111.1 L-108.0 34.5 L-151.6 -16.4 L-243.6 13.0"/>
-<path class="pw-fig-rear" d="M0.0 0.0 L-108.0 34.5 L-200.0 63.9"/>
-<path class="pw-fig-rear" d="M-243.6 13.0 L-200.0 63.9 L-137.3 99.8 L5.8 205.8"/>
-<path class="pw-fig-spring" d="M9.5 49.4 L-137.3 99.8"/>
-<path class="pw-fig-ref" d="M0.0 0.0 L5.8 205.8"/>
-<circle class="pw-fig-wheel" cx="5.8" cy="205.8" r="58.7"/><circle class="pw-fig-hub" cx="5.8" cy="205.8" r="8"/>
-<circle class="pw-fig-joint" cx="109.8" cy="28.4" r="5"/>
-<circle class="pw-fig-joint" cx="3.1" cy="111.1" r="5"/>
-<circle class="pw-fig-joint" cx="-151.6" cy="-16.4" r="5"/>
-<circle class="pw-fig-joint" cx="-200.0" cy="63.9" r="5"/>
-<circle class="pw-fig-loop" cx="-108.0" cy="34.5" r="8"/>
-<circle class="pw-fig-loop" cx="-243.6" cy="13.0" r="8"/>
-<circle class="pw-fig-loop" cx="-137.3" cy="99.8" r="8"/>
-<circle class="pw-fig-joint" cx="9.5" cy="49.4" r="4"/>
-<circle class="pw-fig-hip" cx="0" cy="0" r="22"/><circle class="pw-fig-hip" cx="0" cy="0" r="13"/><circle class="pw-fig-hubdot" cx="0" cy="0" r="4"/>
-<g class="pw-fig-badge" transform="translate(-4.0 -40.0)"><circle r="9.5"/><text y="4">1</text></g>
-<g class="pw-fig-badge" transform="translate(62.0 -6.0)"><circle r="9.5"/><text y="4">2</text></g>
-<g class="pw-fig-badge" transform="translate(-56.0 -8.0)"><circle r="9.5"/><text y="4">3</text></g>
-<g class="pw-fig-badge" transform="translate(-110.0 152.0)"><circle r="9.5"/><text y="4">4</text></g>
-<g class="pw-fig-badge" transform="translate(-90.0 56.0)"><circle r="9.5"/><text y="4">5</text></g>
-<g class="pw-fig-badge" transform="translate(-40.0 98.0)"><circle r="9.5"/><text y="4">6</text></g>
-<g class="pw-fig-badge" transform="translate(97.8 201.8)"><circle r="9.5"/><text y="4">7</text></g>
+            <figcaption class="pw-fig-title"><span data-i18n="pw.fig.b.title">等效结构</span><small><span data-i18n="pw.fig.b.sub">五连杆 → 虚拟腿 · VMC（虚拟模型控制）</span></small></figcaption>
+<svg class="pw-fig-svg" viewBox="0 0 700 228" role="img" focusable="false" aria-labelledby="pw-figb-t">
+<title id="pw-figb-t" data-i18n="pw.fig.b.alt">等效结构：五连杆 A–B–C–D–E 折算成一根从 AE 中点 O 到轮心 C、长 l0、角 φ0 的虚拟腿</title>
+<defs><marker id="pw-arr" viewBox="0 0 8 8" refX="6" refY="4" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="pw-fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+<path class="pw-fig-ref" d="M52.0 60.0 H328.0"/>
+<path class="pw-fig-front" d="M148.0 60.0 L73.7 126.9 L182.6 186.2"/>
+<path class="pw-fig-rear" d="M232.0 60.0 L296.3 136.6 L182.6 186.2"/>
+<path class="pw-fig-axis" d="M190.0 60.0 L182.6 186.2"/>
+<circle class="pw-fig-wheel" cx="182.6" cy="186.2" r="30.0"/>
+<circle class="pw-fig-joint" cx="73.7" cy="126.9" r="5.5"/>
+<circle class="pw-fig-joint" cx="296.3" cy="136.6" r="5.5"/>
+<circle class="pw-fig-hip" cx="148.0" cy="60.0" r="10"/><circle class="pw-fig-hubdot" cx="148.0" cy="60.0" r="3.5"/>
+<circle class="pw-fig-hip" cx="232.0" cy="60.0" r="10"/><circle class="pw-fig-hubdot" cx="232.0" cy="60.0" r="3.5"/>
+<circle class="pw-fig-hub" cx="182.6" cy="186.2" r="5"/><circle class="pw-fig-joint" cx="190.0" cy="60.0" r="3.5"/>
+<path class="pw-fig-arc" d="M178.0 60.0 A30 30 0 0 1 125.7 80.1"/>
+<path class="pw-fig-arc" d="M262.0 60.0 A30 30 0 0 1 251.3 83.0"/>
+<path class="pw-fig-arc" d="M101.7 126.9 A28 28 0 0 1 98.3 140.3"/>
+<path class="pw-fig-arc" d="M324.3 136.6 A28 28 0 0 1 270.6 147.8"/>
+<path class="pw-fig-arc" d="M226.0 60.0 A36 36 0 0 1 187.9 95.9"/>
+<text class="pw-fig-t " x="124.0" y="46.0">A</text>
+<text class="pw-fig-t " x="244.0" y="46.0">E</text>
+<text class="pw-fig-t " x="185.0" y="46.0">O</text>
+<text class="pw-fig-t " x="49.7" y="134.9">B</text>
+<text class="pw-fig-t " x="308.3" y="144.6">D</text>
+<text class="pw-fig-t " x="220.6" y="192.2">C</text>
+<text class="pw-fig-t " x="82.8" y="97.5">l<tspan dy="3" font-size="15">1</tspan></text>
+<text class="pw-fig-t " x="100.1" y="170.5">l<tspan dy="3" font-size="15">2</tspan></text>
+<text class="pw-fig-t " x="253.4" y="175.4">l<tspan dy="3" font-size="15">3</tspan></text>
+<text class="pw-fig-t " x="278.1" y="112.3">l<tspan dy="3" font-size="15">4</tspan></text>
+
+<text class="pw-fig-t acc" x="194.3" y="127.1">l<tspan dy="3" font-size="15">0</tspan></text>
+<text class="pw-fig-t " x="143.2" y="112.6">φ<tspan dy="3" font-size="15">1</tspan></text>
+<text class="pw-fig-t " x="275.7" y="85.4">φ<tspan dy="3" font-size="15">4</tspan></text>
+<text class="pw-fig-t " x="116.5" y="142.1">φ<tspan dy="3" font-size="15">2</tspan></text>
+<text class="pw-fig-t " x="312.5" y="189.7">φ<tspan dy="3" font-size="15">3</tspan></text>
+<text class="pw-fig-t " x="231.1" y="104.3">φ<tspan dy="3" font-size="15">0</tspan></text>
+<line class="pw-fig-ground" x1="50.0" y1="216.2" x2="330.0" y2="216.2"/>
+<path class="pw-fig-ref" d="M424.0 60.0 H640.0"/>
+<path class="pw-fig-leg" d="M520.0 60.0 L512.6 186.2"/>
+<circle class="pw-fig-wheel" cx="512.6" cy="186.2" r="30.0"/><circle class="pw-fig-hub" cx="512.6" cy="186.2" r="5"/>
+<circle class="pw-fig-hip" cx="520.0" cy="60.0" r="10"/><circle class="pw-fig-hubdot" cx="520.0" cy="60.0" r="3.5"/>
+<path class="pw-fig-arc" d="M556.0 60.0 A36 36 0 0 1 517.9 95.9"/>
+<text class="pw-fig-t " x="561.1" y="104.3">φ<tspan dy="3" font-size="15">0</tspan></text>
+<text class="pw-fig-t " x="530.0" y="46.0">O</text>
+<text class="pw-fig-t " x="550.6" y="192.2">C</text>
+<text class="pw-fig-t acc" x="486.3" y="129.1">l<tspan dy="3" font-size="15">0</tspan></text>
+<path class="pw-fig-force" d="M484.7 150.5 L487.7 98.6" marker-end="url(#pw-arr)"/>
+<text class="pw-fig-t acc" x="453.7" y="101.6">F<tspan dy="3" font-size="15">d</tspan></text>
+<path class="pw-fig-torque" d="M498.0 76.0 A26 26 0 1 1 544.0 82.0" marker-end="url(#pw-arr)"/>
+<text class="pw-fig-t acc" x="470.0" y="38.0">T<tspan dy="3" font-size="15">p</tspan></text>
+<line class="pw-fig-ground" x1="380.0" y1="216.2" x2="660.0" y2="216.2"/>
+<path class="pw-fig-equiv" d="M340.0 150.0 H370.0" marker-end="url(#pw-arr)"/>
+<text class="pw-fig-t mid" x="355.0" y="138.0">≡</text>
 </svg>
-            <ol class="pw-fig-legend"><li><span class="pw-fig-n" aria-hidden="true">1</span><span data-i18n="pw.fig.a.l1">髋电机 A：前、后两台，同轴（DM8009 × 2）</span></li><li><span class="pw-fig-n" aria-hidden="true">2</span><span data-i18n="pw.fig.a.l2">前链 front1–4：把前髋电机的转动传到后腿小腿上的 a4 点</span></li><li><span class="pw-fig-n" aria-hidden="true">3</span><span data-i18n="pw.fig.a.l3">rear1：髋到膝，0.210 m，由后髋电机驱动</span></li><li><span class="pw-fig-n" aria-hidden="true">4</span><span data-i18n="pw.fig.a.l4">rear2：膝到轮轴，0.250 m，末端是驱动轮</span></li><li><span class="pw-fig-n" aria-hidden="true">5</span><span data-i18n="pw.fig.a.l5">闭环球铰：f3–r1 与 f4–r2（连杆闭环）</span></li><li><span class="pw-fig-n" aria-hidden="true">6</span><span data-i18n="pw.fig.a.l6">气弹簧 s1–s2（闭环 s2–r2）</span></li><li><span class="pw-fig-n" aria-hidden="true">7</span><span data-i18n="pw.fig.a.l7">驱动轮，半径 58.7 mm（ø 117 mm）</span></li></ol>
-          </figure>
-          <figure class="pw-fig">
-            <figcaption class="pw-fig-title"><span data-i18n="pw.fig.b.title">等效结构</span><small><span data-i18n="pw.fig.b.sub">固件 VMC 的模型 · L0 ≈ 205 mm</span></small></figcaption>
-            <svg class="pw-fig-svg" viewBox="0 0 540 262" role="img" focusable="false" aria-labelledby="pw-figb-t">
-<title id="pw-figb-t" data-i18n="pw.fig.b.alt">等效结构：对称五连杆折算成一根长度 L0、摆角 φ0 的虚拟腿</title>
-<defs><marker id="pw-arr" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="pw-fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
-<path class="pw-fig-front" d="M165.0 52.0 L315.6 65.2 L193.2 197.1"/>
-<path class="pw-fig-rear" d="M165.0 52.0 L30.3 120.6 L193.2 197.1"/>
-<path class="pw-fig-ref" d="M165.0 52.0 L193.2 197.1"/>
-<circle class="pw-fig-joint" cx="315.6" cy="65.2" r="5"/>
-<circle class="pw-fig-joint" cx="30.3" cy="120.6" r="5"/>
-<circle class="pw-fig-hip" cx="165.0" cy="52.0" r="14"/><circle class="pw-fig-hubdot" cx="165.0" cy="52.0" r="4"/>
-<text class="pw-fig-t mid" x="157.0" y="38.0">A</text>
-<text class="pw-fig-t " x="295.6" y="69.2">B</text>
-<text class="pw-fig-t " x="40.3" y="124.6">D</text>
-<text class="pw-fig-t " x="209.2" y="179.1">C</text>
-<text class="pw-fig-t " x="202.3" y="54.6">L<tspan dy="3" font-size="10">1</tspan></text>
-<text class="pw-fig-t " x="220.4" y="141.2">L<tspan dy="3" font-size="10">2</tspan></text>
-<text class="pw-fig-t " x="105.6" y="80.3">L<tspan dy="3" font-size="10">4</tspan></text>
-<text class="pw-fig-t " x="119.7" y="170.9">L<tspan dy="3" font-size="10">3</tspan></text>
-<circle class="pw-fig-wheel" cx="193.2" cy="197.1" r="42.3"/><circle class="pw-fig-hub" cx="193.2" cy="197.1" r="5"/>
-<line class="pw-fig-ground" x1="35.0" y1="239.4" x2="295.0" y2="239.4"/>
-<path class="pw-fig-axis" d="M410.0 52.0 L410.0 233.9"/>
-<rect class="pw-fig-bodybox" x="348.0" y="8.0" width="124" height="34" rx="7"/>
-<text class="pw-fig-t mid small" x="410.0" y="30.0" data-i18n="pw.fig.b.body">机身</text>
-<path class="pw-fig-leg" d="M410.0 52.0 L438.2 197.1"/>
-<circle class="pw-fig-hip" cx="410.0" cy="52.0" r="12"/><circle class="pw-fig-hubdot" cx="410.0" cy="52.0" r="4"/>
-<path class="pw-fig-arc" d="M410.0 108.0 A56 56 0 0 0 420.7 107.0"/>
-<text class="pw-fig-t " x="416.0" y="130.0">φ<tspan dy="3" font-size="10">0</tspan></text>
-<text class="pw-fig-t " x="438.1" y="120.6">L<tspan dy="3" font-size="10">0</tspan></text>
-<path class="pw-fig-force" d="M426.0 134.3 L415.7 81.3" marker-end="url(#pw-arr)"/>
-<text class="pw-fig-t acc" x="381.7" y="75.3">F<tspan dy="3" font-size="10">d</tspan></text>
-<path class="pw-fig-torque" d="M388.0 66.0 A26 26 0 1 1 434.0 72.0" marker-end="url(#pw-arr)"/>
-<text class="pw-fig-t acc" x="442.0" y="62.0">T<tspan dy="3" font-size="10">p</tspan></text>
-<circle class="pw-fig-wheel" cx="438.2" cy="197.1" r="42.3"/><circle class="pw-fig-hub" cx="438.2" cy="197.1" r="5"/>
-<line class="pw-fig-ground" x1="280.0" y1="239.4" x2="540.0" y2="239.4"/>
-<path class="pw-fig-equiv" d="M286 120 H 326" marker-end="url(#pw-arr)"/>
-<text class="pw-fig-t mid" x="306" y="110">≡</text>
-</svg>
-            <ul class="pw-fig-legend pw-fig-legend-b"><li><span data-i18n="pw.fig.b.l1">A：前、后髋电机（同轴，L5 = 0）；B、D：两个膝点；C：轮轴</span></li><li><span data-i18n="pw.fig.b.l2">L1 = L4 = 0.210 m，L2 = L3 = 0.250 m</span></li><li><span data-i18n="pw.fig.b.l3">L0：虚拟腿长（髋到轮轴），φ0：虚拟腿相对竖直的摆角</span></li><li><span data-i18n="pw.fig.b.l4">F_d：沿虚拟腿的推力，T_p：绕髋的摆动力矩；两者经雅可比换成两台髋电机的力矩</span></li></ul>
+            <p class="pw-fig-eq" aria-label="formulas" lang="en"><span>x<sub>C</sub> = l<sub>1</sub>cosφ<sub>1</sub> + l<sub>2</sub>cosφ<sub>2</sub>,  y<sub>C</sub> = l<sub>1</sub>sinφ<sub>1</sub> + l<sub>2</sub>sinφ<sub>2</sub></span><span>l<sub>0</sub> = √(x<sub>C</sub>² + y<sub>C</sub>²),  φ<sub>0</sub> = arctan(y<sub>C</sub> / x<sub>C</sub>)</span><span>[τ<sub>1</sub>, τ<sub>4</sub>]<sup>T</sup> = J<sup>T</sup>·R·M·[F<sub>d</sub>, T<sub>p</sub>]<sup>T</sup></span></p>
+            <ul class="pw-fig-legend pw-fig-legend-b"><li><span data-i18n="pw.fig.b.l1">A、E 是两台髋关节电机（主动关节），C 是轮；B、D 和 C 是从动关节。四连杆就是 l5 = 0 的五连杆，本机两台髋电机同轴，即 l5 = 0</span></li><li><span data-i18n="pw.fig.b.l2">五根杆 l1 = AB、l2 = BC、l3 = CD、l4 = DE、l5 = AE，φ1…φ4 是各杆与水平线的夹角；本机 l1 = l4 = 0.210 m，l2 = l3 = 0.250 m</span></li><li><span data-i18n="pw.fig.b.l3">在 AE 的中点 O 建立坐标系：由 φ1、φ4 算出轮心 C 的坐标，得到等效腿（虚拟摆杆）的长度 l0 与摆角 φ0</span></li><li><span data-i18n="pw.fig.b.l4">F_d 是沿 l0 方向的力，T_p 是绕 O 的旋转力矩；虚功原理给出 τ = JᵀF，再经旋转矩阵 R 与映射矩阵 M，就得到两台髋电机的力矩</span></li><li><span data-i18n="pw.fig.b.l5">所以只需操控电机力矩 τ1、τ4，就能控制“等效腿”的伸缩与摆动；反过来，也能由电机的反馈力矩解出等效腿受到的外力</span></li></ul>
           </figure>
         </div>
       </article>
@@ -275,75 +262,38 @@
         <p class="pw-kicker"><span class="pw-num" aria-hidden="true">2</span><span data-i18n="pw.p.spring.kicker">被动</span></p>
         <h3 id="pw-d-spring-t" data-i18n="pw.p.spring.title">气弹簧</h3>
         <p class="pw-lead" data-i18n="pw.p.spring.lead">每条腿并联一根气弹簧，帮髋电机托住车重。它是被动元件，但控制器必须“知道”它在出多少力。</p>
-        <ul class="pw-facts" aria-hidden="false"><li>F = k − f·v</li><li>−15 … +65 mm</li></ul>
       </article>
       <article class="pw-detail" id="pw-d-mcu" data-part="mcu" tabindex="-1" aria-labelledby="pw-d-mcu-t">
         <p class="pw-kicker"><span class="pw-num" aria-hidden="true">3</span><span data-i18n="pw.p.mcu.kicker">电控</span></p>
         <h3 id="pw-d-mcu-t" data-i18n="pw.p.mcu.title">主控板 · 分布式控制</h3>
         <p class="pw-lead" data-i18n="pw.p.mcu.lead">机器人是分布式的：底盘一块主控板，云台一块主控板，两块都是 STM32H723，跑同一套 PinyCore 固件，按配置分别编译成“底盘板”和“云台板”。每块板自带一颗板载 BMI088 IMU。</p>
-        <ul class="pw-facts" aria-hidden="false"><li>2 × STM32H723</li><li>CAN · HCAN3</li><li>2 × BMI088</li><li>FreeRTOS · 1 kHz</li><li>13 states</li></ul>
       </article>
       <article class="pw-detail" id="pw-d-mot-hip" data-part="mot-hip" tabindex="-1" aria-labelledby="pw-d-mot-hip-t">
         <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×4</span><span data-i18n="pw.p.mot-hip.kicker">电机</span></p>
         <h3 id="pw-d-mot-hip-t" data-i18n="pw.p.mot-hip.title">髋关节电机</h3>
         <p class="pw-lead" data-i18n="pw.p.mot-hip.lead">每条腿两台、整车四台达妙 DM8009，驱动腿的闭链连杆，决定腿的长度和摆角。三维模型里它们是底盘框架内、前后各一台的圆柱形电机。</p>
-        <ul class="pw-facts" aria-hidden="false"><li>4 × DM8009</li><li>FDCAN · 1 kHz</li><li><span data-i18n="pw.p.mot-hip.f3">MIT 纯力矩</span></li><li>≤ 30 N·m</li></ul>
       </article>
       <article class="pw-detail" id="pw-d-mot-hub" data-part="mot-hub" tabindex="-1" aria-labelledby="pw-d-mot-hub-t">
         <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×2</span><span data-i18n="pw.p.mot-hub.kicker">电机</span></p>
         <h3 id="pw-d-mot-hub-t" data-i18n="pw.p.mot-hub.title">轮毂电机</h3>
         <p class="pw-lead" data-i18n="pw.p.mot-hub.lead">驱动轮由两台大疆 M3508 直接驱动，每个轮子一台，负责平衡与前进的轮力矩。三维模型里它们位于轮子中心。</p>
-        <ul class="pw-facts" aria-hidden="false"><li>2 × M3508</li><li>CAN · C620</li><li><span data-i18n="pw.p.mot-hub.f3">电流模式</span></li><li><span data-i18n="pw.p.mot-hub.f4">20 Hz 低通</span></li></ul>
       </article>
       <article class="pw-detail" id="pw-d-mot-yaw" data-part="mot-yaw" tabindex="-1" aria-labelledby="pw-d-mot-yaw-t">
         <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×1</span><span data-i18n="pw.p.mot-yaw.kicker">电机</span></p>
         <h3 id="pw-d-mot-yaw-t" data-i18n="pw.p.mot-yaw.title">云台航向轴电机</h3>
         <p class="pw-lead" data-i18n="pw.p.mot-yaw.lead">云台的左右转动由一台达妙 DM4310 完成，位于云台中央的竖直转轴上，由云台板控制。</p>
-        <ul class="pw-facts" aria-hidden="false"><li>1 × DM4310</li><li>CAN · HCAN3</li><li><span data-i18n="pw.p.mot-yaw.f3">MIT 力矩模式</span></li><li><span data-i18n="pw.p.mot-yaw.f4">IMU 角速度反馈</span></li></ul>
       </article>
       <article class="pw-detail" id="pw-d-mot-pitch" data-part="mot-pitch" tabindex="-1" aria-labelledby="pw-d-mot-pitch-t">
         <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×1</span><span data-i18n="pw.p.mot-pitch.kicker">电机</span></p>
         <h3 id="pw-d-mot-pitch-t" data-i18n="pw.p.mot-pitch.title">云台俯仰轴电机</h3>
         <p class="pw-lead" data-i18n="pw.p.mot-pitch.lead">云台的抬头低头由一台达妙 DM4310 完成，装在俯仰机构一侧，同样由云台板控制。</p>
-        <ul class="pw-facts" aria-hidden="false"><li>1 × DM4310</li><li>CAN · HCAN1</li><li><span data-i18n="pw.p.mot-pitch.f3">MIT 力矩模式</span></li><li><span data-i18n="pw.p.mot-pitch.f4">重力前馈</span></li></ul>
       </article>
       <article class="pw-detail" id="pw-d-mot-fric" data-part="mot-fric" tabindex="-1" aria-labelledby="pw-d-mot-fric-t">
         <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×2</span><span data-i18n="pw.p.mot-fric.kicker">电机</span></p>
         <h3 id="pw-d-mot-fric-t" data-i18n="pw.p.mot-fric.title">摩擦轮电机</h3>
         <p class="pw-lead" data-i18n="pw.p.mot-fric.lead">发射机构有左右两个摩擦轮，各由一台大疆 M3508 驱动，夹住弹丸加速射出；两台电机位于枪管入口的两侧。</p>
-        <ul class="pw-facts" aria-hidden="false"><li>2 × M3508</li><li>CAN · HCAN1</li><li><span data-i18n="pw.p.mot-fric.f3">电流模式</span></li><li><span data-i18n="pw.p.mot-fric.f4">左右差速抑制</span></li></ul>
       </article>
       </div>
-    </div>
-  </section>
-
-  <!-- ═══════════ 更多实现 ═══════════ -->
-  <section class="pw-more page-container" aria-labelledby="pw-more-title">
-    <p class="eyebrow pw-reveal" data-i18n="pw.more.eyebrow">更多</p>
-    <h2 class="pw-reveal" id="pw-more-title" data-i18n="pw.more.title">模型之外的部分</h2>
-    <ul class="pw-hl-list">
-        <li class="pw-hl pw-reveal">
-          <h3 data-i18n="pw.hl1.t">把固件原样搬到电脑上跑</h3>
-          <p data-i18n="pw.hl1.b">lqr/ 把真机的底盘控制（13 状态状态机、三套 LQR、VMC、观测器与里程计）直接从固件源码编译成电脑上的 C++ 库，只替换板级驱动；用它在 MuJoCo 里和强化学习策略做对照。</p>
-        </li>
-        <li class="pw-hl pw-reveal">
-          <h3 data-i18n="pw.hl2.t">模型资产与闭链几何</h3>
-          <p data-i18n="pw.hl2.b">URDF / MJCF 资产的闭链锚点取自 CAD 铰孔：q = 0 时严格闭合，腿长范围 0.190 – 0.3703 m 与 CAD 一致。本页的模型就是由这份 URDF 求解出来的。</p>
-        </li>
-        <li class="pw-hl pw-reveal">
-          <h3 data-i18n="pw.hl3.t">强化学习与上板探索</h3>
-          <p data-i18n="pw.hl3.b">在 Isaac Lab 里训练 35 维观测、6 维动作、50 Hz 的策略，导出 ONNX 并转成不依赖推理库的纯 C 推理原型（与 onnxruntime 误差约 3×10⁻⁷）。固件里尚未接入策略推理，目前仍是 LQR + VMC 上真机。</p>
-        </li>
-    </ul>
-
-    <div class="pw-related pw-reveal">
-      <h3 data-i18n="pw.rel.title">相关公开仓库</h3>
-      <ul>
-        <li><a href="https://github.com/Minhyuin/PinyCore-debug-skill" target="_blank" rel="noopener"><strong>PinyCore-debug-skill</strong><span class="arrow" aria-hidden="true">↗</span></a>
-          <p data-i18n="pw.rel.1">给编码 agent 用的 STM32H723 / FreeRTOS 实板调试技能（J-Link + GDB + SystemView）。</p></li>
-        <li><a href="https://github.com/Minhyuin/wheelbipe_ros2_sim2sim" target="_blank" rel="noopener"><strong>wheelbipe_ros2_sim2sim</strong><span class="arrow" aria-hidden="true">↗</span></a>
-          <p data-i18n="pw.rel.2">轮腿步兵强化学习 sim2sim / sim2real 部署仓库（fork）。</p></li>
-      </ul>
     </div>
   </section>
 

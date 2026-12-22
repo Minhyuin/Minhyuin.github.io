@@ -153,7 +153,8 @@
     root.setAttribute('data-pw-active', id);
     Object.keys(details).forEach(function (k) {
       var on = k === id;
-      details[k].hidden = !on;
+      details[k].inert = !on;
+      details[k].setAttribute('aria-hidden', String(!on));
       details[k].classList.toggle('is-active', on);
     });
     parts.forEach(function (g) {
@@ -170,11 +171,8 @@
       if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');
     });
     if (opts.focusPanel) {
-      // 窄屏上详情在模型下方：滚动到详情；宽屏并排则只移动焦点
+      // 只移动焦点、不滚动：详情面板高度固定，切换时页面不应跳动
       try { details[id].focus({ preventScroll: true }); } catch (e) { details[id].focus(); }
-      if (window.matchMedia('(max-width: 900px)').matches) {
-        details[id].scrollIntoView({ block: 'start', behavior: reduced.matches ? 'auto' : 'smooth' });
-      }
     }
     if (opts.hash) {
       try { history.replaceState(null, '', id === 'overview' ? location.pathname + location.search : '#pw-d-' + id); } catch (e) { /* file:// 等 */ }
