@@ -32,3 +32,7 @@ PORT=8080 ./scripts/preview.sh
 ## 多语言
 
 页头有 `中文 / EN` 语言切换（默认 `zh-CN`，可切到 `en-US`），选择会保存在 `localStorage` 的 `myuin-lang` 键里。中文原文直接写在 `index.html` 中，英文翻译在 `assets/i18n.js` 的词典里，通过 `data-i18n` 等属性替换；无 JS 时默认显示完整中文页面。
+
+## 项目面板的像素贴纸背景
+
+切到 `#projects` 面板时，PIONEER 战队的像素机器人贴纸从屏幕四边飞入，簇拥在标题与主推卡片周围（`assets/pixel-crowd.js` + `assets/pixel-crowd.css`，只监听 `<html data-route>`，不改 `site.js`）。贴纸图在 `assets/stickers/`，由 `tools/pdf-page-image.swift` + `tools/build-pioneer-stickers.py` 从战队 21 赛季周边文创说明第 3 页的像素图按原像素网格重建，来源与再生成方法见 `assets/stickers/SOURCES.md`。减少动态时只显示静止的贴纸群；无 JS 时不显示。
