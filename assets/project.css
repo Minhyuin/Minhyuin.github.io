@@ -364,7 +364,18 @@ ol.pw-mm-sub li::before { content: counter(s); color: var(--color-accent-ink); f
 .pw-fig-pair .pw-fig-t.ax { font-size: 14px; fill: var(--color-text-secondary); }
 .pw-fig-eqmark { font-family: var(--font-display); font-size: var(--text-lg, 1.25rem); line-height: 1; color: var(--color-accent-ink); }
 /* 推导：编号步骤，每步一句说明 + MathML 公式（系统数学字体）；公式按宽度自动换行，单条过宽时在本行内横向滚动 */
-.pw-deriv { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: 10px; counter-reset: pw-dv; }
+/* 推导折叠：结果框始终可见，六步推导收在原生 details 里（默认收起，无脚本也能点开）；标签随 [open] 在 展开推导 / 收起推导 之间切换 */
+.pw-deriv-fold { margin-top: var(--space-2); }
+.pw-deriv-tog { display: inline-flex; align-items: center; gap: 6px; padding: 6px 2px; list-style: none; cursor: pointer; font-family: var(--font-heading-cn); font-size: var(--text-sm); color: var(--color-accent-ink); border-radius: var(--radius-sm); -webkit-user-select: none; user-select: none; }
+.pw-deriv-tog::-webkit-details-marker { display: none; }
+.pw-deriv-tog::before { content: ""; width: 6px; height: 6px; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(-45deg); transition: transform .18s; margin-right: 2px; }
+.pw-deriv-fold[open] > .pw-deriv-tog::before { transform: rotate(45deg) translate(-1px, -1px); }
+.pw-deriv-tog:hover > span { text-decoration: underline; text-underline-offset: 3px; }
+.pw-deriv-tog:focus-visible { outline: 2px solid var(--color-accent-orange); outline-offset: 2px; }
+.pw-deriv-hide, .pw-deriv-fold[open] .pw-deriv-show { display: none; }
+.pw-deriv-fold[open] .pw-deriv-hide { display: inline; }
+@media (prefers-reduced-motion: reduce) { .pw-deriv-tog::before { transition: none; } }
+.pw-deriv { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: 10px; counter-reset: pw-dv; }
 .pw-deriv > li { counter-increment: pw-dv; position: relative; padding-left: 26px; min-width: 0; }
 .pw-deriv > li::before { content: counter(pw-dv); position: absolute; left: 0; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-accent-strong); color: #fff; font: 600 11px/18px var(--font-heading); text-align: center; }
 .pw-deriv-h { margin: 0; font-family: var(--font-body-cn); font-size: var(--text-sm); line-height: 1.55; color: var(--color-text-secondary); }

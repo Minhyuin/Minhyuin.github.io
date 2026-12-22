@@ -339,6 +339,29 @@
       edges.forEach(route);
     });
   }
+  /* 腿部卡片的推导折叠（原生 details）：展开时卡片变高、页脚下移，上方内容和 scrollY 不变；切换零件时保持原状态。
+     收起前先把面板高度钉住，之后随滚动逐步放开，避免页面变短时浏览器把 scrollY 夹回去造成跳动。 */
+  function initDerivFold() {
+    var fold = document.getElementById('pw-deriv-fold'); if (!fold || !panel) return;
+    var tog = fold.querySelector('summary');
+    function natural() {
+      var h = 0; Object.keys(details).forEach(function (k) { h = Math.max(h, details[k].offsetHeight); }); return h;
+    }
+    function relax() {
+      if (!panel.style.minHeight) return;
+      var other = root.scrollHeight - panel.offsetHeight;
+      var need = Math.ceil((window.scrollY || 0) + window.innerHeight - other), nat = natural();
+      if (need <= nat) { panel.style.minHeight = ''; window.removeEventListener('scroll', relax); window.removeEventListener('resize', relax); }
+      else if (need < panel.offsetHeight) panel.style.minHeight = need + 'px';
+    }
+    tog.addEventListener('click', function () {
+      if (!fold.open) return;                       // 即将收起
+      panel.style.minHeight = panel.offsetHeight + 'px';
+      window.addEventListener('scroll', relax, { passive: true });
+      window.addEventListener('resize', relax);
+      requestAnimationFrame(relax);
+    });
+  }
   function enhanceHotspots() {
     parts.forEach(function (g) {
       var id = g.getAttribute('data-part');
@@ -571,6 +594,7 @@
     initMindmapTabs();
     initMindmapExpand();
     initStateMaps();
+    initDerivFold();
     // 初始：哈希 #pw-d-xxx 直达部件，否则总览
     var m = /^#pw-d-([a-z-]+)$/.exec(location.hash);
     select(m && details[m[1]] ? m[1] : 'overview', { force: true });
