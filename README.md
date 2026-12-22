@@ -27,6 +27,8 @@ PORT=8080 ./scripts/preview.sh
 
 页面是单页哈希路由，三个面板对应：`#index`（首页）、`#information`（关于）、`#projects`（项目）；未知哈希（包括旧的 `#skills`、`#contact`）会回退到 `#index`。滚轮在面板边界可在三个面板间切换（到首尾停住），长内容会先正常滚动。页脚是页面底部的窄条，不属于路由。
 
+每个项目有独立页面，放在 `projects/<name>.html`（共用 `assets/site.css` + `assets/project.css`，脚本为 `assets/project.js`，页面专属英文词条放 `assets/projects/<name>/i18n.js`，经 `window.MYUIN_EN_EXTRA` 并入 `assets/i18n.js`）。`#projects` 面板是总览：主推项目卡片 + 「更多仓库」。PinyWheellegged 页的模型数据 `assets/projects/pinywheellegged/model.js` 由 `tools/extract-pinywheellegged-geometry.py` 从 URDF 求解闭链几何得到（需要本地的 URDF 源文件，生成结果已提交）。
+
 ## 多语言
 
 页头有 `中文 / EN` 语言切换（默认 `zh-CN`，可切到 `en-US`），选择会保存在 `localStorage` 的 `myuin-lang` 键里。中文原文直接写在 `index.html` 中，英文翻译在 `assets/i18n.js` 的词典里，通过 `data-i18n` 等属性替换；无 JS 时默认显示完整中文页面。

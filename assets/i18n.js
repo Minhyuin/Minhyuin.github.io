@@ -128,6 +128,11 @@
     /* 项目 */
     'projects.eyebrow': 'Projects',
     'projects.title': "What I'm building",
+    'projects.featEyebrow': 'Featured · Wheel-legged robot',
+    'projects.featText': 'Chassis embedded system and motion control of a wheel-legged infantry robot: STM32 firmware, VMC for the five-bar legs and gain-scheduled LQR balance. The project page has a clickable, simplified URDF model.',
+    'projects.featRole': 'My role: embedded system development · motion-control algorithm development',
+    'projects.featCta': 'View project page',
+    'projects.moreTitle': 'More repositories',
     'projects.p1': 'An STM32H723 / FreeRTOS hardware debugging skill for coding agents: read registers and symbolic variables over J-Link with GDB, and profile CPU load with SEGGER SystemView for before/after comparisons. Windows / Linux, standard library only.',
     'projects.p2': 'MATLAB simulation and various calculation scripts for a wheel-legged robot — the first stop for modeling, trajectory, and controller validation.',
     'projects.p3': 'Control-side code for pig0, compiled, flashed, and debugged with Keil — from circuit board to a running control loop.',
@@ -146,6 +151,11 @@
   var textItems = [];
   var attrItems = [];
   var collected = false;
+
+  // 子页面（如 projects/*.html）可在本脚本之前注入额外英文词条：window.MYUIN_EN_EXTRA = { key: 'text' }
+  if (window.MYUIN_EN_EXTRA && typeof window.MYUIN_EN_EXTRA === 'object') {
+    Object.keys(window.MYUIN_EN_EXTRA).forEach(function (k) { EN[k] = window.MYUIN_EN_EXTRA[k]; });
+  }
 
   function normalize(lang) {
     return lang === 'en-US' ? 'en-US' : DEFAULT_LANG;

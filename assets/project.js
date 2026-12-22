@@ -1,0 +1,289 @@
+/* PinyWheellegged 项目页：主题 / 语言 / 移动菜单 + 交互模型。
+ * 渐进增强：本脚本失败或被拦截时，页面仍显示静态模型与全部部件详情（见 project.css 的 .pw-js 作用域）。 */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var I18N = window.MYUIN_I18N;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function msg(key, zh) {
+    var v = I18N && I18N.t ? I18N.t(key) : null;
+    return v || zh;
+  }
+
+  /* ── 主题 ── */
+  var toggle = document.querySelector('.theme-toggle');
+  var media = window.matchMedia('(prefers-color-scheme: dark)');
+  function currentTheme() {
+    var e = root.getAttribute('data-theme');
+    return e === 'dark' || e === 'light' ? e : (media.matches ? 'dark' : 'light');
+  }
+  function syncToggle() {
+    if (!toggle) return;
+    var dark = currentTheme() === 'dark';
+    toggle.setAttribute('aria-pressed', String(dark));
+    toggle.setAttribute('aria-label', dark ? msg('theme.toLight', '切换到浅色主题') : msg('theme.toDark', '切换到深色主题'));
+  }
+  if (toggle) {
+    syncToggle();
+    toggle.addEventListener('click', function () {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      if (!reduced.matches) {
+        root.classList.add('theme-fade');
+        window.setTimeout(function () { root.classList.remove('theme-fade'); }, 450);
+      }
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('myuin-theme', next); } catch (e) { /* 忽略 */ }
+      syncToggle();
+    });
+    if (media.addEventListener) media.addEventListener('change', function () { if (!root.getAttribute('data-theme')) syncToggle(); });
+  }
+
+  /* ── 语言 ── */
+  var langBtns = Array.prototype.slice.call(document.querySelectorAll('.lang-btn'));
+  function syncLang() {
+    var cur = I18N ? I18N.current() : 'zh-CN';
+    langBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === cur)); });
+    syncToggle();
+    syncMenuLabel();
+    syncOutput();
+  }
+  langBtns.forEach(function (b) {
+    b.addEventListener('click', function () { if (I18N) I18N.set(b.getAttribute('data-lang')); });
+  });
+  document.addEventListener('myuin:langchange', syncLang);
+
+  /* ── 移动菜单 ── */
+  var navToggle = document.querySelector('.nav-toggle');
+  var navList = document.getElementById('nav-links');
+  function syncMenuLabel() {
+    if (!navToggle) return;
+    var open = navToggle.getAttribute('aria-expanded') === 'true';
+    navToggle.setAttribute('aria-label', open ? msg('nav.close', '关闭导航菜单') : msg('nav.open', '打开导航菜单'));
+  }
+  function setMenu(open, refocus) {
+    if (!navToggle || !navList) return;
+    navList.classList.toggle('is-open', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+    syncMenuLabel();
+    if (!open && refocus) navToggle.focus();
+  }
+  if (navToggle && navList) {
+    navToggle.addEventListener('click', function () { setMenu(navToggle.getAttribute('aria-expanded') !== 'true'); });
+    document.addEventListener('click', function (e) {
+      if (!navList.classList.contains('is-open')) return;
+      if (navList.contains(e.target) || navToggle.contains(e.target)) return;
+      setMenu(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && navList.classList.contains('is-open')) setMenu(false, true);
+    });
+    window.matchMedia('(max-width: 640px)').addEventListener('change', function (e) { if (!e.matches) setMenu(false); });
+  }
+
+  /* ── 顶栏阴影 + 进度条 ── */
+  var header = document.querySelector('.site-header');
+  var progress = document.createElement('span');
+  progress.className = 'scroll-progress';
+  progress.setAttribute('aria-hidden', 'true');
+  if (header) header.appendChild(progress);
+  var tick = false;
+  function onScroll() {
+    tick = false;
+    var y = window.scrollY || 0;
+    var max = Math.max(0, root.scrollHeight - window.innerHeight);
+    if (header) header.classList.toggle('is-scrolled', y > 8);
+    progress.style.transform = 'scaleX(' + (max > 8 ? Math.min(1, y / max) : 0).toFixed(4) + ')';
+    progress.style.opacity = max > 8 && y > 2 ? '1' : '0';
+  }
+  window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  /* ── 入场淡入（IntersectionObserver；任何异常 → 全部可见） ── */
+  root.classList.add('pw-js');
+  var reveals = Array.prototype.slice.call(document.querySelectorAll('.pw-reveal'));
+  function showAll() { reveals.forEach(function (el) { el.classList.add('is-in'); }); }
+  if (reduced.matches || !('IntersectionObserver' in window)) showAll();
+  else {
+    try {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+      reveals.forEach(function (el) { io.observe(el); });
+    } catch (e) { showAll(); }
+  }
+
+  /* ── 交互模型 ── */
+  var M = window.PWL_MODEL;
+  var svg = document.querySelector('.pw-svg');
+  var panel = document.getElementById('pw-panel');
+  var slider = document.getElementById('pw-length');
+  var out = document.getElementById('pw-length-out');
+  var details = {};
+  Array.prototype.forEach.call(document.querySelectorAll('.pw-detail'), function (a) { details[a.getAttribute('data-part')] = a; });
+  var parts = Array.prototype.slice.call(document.querySelectorAll('.pw-part'));
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.pw-chips a'));
+  var pins = Array.prototype.slice.call(document.querySelectorAll('.pw-pin'));
+  var active = 'overview';
+
+  function partName(id) {
+    var a = chips.filter(function (c) { return c.getAttribute('data-part') === id; })[0];
+    if (!a) return id;
+    var n = a.querySelector('[data-i18n]');
+    return n ? n.textContent : a.textContent;
+  }
+
+  function select(id, opts) {
+    opts = opts || {};
+    if (!details[id]) id = 'overview';
+    if (id === active && !opts.force) return;
+    active = id;
+    root.setAttribute('data-pw-active', id);
+    Object.keys(details).forEach(function (k) {
+      var on = k === id;
+      details[k].hidden = !on;
+      details[k].classList.toggle('is-active', on);
+    });
+    parts.forEach(function (g) {
+      var on = g.getAttribute('data-part') === id;
+      g.classList.toggle('is-active', on);
+      g.setAttribute('aria-pressed', String(on));
+    });
+    pins.forEach(function (g) { g.classList.toggle('is-active', g.getAttribute('data-part') === id); });
+    chips.forEach(function (c) {
+      var on = c.getAttribute('data-part') === id;
+      c.classList.toggle('is-active', on);
+      if (on) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current');
+    });
+    if (opts.focusPanel) {
+      // 窄屏上详情在模型下方：滚动到详情；宽屏并排则只移动焦点
+      try { details[id].focus({ preventScroll: true }); } catch (e) { details[id].focus(); }
+      if (window.matchMedia('(max-width: 900px)').matches) {
+        details[id].scrollIntoView({ block: 'start', behavior: reduced.matches ? 'auto' : 'smooth' });
+      }
+    }
+    if (opts.hash) {
+      try { history.replaceState(null, '', id === 'overview' ? location.pathname + location.search : '#pw-d-' + id); } catch (e) { /* file:// 等 */ }
+    }
+  }
+
+  function enhanceHotspots() {
+    parts.forEach(function (g) {
+      var id = g.getAttribute('data-part');
+      g.setAttribute('role', 'button');
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('aria-pressed', 'false');
+      g.setAttribute('focusable', 'true');
+      g.setAttribute('aria-label', partName(id));
+      g.addEventListener('click', function () { select(active === id ? 'overview' : id, { focusPanel: true, hash: true }); });
+      g.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(active === id ? 'overview' : id, { focusPanel: true, hash: true }); }
+      });
+    });
+    pins.forEach(function (g) {
+      var id = g.getAttribute('data-part');
+      g.setAttribute('aria-hidden', 'true');
+      g.addEventListener('click', function () { select(active === id ? 'overview' : id, { focusPanel: true, hash: true }); });
+    });
+    chips.forEach(function (c) {
+      c.addEventListener('click', function (e) {
+        e.preventDefault();
+        var id = c.getAttribute('data-part');
+        select(id, { focusPanel: true, hash: true });
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || active === 'overview') return;
+      if (navList && navList.classList.contains('is-open')) return;
+      select('overview', { hash: true });
+    });
+    // hover 预览：高亮对应的胶囊（只在精细指针下）
+    if (window.matchMedia('(hover: hover)').matches) {
+      parts.forEach(function (g) {
+        var id = g.getAttribute('data-part');
+        g.addEventListener('mouseenter', function () { setHover(id, true); });
+        g.addEventListener('mouseleave', function () { setHover(id, false); });
+      });
+    }
+  }
+  function setHover(id, on) {
+    chips.forEach(function (c) { if (c.getAttribute('data-part') === id) c.classList.toggle('is-hover', on); });
+    pins.forEach(function (g) { if (g.getAttribute('data-part') === id) g.classList.toggle('is-hover', on); });
+  }
+
+  /* 腿长：在已解出的闭链位姿之间线性插值，轮子始终贴地 */
+  var MM = 1000;
+  function lerpPose(t) {
+    var poses = M.poses;
+    var f = t * (poses.length - 1);
+    var i = Math.min(poses.length - 2, Math.floor(f));
+    var u = f - i, a = poses[i], b = poses[i + 1], P = {};
+    Object.keys(a.pts).forEach(function (k) {
+      P[k] = [(a.pts[k][0] + (b.pts[k][0] - a.pts[k][0]) * u) * MM, (a.pts[k][1] + (b.pts[k][1] - a.pts[k][1]) * u) * MM];
+    });
+    P.L = (a.L + (b.L - a.L) * u) * MM;
+    return P;
+  }
+  function pathOf(P, names) {
+    return 'M' + names.map(function (n) { return P[n][0].toFixed(1) + ' ' + P[n][1].toFixed(1); }).join(' L');
+  }
+  var jointEls = {};
+  function setPose(t) {
+    var P = lerpPose(t);
+    var robot = document.getElementById('pw-robot');
+    if (!robot) return;
+    var r = M.wheelRadius;
+    robot.setAttribute('transform', 'translate(0 ' + (M.groundY - (P.wheel[1] + r)).toFixed(1) + ')');
+    Array.prototype.forEach.call(svg.querySelectorAll('[data-names]'), function (el) {
+      el.setAttribute('d', pathOf(P, el.getAttribute('data-names').split(' ')));
+    });
+    var pend = svg.querySelector('.pw-pend');
+    if (pend) pend.setAttribute('d', 'M0 0 L' + P.wheel[0].toFixed(1) + ' ' + P.wheel[1].toFixed(1));
+    Array.prototype.forEach.call(svg.querySelectorAll('[id^="pw-j-"]'), function (el) {
+      var n = el.id.slice(5);
+      if (P[n]) { el.setAttribute('cx', P[n][0].toFixed(1)); el.setAttribute('cy', P[n][1].toFixed(1)); }
+    });
+    ['pw-spring-o', 'pw-spring-i'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.setAttribute('d', pathOf(P, ['s1', 's2']));
+    });
+    var wg = document.getElementById('pw-wheel-g');
+    if (wg) wg.setAttribute('transform', 'translate(' + P.wheel[0].toFixed(1) + ' ' + P.wheel[1].toFixed(1) + ')');
+    var wh = svg.querySelector('.pw-hit[data-at="wheel"]');
+    if (wh) { wh.setAttribute('cx', P.wheel[0].toFixed(1)); wh.setAttribute('cy', P.wheel[1].toFixed(1)); }
+    pins.forEach(function (g) {
+      var expr = g.getAttribute('data-at'), x, y;
+      if (expr.charAt(0) === '@') { var c = expr.slice(1).split(','); x = +c[0]; y = +c[1]; }
+      else if (expr.indexOf('|') > -1) { var q = expr.split('|'); x = (P[q[0]][0] + P[q[1]][0]) / 2; y = (P[q[0]][1] + P[q[1]][1]) / 2; }
+      else { x = P[expr][0]; y = P[expr][1]; }
+      g.setAttribute('transform', 'translate(' + (x + +g.getAttribute('data-dx')).toFixed(1) + ' ' + (y + +g.getAttribute('data-dy')).toFixed(1) + ')');
+    });
+    lastL = P.L;
+    syncOutput();
+  }
+  var lastL = 0;
+  function syncOutput() { if (out && lastL) out.textContent = Math.round(lastL) + ' mm'; }
+
+  if (M && svg && panel) {
+    enhanceHotspots();
+    if (slider) {
+      var raf = 0;
+      var D0 = 0.5;
+      // 默认位姿 d=0 对应的滑块位置
+      var ds = M.poses.map(function (p) { return p.d; });
+      var total = ds[ds.length - 1] - ds[0];
+      D0 = (M.defaultD - ds[0]) / total;
+      slider.value = String(D0);
+      slider.addEventListener('input', function () {
+        if (raf) return;
+        raf = requestAnimationFrame(function () { raf = 0; setPose(parseFloat(slider.value)); });
+      });
+      setPose(D0);
+    }
+    root.classList.add('pw-ready');
+    // 初始：哈希 #pw-d-xxx 直达部件，否则总览
+    var m = /^#pw-d-([a-z]+)$/.exec(location.hash);
+    select(m && details[m[1]] ? m[1] : 'overview', { force: true });
+  }
+  syncLang();
+})();
