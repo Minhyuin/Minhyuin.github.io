@@ -129,7 +129,7 @@
   var pins = Array.prototype.slice.call(document.querySelectorAll('.pw-pin'));
   var active = 'overview';
   var gl = null, pins3d = [], glBox = document.querySelector('.pw-gl-box'), rotBtn = document.querySelector('.pw-rot'), pinsBtn = document.querySelector('.pw-pinsbtn');
-  var pinsShown = true;
+  var pinsShown = false; // markers start hidden; not persisted
   var userPaused = false, hoverId = '';
 
   function relabel() {
