@@ -1,11 +1,11 @@
 /* PinyCore 项目页：上面一张卡通风格的架构图（全宽），下面是说明区；最后是两块主控的应用示例。
  * 布局刻意和轮腿项目页（左模型 + 右详情）不同；只复用 project.css 的页头、详情卡叠放（.pw-ready .pw-panel）和标签页叠放（.pw-mmbox.is-tabbed）。
  * 图里的方框按源码目录分组（App / Common / System / Utils），写的是代码里的名字，中英文界面相同。
- * 卡通字体只用系统字体：英文 Comic Sans MS / Chalkboard SE，中文落到页面已加载的霞鹜文楷；没有新增字体文件或 CDN。
+ * 卡通字体：英文用全站共用的自托管 Comic Neue（site.css 的 --font-comic，系统卡通字体只作回退），中文落到页面已加载的霞鹜文楷。
  * 无 JS：方框都是页内锚点，说明卡和模块说明依次排开、全部可读；arch.js 就绪后（html.pc-ready）才变成单卡切换。 */
 
 .pc-page {
-  --pc-comic: "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Chalkboard", "Comic Neue", "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", cursive;
+  --pc-comic: var(--font-comic), "Chalkboard", "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", cursive;
   --pc-ink: #2B2824;
   --pc-shadow: #2B2824;
   --pc-chip-bg: #FDFCF8;

@@ -33,16 +33,21 @@
   --color-nav-bg:         rgba(236, 233, 224, 0.86);
   --color-grain-opacity:  0.05;
 
-  /* 字体（Latin） */
-  --font-display: 'Lora', 'DM Serif Display', Georgia, serif;
-  --font-heading: 'Poppins', 'DM Sans', Arial, sans-serif;
+  /* 字体（Latin）
+     标题与界面（display / heading）用卡通体 Comic Neue（自托管，见 fonts/fonts.css），系统卡通字体只作回退；
+     正文（body）仍是 Lora，代码仍是 JetBrains Mono。 */
+  --font-comic:   'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Comic Sans';
+  --font-display: var(--font-comic), Georgia, serif;
+  --font-heading: var(--font-comic), Arial, sans-serif;
   --font-body:    'Lora', 'DM Serif Text', Georgia, serif;
+  --font-serif:   'Lora', 'DM Serif Display', Georgia, serif;   /* 换卡通体之前的 display：首页名字 / 箴言等刻意保留衬线的地方用 */
   --font-mono:    'JetBrains Mono', 'Fira Code', Consolas, monospace;
 
-  /* 字体（中文：英文在前，靠 unicode-range 自动分流到中文） */
-  --font-display-cn: 'Lora', Georgia, 'LXGW WenKai', 'KaiTi', 'STKaiti', 'Songti SC', 'SimSun', serif;
+  /* 字体（中文：英文在前，靠 unicode-range 自动分流到中文；只换了前面的英文字体，中文回落不变） */
+  --font-display-cn: var(--font-comic), Georgia, 'LXGW WenKai', 'KaiTi', 'STKaiti', 'Songti SC', 'SimSun', serif;
   --font-body-cn:    'Lora', Georgia, 'LXGW WenKai', 'Songti SC', 'STSong', 'SimSun', serif;
-  --font-heading-cn: 'Poppins', Arial, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --font-serif-cn:   'Lora', Georgia, 'LXGW WenKai', 'KaiTi', 'STKaiti', 'Songti SC', 'SimSun', serif;
+  --font-heading-cn: var(--font-comic), Arial, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
 
   /* 字号 */
   --text-xs:   0.75rem;
@@ -178,13 +183,13 @@ h3 { font-size: var(--text-lg); line-height: var(--leading-cn-snug); }
   font-family: var(--font-heading);
   font-size: var(--text-xs);
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em;   /* 卡通体的大写字母配宽字距会显得散，比原来（0.16em）收窄 */
   text-transform: uppercase;
   color: var(--color-text-secondary);
   margin-bottom: var(--space-4);
 }
 .section-dark .eyebrow { color: var(--color-accent-orange); }
-.serif { font-family: var(--font-display); font-style: italic; }
+.serif { font-family: var(--font-serif); font-style: italic; }   /* 衬线斜体保持 Lora（display 已换成卡通体） */
 
 /* ── 5. 布局工具 ────────────────────────────────────────────── */
 .page-container {
@@ -474,7 +479,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 }
 .hero-name { display: contents; font-size: inherit; }
 .hero-first, .hero-last {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);   /* 首页名字保留 Lora，不用卡通体 */
   font-size: var(--name-size);
   font-weight: 600;
   line-height: 1;
@@ -565,7 +570,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   width: 0;                 /* 不参与列宽计算，整体居中不受影响 */
   white-space: nowrap;
   margin: calc(var(--photo-h) * 0.12) 0 0 clamp(18px, 2.2vw, 32px);
-  font-family: var(--font-display);
+  font-family: var(--font-serif);   /* 箴言同名字一样保留 Lora 斜体 */
   font-style: italic;
   font-size: var(--text-lg);
   color: var(--color-text-primary);
@@ -581,7 +586,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 .hero-proverb-cn {
   display: block;
   margin-top: 2px;
-  font-family: var(--font-display-cn);
+  font-family: var(--font-serif-cn);
   font-style: normal;
   font-size: var(--text-sm);
   letter-spacing: 0.06em;
@@ -640,7 +645,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   margin-bottom: var(--space-1);
   font-family: var(--font-heading);
   font-size: var(--text-xs);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-text-secondary);
 }
@@ -698,7 +703,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   margin-top: 2px;
   font-family: var(--font-heading-cn);
   font-size: var(--text-xs);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   color: var(--color-text-secondary);
 }
 /* 节点：空心圆，展开时实心 */
@@ -765,7 +770,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   border-radius: var(--radius-full);
   font-family: var(--font-heading);
   font-size: var(--text-xs);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
   color: var(--color-accent-ink);
 }
 /* 奖项：无图标、无日期的小节点；日期随详情展开 */
@@ -790,7 +795,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   margin-bottom: 2px;
   font-family: var(--font-heading);
   font-size: var(--text-xs);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--color-accent-ink);
 }
 
@@ -957,7 +962,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   padding: 2px var(--space-3);
   border: 1px solid var(--color-border-inv);
   border-radius: var(--radius-full);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 /* fork 标签始终位于 .section-dark 上，用 inv-dim 而非 muted：
    muted 在深色底上只有 3.6:1，inv-dim 是 7.8:1 */
@@ -980,7 +985,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 .feature-shot img { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transition: transform var(--duration-slow) var(--ease-default); }
 .feature-shot figcaption {
   position: absolute; left: var(--space-3); top: var(--space-3);
-  font-family: var(--font-heading); font-size: 11px; font-weight: 500; letter-spacing: .12em;
+  font-family: var(--font-heading); font-size: 11px; font-weight: 500; letter-spacing: .06em;
   color: #6B6860; padding: 3px 8px; border-radius: var(--radius-full); background: rgba(236, 233, 224, .82);
 }
 .feature-link:hover .feature-shot img { transform: scale(1.035); }
@@ -992,7 +997,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 .feature-cta { font-family: var(--font-heading); font-size: var(--text-sm); font-weight: 500; color: var(--color-accent-orange); display: inline-flex; gap: var(--space-2); align-items: center; }
 .feature-cta .arrow { transition: transform var(--duration-normal) var(--ease-default); }
 .feature-link:hover .feature-cta .arrow { transform: translateX(4px); }
-.more-title { font-family: var(--font-heading); font-size: var(--text-sm); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--color-text-inv-dim); margin-bottom: var(--space-5); }
+.more-title { font-family: var(--font-heading); font-size: var(--text-sm); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-inv-dim); margin-bottom: var(--space-5); }
 /* 第二张主推卡（PinyCore）：镜像排版，文字在左、架构图在右。卡里有两个链接（项目页 + GitHub），外层不能是 <a>：
    项目页链接用 ::after 撑满整张卡（点卡片任意处都进项目页），GitHub 链接浮在它上面 */
 .feature-card--alt .feature-link { position: relative; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
@@ -1319,7 +1324,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   .hero { padding-top: 20px; }
   .hero-inner { gap: 20px; }
   .hero-intro { padding-block: 18px; }
-  .hero-intro .eyebrow { margin-bottom: var(--space-2); letter-spacing: 0.1em; }
+  .hero-intro .eyebrow { margin-bottom: var(--space-2); letter-spacing: 0.06em; }
   .hero-actions { margin-top: var(--space-4); }
   .hero::before { background-size: 50% 100%; background-position: 25% 0; }
   /* 手机：名字上、人像中、姓氏描边压在人像右下 */

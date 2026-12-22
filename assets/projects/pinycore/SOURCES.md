@@ -70,5 +70,6 @@ Other contributors are not named.
 `index.html` draws a small version of the same diagram as inline SVG (no image file).
 
 ## Fonts
-The comic look uses system fonts only (Comic Sans MS / Chalkboard SE for Latin text; Chinese falls back to
-LXGW WenKai, which the site already loads). No font file or CDN was added for this page.
+The comic look uses the site-wide self-hosted Comic Neue (`--font-comic` in `assets/site.css`, files and licence in
+`assets/fonts/`); Comic Sans MS / Chalkboard SE are only fallbacks. Chinese falls back to LXGW WenKai, which the site
+already loads. No CDN was added for this page.
