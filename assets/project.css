@@ -274,43 +274,58 @@ ol.pw-mm-sub li::before { content: counter(s); color: var(--color-accent-ink); f
 .pw-fig { margin: 0; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-bg-base); padding: var(--space-4); }
 .pw-fig-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); font-family: var(--font-heading); font-size: var(--text-sm); font-weight: 600; }
 .pw-fig-title small { font-weight: 400; font-size: var(--text-xs); color: var(--color-text-muted); }
+.pw-fig-title var { font-family: var(--font-display); font-style: italic; }
+.pw-fig-title sub { font-size: .75em; line-height: 0; }
 .pw-fig-svg { display: block; width: 100%; height: auto; margin-top: var(--space-3); overflow: visible; }
 .pw-fig-ground { stroke: var(--color-border-strong); stroke-width: 1.6; stroke-dasharray: 2 6; stroke-linecap: round; }
 .pw-fig-front, .pw-fig-rear, .pw-fig-leg { fill: none; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
 .pw-fig-front { stroke: var(--color-text-primary); opacity: .88; }
 .pw-fig-rear { stroke: var(--color-accent-orange); }
 .pw-fig-leg { stroke: var(--color-accent-strong); stroke-width: 6; }
-.pw-fig-ref, .pw-fig-axis, .pw-fig-equiv { fill: none; stroke: var(--color-text-muted); stroke-width: 1.6; stroke-dasharray: 5 5; }
-.pw-fig-equiv { stroke-dasharray: none; stroke: var(--color-text-secondary); stroke-width: 2; }
+.pw-fig-ref, .pw-fig-axis { fill: none; stroke: var(--color-text-muted); stroke-width: 1.6; stroke-dasharray: 5 5; }
+.pw-fig-frame { fill: none; stroke: var(--color-text-secondary); stroke-width: 1.6; }
 .pw-fig-wheel { fill: none; stroke: var(--color-text-primary); stroke-width: 5; }
 .pw-fig-hub, .pw-fig-hubdot { fill: var(--color-text-primary); }
 .pw-fig-joint, .pw-fig-hip { fill: var(--color-bg-overlay); stroke: var(--color-text-primary); stroke-width: 2.6; }
 .pw-fig-arc { fill: none; stroke: var(--color-text-secondary); stroke-width: 2; }
 .pw-fig-force, .pw-fig-torque { fill: none; stroke: var(--color-accent-ink); stroke-width: 3; stroke-linecap: round; }
 .pw-fig-arrowhead { fill: var(--color-accent-ink); }
+.pw-fig-arrowhead-s { fill: var(--color-text-secondary); }
 .pw-fig-t { font-family: var(--font-display); font-style: italic; font-size: 17px; fill: var(--color-text-primary); }
-.pw-fig-t.mid { text-anchor: middle; }
-.pw-fig-t.small { font-style: normal; font-family: var(--font-heading); font-size: 12px; fill: var(--color-text-secondary); }
+.pw-fig-t.c { text-anchor: middle; dominant-baseline: central; }
 .pw-fig-t.acc { fill: var(--color-accent-ink); }
 .pw-fig-pair { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); margin-top: var(--space-3); }
 .pw-fig-pair .pw-fig-svg { margin-top: 0; width: 100%; }
-.pw-fig-svg-a { max-width: 300px; }
-.pw-fig-svg-b { max-width: 240px; }
+.pw-fig-svg-a { max-width: 270px; }
+.pw-fig-svg-b { max-width: 152px; }
 @media (min-width: 521px) {
   .pw-fig-pair { flex-direction: row; gap: var(--space-2); }
   .pw-fig-pair .pw-fig-svg { width: auto; min-width: 0; max-width: none; }
-  .pw-fig-svg-a { flex: 290 1 0; }
-  .pw-fig-svg-b { flex: 230 1 0; }
-  .pw-fig-pair .pw-fig-t { font-size: 21px; }
+  .pw-fig-svg-a { flex: 265 1 0; }   /* 与 viewBox 宽度成比例，两图同一比例尺、同高 */
+  .pw-fig-svg-b { flex: 150 1 0; }
+  .pw-fig-pair .pw-fig-t { font-size: 19px; }
 }
 .pw-fig-pair tspan { font-size: .72em; }
+.pw-fig-pair .pw-fig-t.ax { font-size: 14px; fill: var(--color-text-secondary); }
 .pw-fig-eqmark { font-family: var(--font-display); font-size: var(--text-lg, 1.25rem); line-height: 1; color: var(--color-accent-ink); }
-.pw-fig-eq { display: grid; gap: 4px; margin: var(--space-4) 0 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: var(--color-bg-raised); border: 1px solid var(--color-border-subtle); font-family: var(--font-display); font-style: italic; font-size: var(--text-base); line-height: 1.6; color: var(--color-text-primary); overflow-x: auto; }
-.pw-fig-eq span { overflow-wrap: anywhere; }
-@media (max-width: 520px) { .pw-fig-eq { font-size: var(--text-sm); padding-inline: var(--space-3); } }
-.pw-fig-eq sub, .pw-fig-eq sup { font-size: .7em; line-height: 0; }
-.pw-fig-legend { list-style: none; padding: 0; margin: var(--space-3) 0 0; display: grid; gap: 6px; }
-.pw-fig-legend li > span { min-width: 0; }
-.pw-fig-legend li { display: flex; gap: 10px; align-items: flex-start; font-family: var(--font-body-cn); font-size: var(--text-sm); line-height: 1.6; color: var(--color-text-secondary); }
-.pw-fig-legend-b li::before { content: ""; flex: none; width: 6px; height: 1px; margin-top: .85em; background: var(--color-accent-orange); }
+/* 推导：编号步骤，每步一句说明 + MathML 公式（系统数学字体）；公式按宽度自动换行，单条过宽时在本行内横向滚动 */
+.pw-deriv { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: 10px; counter-reset: pw-dv; }
+.pw-deriv > li { counter-increment: pw-dv; position: relative; padding-left: 26px; min-width: 0; }
+.pw-deriv > li::before { content: counter(pw-dv); position: absolute; left: 0; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-accent-strong); color: #fff; font: 600 11px/18px var(--font-heading); text-align: center; }
+.pw-deriv-h { margin: 0; font-family: var(--font-body-cn); font-size: var(--text-sm); line-height: 1.55; color: var(--color-text-secondary); }
+.pw-deriv-h b { font-family: var(--font-heading-cn); font-weight: 600; color: var(--color-text-primary); margin-right: .3em; }
+.pw-deriv-h var { font-family: var(--font-display); font-style: italic; }
+.pw-deriv-h sub { font-size: .72em; line-height: 0; }
+.pw-deriv-m { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 1.4em; margin: 3px 0 0; overflow-x: auto; color: var(--color-text-primary); }
+.pw-deriv-m math, .pw-deriv-res math { font-size: 1rem; }
+.pw-mat { --bk: linear-gradient(currentColor, currentColor); border-inline: 1.4px solid currentColor; padding: 1px 3px;
+  background: var(--bk) left top / 5px 1.4px no-repeat, var(--bk) left bottom / 5px 1.4px no-repeat, var(--bk) right top / 5px 1.4px no-repeat, var(--bk) right bottom / 5px 1.4px no-repeat; }
+.pw-mat mtd { padding: 1px 5px; }
+.pw-deriv-res { margin: var(--space-3) 0 0; padding: 8px 12px; border: 1px solid var(--color-accent-orange); border-radius: var(--radius-sm); background: var(--color-bg-raised); overflow-x: auto; color: var(--color-text-primary); }
+@media (max-width: 520px) {
+  .pw-figs .pw-fig { padding: var(--space-3); }
+  .pw-deriv > li { padding-left: 24px; }
+  .pw-deriv-m math, .pw-deriv-res math { font-size: .9375rem; }
+  .pw-deriv-res { padding: 8px 10px; }
+}
 @media print { .pw-gl-box { display: none; } .pw-gl-on .pw-svg { display: block; } }

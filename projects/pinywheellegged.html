@@ -197,59 +197,83 @@
         <p class="pw-lead" data-i18n="pw.p.leg.lead">每条腿由两台同轴的髋电机驱动一个闭链连杆，末端是驱动轮；整车一共 4 台髋电机、2 台轮电机。控制器不直接想“电机转多少度”，而是想“这条腿多长、往哪摆”，再把这两个量换算成电机力矩。</p>
         <div class="pw-figs">
           <figure class="pw-fig">
-            <figcaption class="pw-fig-title"><span data-i18n="pw.fig.b.title">等效结构</span><small><span data-i18n="pw.fig.b.sub">髋电机同轴的五连杆（l5 = 0）→ 虚拟腿 · VMC（虚拟模型控制）</span></small></figcaption>
+            <figcaption class="pw-fig-title"><span data-i18n="pw.fig.b.title">等效结构</span><small><span data-i18n="pw.fig.b.sub">髋电机同轴的五连杆（<var>l</var><sub>5</sub> = 0）→ 虚拟腿 · VMC（虚拟模型控制）</span></small></figcaption>
 <div class="pw-fig-pair">
-<svg class="pw-fig-svg pw-fig-svg-a" viewBox="50 0 290 226" role="img" focusable="false" aria-labelledby="pw-figb-t">
-<title id="pw-figb-t" data-i18n="pw.fig.b.alt">等效结构：两台髋电机同轴，A 与 E 重合为同一个髋点 O；连杆 A–B–C–D 折算成一根从 O 到轮心 C、长 l0、角 φ0 的虚拟腿</title>
-<defs><marker id="pw-arr" viewBox="0 0 8 8" refX="6" refY="4" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="pw-fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
-<path class="pw-fig-ref" d="M80.0 60.0 H300.0"/>
-<path class="pw-fig-front" d="M190.0 60.0 L96.0 94.2 L181.3 184.2"/>
-<path class="pw-fig-rear" d="M190.0 60.0 L278.3 106.9 L181.3 184.2"/>
-<path class="pw-fig-axis" d="M190.0 60.0 L181.3 184.2"/>
-<circle class="pw-fig-wheel" cx="181.3" cy="184.2" r="30.0"/>
-<circle class="pw-fig-joint" cx="96.0" cy="94.2" r="5.5"/>
-<circle class="pw-fig-joint" cx="278.3" cy="106.9" r="5.5"/>
-<circle class="pw-fig-hip" cx="190.0" cy="60.0" r="12"/><circle class="pw-fig-hip" cx="190.0" cy="60.0" r="6.5"/><circle class="pw-fig-hubdot" cx="190.0" cy="60.0" r="2.5"/>
-<circle class="pw-fig-hub" cx="181.3" cy="184.2" r="5"/><circle class="pw-fig-joint" cx="181.3" cy="184.2" r="3.5"/>
-<path class="pw-fig-arc" d="M216.0 60.0 A26 26 0 0 1 213.0 72.2"/>
-<path class="pw-fig-arc" d="M230.0 60.0 A40 40 0 0 1 187.2 99.9"/>
-<path class="pw-fig-arc" d="M244.0 60.0 A54 54 0 0 1 139.3 78.5"/>
-<text class="pw-fig-t " x="156.0" y="40.0">A = E</text>
-<text class="pw-fig-t " x="70.0" y="102.2">B</text>
-<text class="pw-fig-t " x="290.3" y="114.9">D</text>
-<text class="pw-fig-t " x="219.3" y="190.2">C</text>
-<text class="pw-fig-t " x="137.0" y="67.1">l<tspan dy="3" font-size="12">1</tspan></text>
-<text class="pw-fig-t " x="108.7" y="153.2">l<tspan dy="3" font-size="12">2</tspan></text>
-<text class="pw-fig-t " x="245.8" y="159.6">l<tspan dy="3" font-size="12">3</tspan></text>
-<text class="pw-fig-t " x="246.1" y="73.5">l<tspan dy="3" font-size="12">4</tspan></text>
-<text class="pw-fig-t acc" x="191.7" y="144.1">l<tspan dy="3" font-size="12">0</tspan></text>
-<text class="pw-fig-t " x="149.4" y="131.2">φ<tspan dy="3" font-size="12">1</tspan></text>
-<text class="pw-fig-t " x="245.5" y="79.8">φ<tspan dy="3" font-size="12">4</tspan></text>
-<text class="pw-fig-t " x="207.1" y="107.4">φ<tspan dy="3" font-size="12">0</tspan></text>
-<text class="pw-fig-t " x="136.3" y="110.5">φ<tspan dy="3" font-size="12">2</tspan></text>
-<text class="pw-fig-t " x="293.2" y="153.0">φ<tspan dy="3" font-size="12">3</tspan></text>
-<line class="pw-fig-ground" x1="50.0" y1="214.2" x2="330.0" y2="214.2"/>
+<svg class="pw-fig-svg pw-fig-svg-a" viewBox="-139.2 -58.0 265.4 242.6" role="img" focusable="false" aria-labelledby="pw-figb-t">
+<title id="pw-figb-t" data-i18n="pw.fig.b.alt">等效结构：两台髋电机同轴，A 与 E 重合为髋点 O；x 向右、y 向下，φ1…φ4 从 x 轴转向 y 轴量起。连杆 A–B–C–D 折算成一根从 O 到轮心 C 的虚拟腿，长 l0、摆角 φ0，受沿腿的推力 F_d 和绕 O 的力矩 T_p</title>
+<defs><marker id="pw-arr" viewBox="0 0 8 8" refX="6" refY="4" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="pw-fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker><marker id="pw-arr-s" viewBox="0 0 8 8" refX="6" refY="4" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto"><path class="pw-fig-arrowhead-s" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+<path class="pw-fig-ref" d="M-30.0 0.0 H120.2"/>
+<path class="pw-fig-ref" d="M-95.2 44.4 h34"/>
+<path class="pw-fig-ref" d="M74.2 74.2 h34"/>
+<path class="pw-fig-axis" d="M0.0 0.0 L-26.2 148.6"/>
+<path class="pw-fig-front" d="M0.0 0.0 L-95.2 44.4 L-26.2 148.6"/>
+<path class="pw-fig-rear" d="M0.0 0.0 L74.2 74.2 L-26.2 148.6"/>
+<circle class="pw-fig-wheel" cx="-26.2" cy="148.6" r="30.0"/>
+<path class="pw-fig-arc" d="M44.0 0.0 A44.0 44.0 0 0 1 31.1 31.1"/>
+<path class="pw-fig-arc" d="M28.0 0.0 A28.0 28.0 0 0 1 -25.4 11.8"/>
+<path class="pw-fig-arc" d="M-71.2 44.4 A24.0 24.0 0 0 1 -81.9 64.4"/>
+<path class="pw-fig-arc" d="M96.2 74.2 A22.0 22.0 0 0 1 56.6 87.3"/>
+<circle class="pw-fig-joint" cx="-95.2" cy="44.4" r="5.5"/>
+<circle class="pw-fig-joint" cx="74.2" cy="74.2" r="5.5"/>
+<circle class="pw-fig-hip" cx="0.0" cy="0.0" r="12"/><circle class="pw-fig-hip" cx="0.0" cy="0.0" r="6.5"/><circle class="pw-fig-hubdot" cx="0.0" cy="0.0" r="2.5"/>
+<circle class="pw-fig-hub" cx="-26.2" cy="148.6" r="5"/><circle class="pw-fig-joint" cx="-26.2" cy="148.6" r="3.5"/>
+<path class="pw-fig-frame" d="M-117.2 -40.0 h22" marker-end="url(#pw-arr-s)"/>
+<path class="pw-fig-frame" d="M-117.2 -40.0 v22" marker-end="url(#pw-arr-s)"/>
+<text class="pw-fig-t c ax" x="-81.2" y="-40.0">x</text>
+<text class="pw-fig-t c ax" x="-117.2" y="0.0">y</text>
+<text class="pw-fig-t c" x="0.0" y="-31.0">A = E</text>
+<text class="pw-fig-t c" x="-112.2" y="45.4">B</text>
+<text class="pw-fig-t c" x="84.2" y="52.2">D</text>
+<text class="pw-fig-t c" x="17.8" y="150.6">C</text>
+<text class="pw-fig-t c" x="-66.0" y="7.6">l<tspan dy=".3em">1</tspan></text>
+<text class="pw-fig-t c" x="-80.0" y="101.8">l<tspan dy=".3em">2</tspan></text>
+<text class="pw-fig-t c" x="41.5" y="124.6">l<tspan dy=".3em">3</tspan></text>
+<text class="pw-fig-t c" x="39.3" y="67.6">l<tspan dy=".3em">4</tspan></text>
+<text class="pw-fig-t c" x="58.2" y="21.5">φ<tspan dy=".3em">4</tspan></text>
+<text class="pw-fig-t c" x="-29.6" y="37.8">φ<tspan dy=".3em">1</tspan></text>
+<text class="pw-fig-t c" x="-56.7" y="61.3">φ<tspan dy=".3em">2</tspan></text>
+<text class="pw-fig-t c" x="92.3" y="112.2">φ<tspan dy=".3em">3</tspan></text>
+<line class="pw-fig-ground" x1="-115.2" y1="178.6" x2="114.2" y2="178.6"/>
 </svg>
 <span class="pw-fig-eqmark" aria-hidden="true">≡</span>
-<svg class="pw-fig-svg pw-fig-svg-b" viewBox="405 0 230 226" aria-hidden="true" focusable="false">
-<path class="pw-fig-ref" d="M424.0 60.0 H640.0"/>
-<path class="pw-fig-leg" d="M520.0 60.0 L511.3 184.2"/>
-<circle class="pw-fig-wheel" cx="511.3" cy="184.2" r="30.0"/><circle class="pw-fig-hub" cx="511.3" cy="184.2" r="5"/>
-<circle class="pw-fig-hip" cx="520.0" cy="60.0" r="12"/><circle class="pw-fig-hip" cx="520.0" cy="60.0" r="6.5"/><circle class="pw-fig-hubdot" cx="520.0" cy="60.0" r="2.5"/>
-<path class="pw-fig-arc" d="M556.0 60.0 A36 36 0 0 1 517.5 95.9"/>
-<text class="pw-fig-t " x="560.8" y="104.5">φ<tspan dy="3" font-size="12">0</tspan></text>
-<text class="pw-fig-t " x="534.0" y="42.0">O</text>
-<text class="pw-fig-t " x="549.3" y="190.2">C</text>
-<text class="pw-fig-t acc" x="485.7" y="128.1">l<tspan dy="3" font-size="12">0</tspan></text>
-<path class="pw-fig-force" d="M483.8 148.2 L487.4 96.3" marker-end="url(#pw-arr)"/>
-<text class="pw-fig-t acc" x="453.4" y="99.2">F<tspan dy="3" font-size="12">d</tspan></text>
-<path class="pw-fig-torque" d="M498.0 76.0 A26 26 0 1 1 544.0 82.0" marker-end="url(#pw-arr)"/>
-<text class="pw-fig-t acc" x="470.0" y="38.0">T<tspan dy="3" font-size="12">p</tspan></text>
-<line class="pw-fig-ground" x1="410.0" y1="214.2" x2="630.0" y2="214.2"/>
+<svg class="pw-fig-svg pw-fig-svg-b" viewBox="-70.0 -58.0 150.0 242.6" aria-hidden="true" focusable="false">
+<path class="pw-fig-ref" d="M-62.0 0.0 H78.0"/>
+<path class="pw-fig-leg" d="M0.0 0.0 L-26.2 148.6"/>
+<circle class="pw-fig-wheel" cx="-26.2" cy="148.6" r="30.0"/><circle class="pw-fig-hub" cx="-26.2" cy="148.6" r="5"/>
+<path class="pw-fig-arc" d="M40.0 0.0 A40.0 40.0 0 0 1 -6.9 39.4"/>
+<circle class="pw-fig-hip" cx="0.0" cy="0.0" r="12"/><circle class="pw-fig-hip" cx="0.0" cy="0.0" r="6.5"/><circle class="pw-fig-hubdot" cx="0.0" cy="0.0" r="2.5"/>
+<path class="pw-fig-force" d="M9.9 47.7 L0.4 101.2" marker-end="url(#pw-arr)"/>
+<text class="pw-fig-t c acc" x="22.9" y="77.6">F<tspan dy=".3em">d</tspan></text>
+<path class="pw-fig-torque" d="M-21.1 -6.1 A22.0 22.0 0 0 1 20.1 -8.9" marker-end="url(#pw-arr)"/>
+<text class="pw-fig-t c acc" x="-30.6" y="-31.7">T<tspan dy=".3em">p</tspan></text>
+<text class="pw-fig-t c" x="-24.0" y="19.0">O</text>
+<text class="pw-fig-t c" x="44.6" y="40.1">φ<tspan dy=".3em">0</tspan></text>
+<text class="pw-fig-t c acc" x="-33.0" y="89.2">l<tspan dy=".3em">0</tspan></text>
+<text class="pw-fig-t c" x="17.8" y="150.6">C</text>
+<line class="pw-fig-ground" x1="-66.0" y1="178.6" x2="66.0" y2="178.6"/>
 </svg>
 </div>
-            <p class="pw-fig-eq" aria-label="formulas" lang="en"><span>x<sub>C</sub> = l<sub>1</sub>cosφ<sub>1</sub> + l<sub>2</sub>cosφ<sub>2</sub>,  y<sub>C</sub> = l<sub>1</sub>sinφ<sub>1</sub> + l<sub>2</sub>sinφ<sub>2</sub></span><span>l<sub>0</sub> = √(x<sub>C</sub>² + y<sub>C</sub>²),  φ<sub>0</sub> = arctan(y<sub>C</sub> / x<sub>C</sub>)</span><span>[τ<sub>1</sub>, τ<sub>4</sub>]<sup>T</sup> = J<sup>T</sup>·R·M·[F<sub>d</sub>, T<sub>p</sub>]<sup>T</sup></span></p>
-            <ul class="pw-fig-legend pw-fig-legend-b"><li><span data-i18n="pw.fig.b.l1">A、E 同轴，重合为髋点（l5 = 0）：五连杆退化成四连杆 A–B–C–D；C 是轮，B、D、C 为从动关节。</span></li><li><span data-i18n="pw.fig.b.l2">l1 = AB、l2 = BC、l3 = CD、l4 = ED，φ1…φ4 为各杆与水平线的夹角；本机 l1 = l4 = 0.210 m，l2 = l3 = 0.250 m。</span></li><li><span data-i18n="pw.fig.b.l3">以髋点 O 为原点，由 φ1、φ4 得 C 点坐标，进而得到等效腿的长度 l0 与摆角 φ0。</span></li><li><span data-i18n="pw.fig.b.l4">F_d 沿 l0 方向，T_p 绕 O 旋转；虚功原理 τ = JᵀF，经 R、M 得到两台髋电机的力矩。</span></li><li><span data-i18n="pw.fig.b.l5">控制 τ1、τ4 就能控制等效腿的伸缩与摆动；反过来，电机反馈力矩可解出腿受到的外力。</span></li></ul>
+<ol class="pw-deriv">
+<li><p class="pw-deriv-h"><span data-i18n="pw.fig.b.s1"><b>正运动学</b> 原点为髋点 O（A = E），坐标系与角度正向见图</span></p>
+<p class="pw-deriv-m"><math displaystyle="true"><msub><mi>x</mi><mi>B</mi></msub><mo>=</mo><msub><mi>l</mi><mn>1</mn></msub><mrow><mi>cos</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>1</mn></msub></mrow><mo>,</mo><mspace width="0.5em"/><msub><mi>y</mi><mi>B</mi></msub><mo>=</mo><msub><mi>l</mi><mn>1</mn></msub><mrow><mi>sin</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>1</mn></msub></mrow></math><math displaystyle="true"><msub><mi>x</mi><mi>D</mi></msub><mo>=</mo><msub><mi>l</mi><mn>4</mn></msub><mrow><mi>cos</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>4</mn></msub></mrow><mo>,</mo><mspace width="0.5em"/><msub><mi>y</mi><mi>D</mi></msub><mo>=</mo><msub><mi>l</mi><mn>4</mn></msub><mrow><mi>sin</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>4</mn></msub></mrow></math></p>
+</li>
+<li><p class="pw-deriv-h"><span data-i18n="pw.fig.b.s2"><b>被动角</b> <var>l</var><sub>2</sub> = <var>l</var><sub>3</sub> = 0.250 m，△BCD 等腰</span></p>
+<p class="pw-deriv-m"><math displaystyle="true"><msub><mi>l</mi><mrow><mi>B</mi><mi>D</mi></mrow></msub><mo>=</mo><msqrt><msup><mrow><mo stretchy="false">(</mo><msub><mi>x</mi><mi>D</mi></msub><mo>−</mo><msub><mi>x</mi><mi>B</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>D</mi></msub><mo>−</mo><msub><mi>y</mi><mi>B</mi></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></msqrt></math><math displaystyle="true"><mi>α</mi><mo>=</mo><mrow><mi>atan2</mi><mo>&#8289;</mo><mrow><mo stretchy="false">(</mo><mrow><msub><mi>y</mi><mi>D</mi></msub><mo>−</mo><msub><mi>y</mi><mi>B</mi></msub></mrow><mo>,</mo><mrow><msub><mi>x</mi><mi>D</mi></msub><mo>−</mo><msub><mi>x</mi><mi>B</mi></msub></mrow><mo stretchy="false">)</mo></mrow></mrow></math><math displaystyle="true"><mrow><mi>cos</mi><mo>&#8289;</mo><mi>β</mi></mrow><mo>=</mo><mfrac><msub><mi>l</mi><mrow><mi>B</mi><mi>D</mi></mrow></msub><mrow><mn>2</mn><msub><mi>l</mi><mn>2</mn></msub></mrow></mfrac></math><math displaystyle="true"><msub><mi>φ</mi><mn>2</mn></msub><mo>=</mo><mi>α</mi><mo>+</mo><mi>β</mi><mo>,</mo><mspace width="0.5em"/><msub><mi>φ</mi><mn>3</mn></msub><mo>=</mo><mi>π</mi><mo>+</mo><mi>α</mi><mo>−</mo><mi>β</mi></math></p>
+</li>
+<li><p class="pw-deriv-h"><span data-i18n="pw.fig.b.s3"><b>虚拟腿</b> 由 C 得腿长 <var>l</var><sub>0</sub>、摆角 <var>φ</var><sub>0</sub>（<var>l</var><sub>1</sub> = <var>l</var><sub>4</sub> = 0.210 m，筝形）</span></p>
+<p class="pw-deriv-m"><math displaystyle="true"><msub><mi>x</mi><mi>C</mi></msub><mo>=</mo><msub><mi>l</mi><mn>1</mn></msub><mrow><mi>cos</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>1</mn></msub></mrow><mo>+</mo><msub><mi>l</mi><mn>2</mn></msub><mrow><mi>cos</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>2</mn></msub></mrow></math><math displaystyle="true"><msub><mi>y</mi><mi>C</mi></msub><mo>=</mo><msub><mi>l</mi><mn>1</mn></msub><mrow><mi>sin</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>1</mn></msub></mrow><mo>+</mo><msub><mi>l</mi><mn>2</mn></msub><mrow><mi>sin</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>2</mn></msub></mrow></math><math displaystyle="true"><msub><mi>l</mi><mn>0</mn></msub><mo>=</mo><msqrt><msubsup><mi>x</mi><mi>C</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>y</mi><mi>C</mi><mn>2</mn></msubsup></msqrt></math><math displaystyle="true"><msub><mi>φ</mi><mn>0</mn></msub><mo>=</mo><mrow><mi>atan2</mi><mo>&#8289;</mo><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mi>C</mi></msub><mo>,</mo><msub><mi>x</mi><mi>C</mi></msub><mo stretchy="false">)</mo></mrow></mrow><mo>=</mo><mfrac><mrow><msub><mi>φ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>φ</mi><mn>4</mn></msub></mrow><mn>2</mn></mfrac></math></p>
+</li>
+<li><p class="pw-deriv-h"><span data-i18n="pw.fig.b.s4"><b>雅可比</b> 对上式求导，用闭环约束消去被动角的角速度</span></p>
+<p class="pw-deriv-m"><math displaystyle="true"><mi>x</mi><mo>=</mo><msup><mrow><mo stretchy="false">[</mo><msub><mi>x</mi><mi>C</mi></msub><mo>,</mo><msub><mi>y</mi><mi>C</mi></msub><mo stretchy="false">]</mo></mrow><mi mathvariant="normal">T</mi></msup><mo>,</mo><mspace width="0.5em"/><mi>q</mi><mo>=</mo><msup><mrow><mo stretchy="false">[</mo><msub><mi>φ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>φ</mi><mn>4</mn></msub><mo stretchy="false">]</mo></mrow><mi mathvariant="normal">T</mi></msup></math><math displaystyle="true"><mover accent="true"><mi>x</mi><mo>˙</mo></mover><mo>=</mo><mi>J</mi><mover accent="true"><mi>q</mi><mo>˙</mo></mover></math><math displaystyle="true"><mi>J</mi><mo>=</mo><mtable class="pw-mat"><mtr><mtd><mrow><msub><mi>k</mi><mn>1</mn></msub><mrow><mi>sin</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>3</mn></msub></mrow></mrow></mtd><mtd><mrow><msub><mi>k</mi><mn>4</mn></msub><mrow><mi>sin</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>2</mn></msub></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mo>−</mo><msub><mi>k</mi><mn>1</mn></msub><mrow><mi>cos</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>3</mn></msub></mrow></mrow></mtd><mtd><mrow><mo>−</mo><msub><mi>k</mi><mn>4</mn></msub><mrow><mi>cos</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>2</mn></msub></mrow></mrow></mtd></mtr></mtable></math><math displaystyle="true"><msub><mi>k</mi><mn>1</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>l</mi><mn>1</mn></msub><mrow><mi>sin</mi><mo>&#8289;</mo><mrow><mo stretchy="false">(</mo><msub><mi>φ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>φ</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></mrow></mrow><mrow><mi>sin</mi><mo>&#8289;</mo><mrow><mo stretchy="false">(</mo><msub><mi>φ</mi><mn>2</mn></msub><mo>−</mo><msub><mi>φ</mi><mn>3</mn></msub><mo stretchy="false">)</mo></mrow></mrow></mfrac></math><math displaystyle="true"><msub><mi>k</mi><mn>4</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>l</mi><mn>4</mn></msub><mrow><mi>sin</mi><mo>&#8289;</mo><mrow><mo stretchy="false">(</mo><msub><mi>φ</mi><mn>3</mn></msub><mo>−</mo><msub><mi>φ</mi><mn>4</mn></msub><mo stretchy="false">)</mo></mrow></mrow></mrow><mrow><mi>sin</mi><mo>&#8289;</mo><mrow><mo stretchy="false">(</mo><msub><mi>φ</mi><mn>2</mn></msub><mo>−</mo><msub><mi>φ</mi><mn>3</mn></msub><mo stretchy="false">)</mo></mrow></mrow></mfrac></math></p>
+</li>
+<li><p class="pw-deriv-h"><span data-i18n="pw.fig.b.s5"><b>虚功原理</b> 关节力矩 <var>τ</var> 与腿在 C 点输出的力 <var>F</var> 虚功相等</span></p>
+<p class="pw-deriv-m"><math displaystyle="true"><mi>τ</mi><mo>=</mo><msup><mrow><mo stretchy="false">[</mo><msub><mi>τ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>τ</mi><mn>4</mn></msub><mo stretchy="false">]</mo></mrow><mi mathvariant="normal">T</mi></msup><mo>,</mo><mspace width="0.5em"/><mi>F</mi><mo>=</mo><msup><mrow><mo stretchy="false">[</mo><msub><mi>F</mi><mi>x</mi></msub><mo>,</mo><msub><mi>F</mi><mi>y</mi></msub><mo stretchy="false">]</mo></mrow><mi mathvariant="normal">T</mi></msup></math><math displaystyle="true"><msup><mi>τ</mi><mi mathvariant="normal">T</mi></msup><mi>δ</mi><mi>q</mi><mo>=</mo><msup><mi>F</mi><mi mathvariant="normal">T</mi></msup><mi>δ</mi><mi>x</mi><mo>=</mo><msup><mi>F</mi><mi mathvariant="normal">T</mi></msup><mi>J</mi><mi>δ</mi><mi>q</mi></math><math displaystyle="true"><mo>⇒</mo><mi>τ</mi><mo>=</mo><msup><mi>J</mi><mi mathvariant="normal">T</mi></msup><mi>F</mi></math></p>
+</li>
+<li><p class="pw-deriv-h"><span data-i18n="pw.fig.b.s6"><b>换成 <var>F</var><sub>d</sub>、<var>T</var><sub>p</sub></b> <var>F</var><sub>d</sub> 使腿伸长为正，<var>T</var><sub>p</sub> 使 <var>φ</var><sub>0</sub> 增大为正</span></p>
+<p class="pw-deriv-m"><math displaystyle="true"><mi>F</mi><mo>=</mo><mi>R</mi><mi>M</mi><msup><mrow><mo stretchy="false">[</mo><msub><mi>F</mi><mi>d</mi></msub><mo>,</mo><msub><mi>T</mi><mi>p</mi></msub><mo stretchy="false">]</mo></mrow><mi mathvariant="normal">T</mi></msup></math><math displaystyle="true"><mi>R</mi><mo>=</mo><mtable class="pw-mat"><mtr><mtd><mrow><mo>−</mo><mrow><mi>sin</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>0</mn></msub></mrow></mrow></mtd><mtd><mrow><mi>cos</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>0</mn></msub></mrow></mtd></mtr><mtr><mtd><mrow><mi>cos</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>0</mn></msub></mrow></mtd><mtd><mrow><mi>sin</mi><mo>&#8289;</mo><msub><mi>φ</mi><mn>0</mn></msub></mrow></mtd></mtr></mtable></math><math displaystyle="true"><mi>M</mi><mo>=</mo><mtable class="pw-mat"><mtr><mtd><mn>0</mn></mtd><mtd><mfrac><mn>1</mn><msub><mi>l</mi><mn>0</mn></msub></mfrac></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable></math></p>
+</li>
+</ol>
+<p class="pw-deriv-res"><math displaystyle="true"><msup><mrow><mo stretchy="false">[</mo><msub><mi>τ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>τ</mi><mn>4</mn></msub><mo stretchy="false">]</mo></mrow><mi mathvariant="normal">T</mi></msup><mo>=</mo><msup><mi>J</mi><mi mathvariant="normal">T</mi></msup><mo>·</mo><mi>R</mi><mo>·</mo><mi>M</mi><mo>·</mo><msup><mrow><mo stretchy="false">[</mo><msub><mi>F</mi><mi>d</mi></msub><mo>,</mo><msub><mi>T</mi><mi>p</mi></msub><mo stretchy="false">]</mo></mrow><mi mathvariant="normal">T</mi></msup></math></p>
           </figure>
         </div>
       </article>
