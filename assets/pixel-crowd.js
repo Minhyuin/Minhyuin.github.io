@@ -24,9 +24,10 @@
   var container = panel.querySelector('.page-container');
   var eyebrow = panel.querySelector('.section-head .eyebrow');
   var title = panel.querySelector('.section-head h2');
-  var card = panel.querySelector('.feature-card');
+  // 主推卡片可能不止一张：布局时把它们合成一个外包框（两张卡之间的空隙也不放贴纸）
+  var cards = Array.prototype.slice.call(panel.querySelectorAll('.feature-card'));
   var more = panel.querySelector('.more-title');
-  if (!container || !card) return;
+  if (!container || !cards.length) return;
 
   var BASE = 'assets/stickers/';
   // 贴纸原始尺寸（1 像素 = 1 个像素画格子），由 tools/build-pioneer-stickers.py 生成
@@ -116,7 +117,13 @@
       head = head ? { x0: Math.min(head.x0, b.x0), y0: Math.min(head.y0, b.y0),
                       x1: Math.max(head.x1, b.x1), y1: Math.max(head.y1, b.y1) } : b;
     });
-    var c = boxIn(card);
+    var c = null;
+    cards.forEach(function (el) {
+      if (!el.offsetWidth) return;
+      var b = boxIn(el);
+      c = c ? { x0: Math.min(c.x0, b.x0), y0: Math.min(c.y0, b.y0), x1: Math.max(c.x1, b.x1), y1: Math.max(c.y1, b.y1) } : b;
+    });
+    if (!c) c = boxIn(cards[0]);
     var moreTop = more && more.offsetWidth ? boxIn(more).y0 : c.y1 + 80;
     return {
       W: W,

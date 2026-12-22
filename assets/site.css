@@ -993,12 +993,32 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 .feature-cta .arrow { transition: transform var(--duration-normal) var(--ease-default); }
 .feature-link:hover .feature-cta .arrow { transform: translateX(4px); }
 .more-title { font-family: var(--font-heading); font-size: var(--text-sm); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--color-text-inv-dim); margin-bottom: var(--space-5); }
+/* 第二张主推卡（PinyCore）：镜像排版，文字在左、架构图在右。卡里有两个链接（项目页 + GitHub），外层不能是 <a>：
+   项目页链接用 ::after 撑满整张卡（点卡片任意处都进项目页），GitHub 链接浮在它上面 */
+.feature-card--alt .feature-link { position: relative; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+.feature-card--alt .feature-art { order: 2; }
+.feature-link:has(a:focus-visible) { border-color: var(--color-accent-orange); }
+.feature-art--diagram {
+  display: flex; align-items: center; justify-content: center; padding: clamp(12px, 1.6vw, 20px);
+  background: #ECE9E0 radial-gradient(#D8D5CC 1px, transparent 1px) 0 0 / 18px 18px;
+}
+.feature-diagram { display: block; width: 100%; height: auto; transition: transform var(--duration-slow) var(--ease-default); }
+.feature-link:hover .feature-diagram { transform: scale(1.025); }
+.feature-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-6); }
+.feature-cta--main { min-height: 44px; text-decoration: none; }
+.feature-cta--main::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); }
+.feature-gh {
+  position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  font-family: var(--font-heading); font-size: var(--text-sm); color: var(--color-text-inv-dim); text-decoration: none;
+}
+.feature-gh:hover, .feature-gh:focus-visible { color: var(--color-text-inverted); }
 @media (max-width: 800px) {
-  .feature-link { grid-template-columns: minmax(0, 1fr); }
+  .feature-link, .feature-card--alt .feature-link { grid-template-columns: minmax(0, 1fr); }
   .feature-art { grid-template-rows: none; min-height: 0; }
+  .feature-card--alt .feature-art { order: 0; }
   .feature-shot img { aspect-ratio: 720 / 450; }
 }
-@media (prefers-reduced-motion: reduce) { .feature-link, .feature-cta .arrow, .feature-shot img { transition: none; } .feature-link:hover { transform: none; } .feature-link:hover .feature-shot img { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .feature-link, .feature-cta .arrow, .feature-shot img, .feature-diagram { transition: none; } .feature-link:hover { transform: none; } .feature-link:hover .feature-shot img, .feature-link:hover .feature-diagram { transform: none; } }
 
 .project-card-more a {
   background-color: transparent;
