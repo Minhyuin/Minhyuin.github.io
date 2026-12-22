@@ -131,6 +131,8 @@
     'projects.featEyebrow': 'Featured · Wheel-legged robot',
     'projects.featText': 'Chassis embedded system and motion control of a wheel-legged infantry robot: STM32 firmware, VMC for the five-bar legs and gain-scheduled LQR balance. The project page has a clickable, simplified URDF model.',
     'projects.featRole': 'My role: embedded system development · motion-control algorithm development',
+    'projects.featAlt1': 'Photo of the PinyWheellegged No.1 robot',
+    'projects.featAlt2': 'Photo of the PinyWheellegged No.2 robot',
     'projects.featCta': 'View project page',
     'projects.moreTitle': 'More repositories',
     'projects.p1': 'An STM32H723 / FreeRTOS hardware debugging skill for coding agents: read registers and symbolic variables over J-Link with GDB, and profile CPU load with SEGGER SystemView for before/after comparisons. Windows / Linux, standard library only.',
