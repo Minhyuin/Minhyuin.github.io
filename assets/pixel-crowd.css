@@ -1,0 +1,61 @@
+/* Myuin — #projects 面板的像素贴纸背景（配合 assets/pixel-crowd.js）
+   贴纸层由脚本生成，位于正文之下；无 JS 时这里的规则都不生效。 */
+
+.has-pixel-crowd #projects { position: relative; isolation: isolate; }
+.has-pixel-crowd #projects > .page-container { position: relative; z-index: 1; }
+
+.pixel-crowd {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  overflow: clip;              /* 飞行中的贴纸裁在面板内，不产生横向滚动 */
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  /* 整层半透明（成组合成，贴纸互相叠压处不会透出彼此）：退到背景，标题与卡片为主 */
+  opacity: var(--pc-opacity, 0.56);
+  transition: opacity 0.2s var(--ease-gentle), transform 0.26s var(--ease-gentle);
+}
+/* 手机上贴纸少而小，稍微实一点才认得出 */
+@media (max-width: 640px) { .pixel-crowd { --pc-opacity: 0.66; } }
+.pixel-crowd.is-pending { visibility: hidden; }
+/* 离开面板：整群向外散开并淡出（与面板的 220ms 淡出同步） */
+.pixel-crowd.is-leaving { opacity: 0; transform: scale(1.05); }
+
+.pixel-crowd-sticker {
+  position: absolute;
+  display: block;
+  transform-origin: 50% 50%;
+}
+.pixel-crowd-sticker img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;  /* 按像素画格子放大，不做平滑 */
+  -webkit-user-drag: none;
+}
+
+/* 落定、可以避让之后：贴纸各自走合成层，避让位移只触发合成，不重绘 */
+.pixel-crowd.is-interactive .pixel-crowd-sticker { will-change: transform; }
+
+/* 待机：少数几只靠边的贴纸，隔很久才轻跳一个像素格 */
+@media (prefers-reduced-motion: no-preference) {
+  .pixel-crowd-sticker.is-idle img {
+    animation: pixel-crowd-hop var(--pc-idle, 11s) steps(1, end) var(--pc-idle-delay, 0s) infinite;
+  }
+}
+@keyframes pixel-crowd-hop {
+  0%, 92%, 96% { transform: none; }
+  93% { transform: translateY(calc(var(--pc-cell, 2px) * -1)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-crowd { transition: none; }
+  .pixel-crowd-sticker img { animation: none; }
+}
+@media print {
+  .pixel-crowd { display: none; }
+}
