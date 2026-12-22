@@ -94,7 +94,7 @@ window.MYUIN_EN_EXTRA = Object.assign(window.MYUIN_EN_EXTRA || {}, {
   "pw.p.mot-yaw.lead": "One DAMIAO DM4310 turns the gimbal left and right. It sits on the vertical axis at the centre of the gimbal and is controlled by the gimbal board.",
   "pw.p.mot-yaw.title": "Gimbal yaw-axis motor",
   "pw.p.overview.kicker": "Overview",
-  "pw.p.overview.lead": "A distributed System 0 built on <a href=\"https://github.com/SCNU-PIONEER/PinyCore\" target=\"_blank\" rel=\"noopener\">PinyCore</a>, serving the RoboMaster competition.",
+  "pw.p.overview.lead": "A distributed System 0 built on <a href=\"pinycore.html\">PinyCore</a>, serving the RoboMaster competition.",
   "pw.p.overview.title": "Control system overview",
   "pw.parts.label": "Structure",
   "pw.pins.hide": "Hide markers",
