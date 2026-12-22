@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="pc.meta.title">PinyCore — Mingyuan Yu</title>
+<meta name="description" content="PinyCore：PIONEER 战队的嵌入式机器人框架，附可点击的架构图。" data-i18n-content="pc.meta.description">
+<meta name="author" content="Mingyuan Yu">
+<meta name="theme-color" content="#ECE9E0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1916" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PinyCore — Mingyuan Yu" data-i18n-content="pc.meta.title">
+<meta property="og:description" content="PinyCore：PIONEER 战队的嵌入式机器人框架，附可点击的架构图。" data-i18n-content="pc.meta.description">
+<meta property="og:url" content="https://minhyuin.github.io/projects/pinycore.html">
+<meta property="og:locale" content="zh_CN" data-i18n-content="meta.locale">
+<link rel="canonical" href="https://minhyuin.github.io/projects/pinycore.html">
+<link rel="icon" href="../assets/favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" sizes="180x180">
+
+<script>
+  /* 防 FOUC：首屏绘制前应用已保存的主题与语言（与首页相同的 localStorage 键） */
+  (function () {
+    var root = document.documentElement;
+    try {
+      var t = localStorage.getItem('myuin-theme');
+      if (t === 'dark' || t === 'light') root.setAttribute('data-theme', t);
+    } catch (e) { /* 隐私模式下忽略 */ }
+    var lang = 'zh-CN';
+    try {
+      var l = localStorage.getItem('myuin-lang');
+      if (l === 'en-US' || l === 'zh-CN') lang = l;
+    } catch (e) { /* 忽略 */ }
+    root.setAttribute('lang', lang);
+    root.setAttribute('data-lang', lang);
+  })();
+</script>
+
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/project.css">
+<link rel="stylesheet" href="../assets/projects/pinycore/arch.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"
+      media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"></noscript>
+</head>
+<body class="pw-page pc-page">
+<a class="skip-link" href="#main" data-i18n="skip">跳到主内容</a>
+
+<header class="site-header">
+  <nav class="nav page-container" aria-label="主导航" data-i18n-aria-label="nav.label">
+    <a class="brand" href="../index.html#index">
+      <img class="brand-avatar" src="https://avatars.githubusercontent.com/u/85868520?s=96"
+           alt="" width="24" height="24" loading="eager" decoding="async" referrerpolicy="no-referrer">
+      <span class="brand-name">Mingyuan Yu</span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="打开导航菜单" data-i18n-aria-label="nav.open">
+      <svg class="icon-menu" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <ul class="nav-links" id="nav-links">
+      <li><a href="../index.html#index" data-i18n="nav.home">首页</a></li>
+      <li><a href="../index.html#information" data-i18n="nav.about">关于</a></li>
+      <li><a href="../index.html#projects" data-i18n="nav.projects" aria-current="page">项目</a></li>
+    </ul>
+
+    <div class="lang-switch" role="group" aria-label="语言" data-i18n-aria-label="lang.label">
+      <button class="lang-btn" type="button" data-lang="zh-CN" aria-pressed="true" aria-label="中文" lang="zh-CN">中文</button>
+      <button class="lang-btn" type="button" data-lang="en-US" aria-pressed="false" aria-label="English (US)" lang="en-US">EN</button>
+    </div>
+
+    <button class="theme-toggle" type="button" aria-pressed="false" aria-label="切换深色 / 浅色主题" data-i18n-aria-label="theme.toggle">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"
+              fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z"
+              fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ═══════════ 项目头部 ═══════════ -->
+  <section class="pw-hero pc-hero page-container" aria-labelledby="pc-title">
+    <a class="pw-back" href="../index.html#projects"><span aria-hidden="true">←</span> <span data-i18n="pw.back">全部项目</span></a>
+    <h1 id="pc-title" class="pw-reveal">Piny<em>Core</em></h1>
+    <p class="pc-tagline pw-reveal" data-i18n="pc.tagline">PIONEER 战队的嵌入式机器人框架：从芯片到应用分层搭好，跑在 FreeRTOS 上，各兵种共用一套底层。</p>
+    <p class="pc-repo pw-reveal"><a href="https://github.com/SCNU-PIONEER/PinyCore" target="_blank" rel="noopener"><span>github.com/SCNU-PIONEER/PinyCore</span><span class="arrow" aria-hidden="true">↗</span></a></p>
+  </section>
+
+  <!-- ═══════════ 架构图：上面是图，下面是说明 ═══════════ -->
+  <section class="pc-arch page-container" id="pc-arch" aria-labelledby="pc-arch-title">
+    <header class="pc-head">
+      <p class="eyebrow pw-reveal" data-i18n="pc.arch.eyebrow">架构图</p>
+      <h2 class="pw-reveal" id="pc-arch-title" data-i18n="pc.arch.title">点一下任意方框</h2>
+      <p class="pc-head-sub pw-reveal" data-i18n="pc.arch.sub">按源码目录分组，方框里写的是代码里的名字。点一个方框，说明出现在图的下方。</p>
+    </header>
+
+    <div class="pc-sheet pw-reveal">
+      <nav class="pc-dia" aria-label="PinyCore 架构图" data-i18n-aria-label="pc.map.label">
+        <div class="pc-row pc-row--top">
+          <a class="pc-top" href="#pc-d-overview" data-go="overview" data-box="overview">PinyCore</a>
+        </div>
+
+        <div class="pc-row pc-row--app" role="group" aria-labelledby="pc-rl-app">
+          <p class="pc-rl" id="pc-rl-app">App</p>
+          <div class="pc-row-b">
+            <div class="pc-box" data-box="app">
+              <a class="pc-bt" href="#pc-d-app" data-go="app">AppManager</a>
+              <ul class="pc-chips">
+                <li><a class="pc-chip" href="#pc-m-chassis" data-go="app" data-mod="chassis">Chassis</a></li>
+                <li><a class="pc-chip" href="#pc-m-gimbal" data-go="app" data-mod="gimbal">Gimbal</a></li>
+                <li><a class="pc-chip is-rm" href="#pc-m-power" data-go="app" data-mod="power">PowerCtrl</a></li>
+                <li><a class="pc-chip is-rm" href="#pc-m-ui" data-go="app" data-mod="ui">UI</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="pc-row pc-row--com" role="group" aria-labelledby="pc-rl-com">
+          <p class="pc-rl" id="pc-rl-com">Common</p>
+          <div class="pc-row-b">
+            <div class="pc-box pc-box--link pc-box--bsp" data-box="bsp">
+              <a class="pc-bt" href="#pc-d-bsp" data-go="bsp">Bsp</a>
+              <ul class="pc-chips" aria-hidden="true">
+                <li><span class="pc-chip pc-tag">CAN</span></li><li><span class="pc-chip pc-tag">DMA</span></li><li><span class="pc-chip pc-tag">PWM</span></li><li><span class="pc-chip pc-tag">SPI</span></li><li><span class="pc-chip pc-tag">TIM</span></li><li><span class="pc-chip pc-tag">UART</span></li><li><span class="pc-chip pc-tag">USB</span></li>
+              </ul>
+            </div>
+            <div class="pc-box pc-box--ext" data-box="ext">
+              <a class="pc-bt" href="#pc-d-ext" data-go="ext">Extensions</a>
+              <ul class="pc-chips">
+                <li><a class="pc-chip" href="#pc-m-motor" data-go="ext" data-mod="motor">Motor</a></li>
+                <li><a class="pc-chip" href="#pc-m-rc" data-go="ext" data-mod="rc">RemoteControl</a></li>
+                <li><a class="pc-chip is-rm" href="#pc-m-referee" data-go="ext" data-mod="referee">Referee</a></li>
+                <li><a class="pc-chip is-rm" href="#pc-m-supercap" data-go="ext" data-mod="supercap">SuperCap</a></li>
+                <li><a class="pc-chip" href="#pc-m-sensor" data-go="ext" data-mod="sensor">Sensor</a></li>
+                <li><a class="pc-chip" href="#pc-m-led" data-go="ext" data-mod="led">LED</a></li>
+                <li><a class="pc-chip" href="#pc-m-buzzer" data-go="ext" data-mod="buzzer">Buzzer</a></li>
+              </ul>
+            </div>
+            <div class="pc-box pc-box--link pc-box--soc" data-box="soc">
+              <a class="pc-bt" href="#pc-d-soc" data-go="soc">SOC</a>
+              <ul class="pc-chips" aria-hidden="true">
+                <li><span class="pc-chip pc-tag">hal</span></li><li><span class="pc-chip pc-tag">link.ld</span></li><li><span class="pc-chip pc-tag">debug</span></li>
+              </ul>
+            </div>
+            <div class="pc-box pc-box--link pc-box--ker" data-box="kernel">
+              <a class="pc-bt" href="#pc-d-kernel" data-go="kernel">Kernel</a>
+              <ul class="pc-chips" aria-hidden="true">
+                <li><span class="pc-chip pc-tag pc-rtos">FreeRTOS</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="pc-row pc-row--sys" role="group" aria-labelledby="pc-rl-sys">
+          <p class="pc-rl" id="pc-rl-sys">System</p>
+          <div class="pc-row-b">
+            <div class="pc-box pc-box--comp" data-box="comp">
+              <a class="pc-bt" href="#pc-d-comp" data-go="comp">Components</a>
+              <ul class="pc-chips">
+                <li><a class="pc-chip" href="#pc-m-cmd" data-go="comp" data-mod="cmd">Cmd</a></li>
+                <li><a class="pc-chip" href="#pc-m-comm" data-go="comp" data-mod="comm">Comm</a></li>
+                <li><a class="pc-chip" href="#pc-m-ins" data-go="comp" data-mod="ins">INS</a></li>
+                <li><a class="pc-chip" href="#pc-m-daemons" data-go="comp" data-mod="daemons">Daemons</a></li>
+                <li><a class="pc-chip" href="#pc-m-sysid" data-go="comp" data-mod="sysid">Identification</a></li>
+              </ul>
+            </div>
+            <div class="pc-box pc-box--link pc-box--topic" data-box="topic">
+              <a class="pc-bt" href="#pc-d-topic" data-go="topic">Topic</a>
+              <ul class="pc-chips" aria-hidden="true">
+                <li><span class="pc-chip pc-tag pc-pubsub">Pub-Sub</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="pc-row pc-row--utl" role="group" aria-labelledby="pc-rl-utl">
+          <p class="pc-rl" id="pc-rl-utl">Utils</p>
+          <div class="pc-row-b">
+            <div class="pc-box pc-box--utl" data-box="utils">
+              <a class="pc-bt" href="#pc-d-utils" data-go="utils">Utils</a>
+              <ul class="pc-chips">
+                <li><a class="pc-chip" href="#pc-m-fsm" data-go="utils" data-mod="fsm">FSM</a></li>
+                <li><a class="pc-chip" href="#pc-m-dwt" data-go="utils" data-mod="dwt">DWT</a></li>
+                <li><a class="pc-chip" href="#pc-m-fault" data-go="utils" data-mod="fault">HardFault</a></li>
+                <li><a class="pc-chip" href="#pc-m-log" data-go="utils" data-mod="log">Log</a></li>
+                <li><a class="pc-chip" href="#pc-m-math" data-go="utils" data-mod="math">Mathematica</a></li>
+                <li><a class="pc-chip" href="#pc-m-lazy" data-go="utils" data-mod="lazy">Lazy</a></li>
+              </ul>
+            </div>
+            <div class="pc-box pc-box--link pc-box--bld" data-box="build">
+              <a class="pc-bt" href="#pc-d-build" data-go="build">build system</a>
+              <ul class="pc-cyls" aria-hidden="true">
+                <li><span class="pc-cyl">cmake</span></li><li><span class="pc-cyl">Kconfig</span></li><li><span class="pc-cyl">python</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <p class="pc-legend"><span class="pc-rm-dot" aria-hidden="true"></span><span data-i18n="pc.legend.rm">RoboMaster 专用</span></p>
+    </div>
+
+    <!-- 说明区：所有卡片叠在同一格，高度恒为最高的一张（project.css 的 .pw-ready .pw-panel） -->
+    <div class="pw-panel pc-drawer" id="pc-panel" aria-live="polite">
+
+      <!-- PinyCore 总览 -->
+      <article class="pw-detail pc-card" id="pc-d-overview" data-card="overview" tabindex="-1" aria-labelledby="pc-d-overview-t">
+        <div class="pc-card-l">
+          <p class="pw-kicker"><code class="pc-path">Src/PinyCore.cpp</code></p>
+          <h3 id="pc-d-overview-t" data-i18n="pc.overview.title">框架总览</h3>
+          <p class="pw-lead" data-i18n="pc.overview.lead">PinyCore 只做各兵种共用的部分：硬件抽象、任务与通信、日志与故障处理、状态机和可裁剪的构建配置。每台机器人自己的控制逻辑写在 App 里。</p>
+        </div>
+        <div class="pc-card-r">
+          <ul class="pc-ideas">
+            <li><b data-i18n="pc.idea.1.h">分层解耦</b><span data-i18n="pc.idea.1.p">上层只调用抽象接口；换一块主控，只动 SOC 和 Bsp。</span></li>
+            <li><b data-i18n="pc.idea.2.h">按需裁剪</b><span data-i18n="pc.idea.2.p">功能在 Kconfig 里勾选，没选的源文件不参与编译。</span></li>
+            <li><b data-i18n="pc.idea.3.h">线程安全</b><span data-i18n="pc.idea.3.p">任务之间用队列和事件组传数据，中断回调只负责投递。</span></li>
+          </ul>
+          <section aria-labelledby="pc-boot-t">
+            <h4 class="pc-h4" id="pc-boot-t" data-i18n="pc.boot.h">启动顺序</h4>
+            <ol class="pc-steps pc-boot">
+              <li><code>main()</code><span data-i18n="pc.boot.1">CubeMX 初始化外设，调用 initPinyCore()</span></li>
+              <li><code>bspInit()</code><span data-i18n="pc.boot.2">日志（RTT）、SystemView、CAN</span></li>
+              <li><code>initApp()</code><span data-i18n="pc.boot.3">构造各模块，登记 AppTask 回调</span></li>
+              <li><code>vTaskStartScheduler()</code><span data-i18n="pc.boot.4">所有任务开始运行</span></li>
+            </ol>
+          </section>
+        </div>
+      </article>
+
+      <!-- App -->
+      <article class="pw-detail pc-card" id="pc-d-app" data-card="app" tabindex="-1" aria-labelledby="pc-d-app-t">
+        <div class="pc-card-l">
+          <p class="pw-kicker"><code class="pc-path">Src/App</code></p>
+          <h3 id="pc-d-app-t" data-i18n="pc.app.title">应用层</h3>
+          <p class="pw-lead" data-i18n="pc.app.lead">AppManager 是一个高优先级任务（AppTask），每 1 ms 按固定顺序执行各模块登记的回调：先收板间数据，再跑 UI、守护和各执行机构，最后把数据发出去。</p>
+        </div>
+        <div class="pc-card-r">
+          <div class="pw-mmbox pc-subbox">
+            <div class="pw-mmtabs" role="tablist" aria-label="App 模块" data-i18n-aria-label="pc.app.tabs" hidden><button class="pw-mmtab" type="button" role="tab" id="pc-t-chassis" data-mod="chassis" aria-controls="pc-m-chassis" aria-selected="true" tabindex="0">Chassis</button><button class="pw-mmtab" type="button" role="tab" id="pc-t-gimbal" data-mod="gimbal" aria-controls="pc-m-gimbal" aria-selected="false" tabindex="-1">Gimbal</button><button class="pw-mmtab is-rm" type="button" role="tab" id="pc-t-power" data-mod="power" aria-controls="pc-m-power" aria-selected="false" tabindex="-1">PowerCtrl</button><button class="pw-mmtab is-rm" type="button" role="tab" id="pc-t-ui" data-mod="ui" aria-controls="pc-m-ui" aria-selected="false" tabindex="-1">UI</button></div>
+            <div class="pw-mm-panels">
+              <section class="pw-mm-panel pc-sub" id="pc-m-chassis" role="tabpanel" aria-labelledby="pc-t-chassis" tabindex="-1">
+                <h4 class="pw-mm-h">Chassis</h4>
+                <p class="pc-sub-p" data-i18n="pc.app.chassis">四种可选：麦克纳姆轮、全向轮、轮腿（Bipedal）和舵轮。Kconfig 选定后，CMake 只编译对应目录，应用代码通过 CHASSIS_FILE / CHASSIS_TYPE 两个配置项包含并实例化它。框架只留好位置，具体实现写在各机器人自己的项目里，下面的应用示例用的是 Bipedal。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-gimbal" role="tabpanel" aria-labelledby="pc-t-gimbal" tabindex="-1">
+                <h4 class="pw-mm-h">Gimbal</h4>
+                <p class="pc-sub-p" data-i18n="pc.app.gimbal">两种可选：Standard 和 Stacked，用法和底盘一样（GIMBAL_FILE / GIMBAL_TYPE）。云台转动惯量等参数可以用 System 里的 Identification 在线测出。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-power" role="tabpanel" aria-labelledby="pc-t-power" tabindex="-1">
+                <h4 class="pw-mm-h">PowerCtrl</h4>
+                <p class="pc-sub-p" data-i18n="pc.app.power">裁判系统限制底盘功率。这个模块用 RLS 在线拟合功率模型，根据缓冲能量和超级电容的电量算出允许功率，超出时按比例分给各电机，再换算成力矩。有四轮、舵轮和平衡底盘三种控制器。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-ui" role="tabpanel" aria-labelledby="pc-t-ui" tabindex="-1">
+                <h4 class="pw-mm-h">UI</h4>
+                <p class="pc-sub-p" data-i18n="pc.app.ui">通过裁判系统把 UI 画到操作手的客户端上：图形按优先级排队，逐层构包后经串口发出；数据格式和 RM_UI_Designer 生成的代码兼容。</p>
+              </section>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Bsp -->
+      <article class="pw-detail pc-card" id="pc-d-bsp" data-card="bsp" tabindex="-1" aria-labelledby="pc-d-bsp-t">
+        <div class="pc-card-l">
+          <p class="pw-kicker"><code class="pc-path">Src/Common/Bsp</code></p>
+          <h3 id="pc-d-bsp-t" data-i18n="pc.bsp.title">板级支持</h3>
+          <p class="pw-lead" data-i18n="pc.bsp.lead">把 HAL 外设包成单例类：CAN / FDCAN、UART、SPI、DMA、PWM、TIM、USB。模块按句柄和 ID 注册回调，中断来了由 Bsp 查表分发，上层不直接碰 HAL 的回调函数。</p>
+        </div>
+        <div class="pc-card-r">
+          <pre class="pc-code"><code>Can::instance().registerCallback(&amp;hfdcan1, 0x201, cb);</code></pre>
+          <p class="pc-sub-p" data-i18n="pc.bsp.more">单例用 CRTP 模板实现，没有虚函数开销。</p>
+        </div>
+      </article>
+
+      <!-- Extensions -->
+      <article class="pw-detail pc-card" id="pc-d-ext" data-card="ext" tabindex="-1" aria-labelledby="pc-d-ext-t">
+        <div class="pc-card-l">
+          <p class="pw-kicker"><code class="pc-path">Src/Common/Extensions</code></p>
+          <h3 id="pc-d-ext-t" data-i18n="pc.ext.title">外设扩展</h3>
+          <p class="pw-lead" data-i18n="pc.ext.lead">外接设备的驱动。上层拿到的是“电机”“遥控器”这样的对象，不用关心具体型号和走哪条总线；每类设备在 Kconfig 里单独开关。</p>
+        </div>
+        <div class="pc-card-r">
+          <div class="pw-mmbox pc-subbox">
+            <div class="pw-mmtabs" role="tablist" aria-label="Extensions 模块" data-i18n-aria-label="pc.ext.tabs" hidden><button class="pw-mmtab" type="button" role="tab" id="pc-t-motor" data-mod="motor" aria-controls="pc-m-motor" aria-selected="true" tabindex="0">Motor</button><button class="pw-mmtab" type="button" role="tab" id="pc-t-rc" data-mod="rc" aria-controls="pc-m-rc" aria-selected="false" tabindex="-1">RemoteControl</button><button class="pw-mmtab is-rm" type="button" role="tab" id="pc-t-referee" data-mod="referee" aria-controls="pc-m-referee" aria-selected="false" tabindex="-1">Referee</button><button class="pw-mmtab is-rm" type="button" role="tab" id="pc-t-supercap" data-mod="supercap" aria-controls="pc-m-supercap" aria-selected="false" tabindex="-1">SuperCap</button><button class="pw-mmtab" type="button" role="tab" id="pc-t-sensor" data-mod="sensor" aria-controls="pc-m-sensor" aria-selected="false" tabindex="-1">Sensor</button><button class="pw-mmtab" type="button" role="tab" id="pc-t-led" data-mod="led" aria-controls="pc-m-led" aria-selected="false" tabindex="-1">LED</button><button class="pw-mmtab" type="button" role="tab" id="pc-t-buzzer" data-mod="buzzer" aria-controls="pc-m-buzzer" aria-selected="false" tabindex="-1">Buzzer</button></div>
+            <div class="pw-mm-panels">
+              <section class="pw-mm-panel pc-sub" id="pc-m-motor" role="tabpanel" aria-labelledby="pc-t-motor" tabindex="-1">
+                <h4 class="pw-mm-h">Motor</h4>
+                <p class="pc-sub-p" data-i18n="pc.ext.motor">所有电机共用一个 IMotor 接口（位置、速度、力矩、电流、MIT 等指令），由 MotorTask 以 1000 Hz 统一收发，走 CAN / FDCAN，部分型号走 RS485。目前支持 5 个品牌、19 个型号：</p>
+                <dl class="pc-vendors">
+                  <div><dt data-i18n="pc.v.dji">大疆</dt><dd><span>M3508</span><span>M2006</span><span>GM6020</span><span>GM3510</span></dd></div>
+                  <div><dt data-i18n="pc.v.dm">达妙</dt><dd><span>DM3507</span><span>DM3519</span><span>DM4310</span><span>DM4340</span><span>DM6006</span><span>DM6248</span><span>DM8009</span><span>DM10010L</span></dd></div>
+                  <div><dt>LK</dt><dd><span>MF9025</span><span>MG4005</span><span>MG8016E-i6</span></dd></div>
+                  <div><dt>MAITA</dt><dd><span>RMD-X2-7</span><span>RMD-X4-10</span><span>RMD-X4-36</span></dd></div>
+                  <div><dt data-i18n="pc.v.ut">宇树</dt><dd><span>UT8010-6</span></dd></div>
+                </dl>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-rc" role="tabpanel" aria-labelledby="pc-t-rc" tabindex="-1">
+                <h4 class="pw-mm-h">RemoteControl</h4>
+                <p class="pc-sub-p" data-i18n="pc.ext.rc">DT7、ET08A、VT13 三种遥控接收的解析：串口收完一帧，解出摇杆和开关，再置事件位通知 Cmd。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-referee" role="tabpanel" aria-labelledby="pc-t-referee" tabindex="-1">
+                <h4 class="pw-mm-h">Referee</h4>
+                <p class="pc-sub-p" data-i18n="pc.ext.referee">解析 RoboMaster 裁判系统的串口协议：比赛状态、血量、底盘功率与枪管热量、受击和发射数据等，供功率控制、UI 和发射热量限制使用。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-supercap" role="tabpanel" aria-labelledby="pc-t-supercap" tabindex="-1">
+                <h4 class="pw-mm-h">SuperCap</h4>
+                <p class="pc-sub-p" data-i18n="pc.ext.supercap">和超级电容功率板走 CAN：默认 200 Hz 下发开关和充电功率上限等指令，读回电容能量和输出功率，供功率控制使用。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-sensor" role="tabpanel" aria-labelledby="pc-t-sensor" tabindex="-1">
+                <h4 class="pw-mm-h">Sensor</h4>
+                <p class="pc-sub-p" data-i18n="pc.ext.sensor">BMI088 六轴 IMU 的 SPI 驱动，给 INS 提供原始的加速度和角速度。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-led" role="tabpanel" aria-labelledby="pc-t-led" tabindex="-1">
+                <h4 class="pw-mm-h">LED</h4>
+                <p class="pc-sub-p" data-i18n="pc.ext.led">WS2812 / RGB 灯的效果引擎，用 PWM 或 SPI 配合 DMA 驱动，在自己的任务 LEDTask 里刷新。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-buzzer" role="tabpanel" aria-labelledby="pc-t-buzzer" tabindex="-1">
+                <h4 class="pw-mm-h">Buzzer</h4>
+                <p class="pc-sub-p" data-i18n="pc.ext.buzzer">能播放音符的蜂鸣器，在自己的任务 BuzzerTask 里运行；开机时会放一段 PinyCore 提示音。</p>
+              </section>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SOC -->
+      <article class="pw-detail pc-card" id="pc-d-soc" data-card="soc" tabindex="-1" aria-labelledby="pc-d-soc-t">
+        <div class="pc-card-l">
+          <p class="pw-kicker"><code class="pc-path">Src/Common/Soc</code></p>
+          <h3 id="pc-d-soc-t" data-i18n="pc.soc.title">芯片</h3>
+          <p class="pw-lead" data-i18n="pc.soc.lead">每种主控芯片一个目录：hal 里是 STM32CubeMX 生成的初始化代码，link.ld 是链接脚本，debug 是调试启动配置。Soc.hpp 用宏抹平芯片差异，比如用 CAN 还是 FDCAN、有几路。</p>
+        </div>
+        <div class="pc-card-r">
+          <ul class="pc-hw">
+            <li><code>STM32F407</code><span>Cortex-M4</span><span data-i18n="pc.soc.fpu1">单精度 FPU</span></li>
+            <li><code>STM32H723</code><span>Cortex-M7</span><span data-i18n="pc.soc.fpu2">双精度 FPU</span></li>
+            <li><code>STM32F103</code><span>Cortex-M3</span><span data-i18n="pc.soc.fpu3">无 FPU</span></li>
+          </ul>
+          <p class="pc-sub-p" data-i18n="pc.soc.more">用哪颗由 Kconfig 决定，CMake 据此设好 -mcpu、FPU 选项和链接脚本；ST 官方的 HAL 驱动在第一次配置时从 GitHub 拉取。</p>
+        </div>
+      </article>
+
+      <!-- Kernel -->
+      <article class="pw-detail pc-card" id="pc-d-kernel" data-card="kernel" tabindex="-1" aria-labelledby="pc-d-kernel-t">
+        <div class="pc-card-l">
+          <p class="pw-kicker"><code class="pc-path">Src/Common/Kernel</code></p>
+          <h3 id="pc-d-kernel-t" data-i18n="pc.kernel.title">内核</h3>
+          <p class="pw-lead" data-i18n="pc.kernel.lead">FreeRTOS，tick 1000 Hz。模块类继承 CRTP 模板 <code>Task&lt;类, 栈大小&gt;</code> 就成了一个静态创建的任务；配合 SEGGER SystemView 能看到每个任务的运行时间线。框架自带这些任务：</p>
+        </div>
+        <div class="pc-card-r">
+          <div class="pw-mm-tree pc-tasks">
+            <p class="pw-mm-root"><strong>FreeRTOS</strong><small data-i18n="pc.kernel.root">静态任务 · tick 1000 Hz</small></p>
+            <ul class="pw-mm-branches">
+              <li><p class="pw-mm-node"><span data-i18n="pc.kernel.hi">高优先级</span></p>
+                <ul class="pw-mm-leaves">
+                  <li><p class="pw-mm-leaf"><code>insTask</code><span data-i18n="pc.kernel.ins">姿态解算</span><em>1000 Hz</em></p></li>
+                  <li><p class="pw-mm-leaf"><code>MotorTask</code><span data-i18n="pc.kernel.motor">电机收发</span><em>1000 Hz</em></p></li>
+                  <li><p class="pw-mm-leaf"><code>AppTask</code><span data-i18n="pc.kernel.app">应用回调</span><em>1000 Hz</em></p></li>
+                </ul></li>
+              <li><p class="pw-mm-node"><span data-i18n="pc.kernel.mid">中优先级</span></p>
+                <ul class="pw-mm-leaves">
+                  <li><p class="pw-mm-leaf"><code>UsbTask</code><span data-i18n="pc.kernel.usb">USB 接收</span><em data-i18n="pc.kernel.event">事件触发</em></p></li>
+                  <li><p class="pw-mm-leaf"><code>LEDTask</code><span data-i18n="pc.kernel.led">灯效</span></p></li>
+                  <li><p class="pw-mm-leaf"><code>BuzzerTask</code><span data-i18n="pc.kernel.buzzer">蜂鸣器</span></p></li>
+                </ul></li>
+              <li><p class="pw-mm-node"><span data-i18n="pc.kernel.lo">低优先级</span></p>
+                <ul class="pw-mm-leaves">
+                  <li><p class="pw-mm-leaf"><code>CmdTask</code><span data-i18n="pc.kernel.cmd">指令解析</span><em data-i18n="pc.kernel.event">事件触发</em></p></li>
+                </ul></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- System / Components -->
+      <article class="pw-detail pc-card" id="pc-d-comp" data-card="comp" tabindex="-1" aria-labelledby="pc-d-comp-t">
+        <div class="pc-card-l">
+          <p class="pw-kicker"><code class="pc-path">Src/System</code></p>
+          <h3 id="pc-d-comp-t" data-i18n="pc.comp.title">系统组件</h3>
+          <p class="pw-lead" data-i18n="pc.comp.lead">设备和应用之间的公共服务：把遥控器、裁判系统和调试器的输入变成指令，在几块主控之间传数据，解算姿态，盯住内存和栈。</p>
+        </div>
+        <div class="pc-card-r">
+          <div class="pw-mmbox pc-subbox">
+            <div class="pw-mmtabs" role="tablist" aria-label="System 组件" data-i18n-aria-label="pc.comp.tabs" hidden><button class="pw-mmtab" type="button" role="tab" id="pc-t-cmd" data-mod="cmd" aria-controls="pc-m-cmd" aria-selected="true" tabindex="0">Cmd</button><button class="pw-mmtab" type="button" role="tab" id="pc-t-comm" data-mod="comm" aria-controls="pc-m-comm" aria-selected="false" tabindex="-1">Comm</button><button class="pw-mmtab" type="button" role="tab" id="pc-t-ins" data-mod="ins" aria-controls="pc-m-ins" aria-selected="false" tabindex="-1">INS</button><button class="pw-mmtab" type="button" role="tab" id="pc-t-daemons" data-mod="daemons" aria-controls="pc-m-daemons" aria-selected="false" tabindex="-1">Daemons</button><button class="pw-mmtab" type="button" role="tab" id="pc-t-sysid" data-mod="sysid" aria-controls="pc-m-sysid" aria-selected="false" tabindex="-1">Identification</button></div>
+            <div class="pw-mm-panels">
+              <section class="pw-mm-panel pc-sub" id="pc-m-cmd" role="tabpanel" aria-labelledby="pc-t-cmd" tabindex="-1">
+                <h4 class="pw-mm-h">Cmd</h4>
+                <p class="pc-sub-p" data-i18n="pc.sys.cmd">事件驱动：遥控器、裁判系统或 RTT 的一帧数据到达时置一个事件位，CmdTask 醒来交给对应的 Handler 解析，再经消息总线（一组 FreeRTOS 队列）把指令发给底盘、云台等模块。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-comm" role="tabpanel" aria-labelledby="pc-t-comm" tabindex="-1">
+                <h4 class="pw-mm-h">Comm</h4>
+                <p class="pc-sub-p" data-i18n="pc.sys.comm">一台机器人常有几块主控。每种数据包写明长度、ID 和压缩 / 解压函数，发送方按固定频率（默认 100 Hz）或手动发送，接收方在中断回调里把数据放进队列；走哪条总线由应用决定。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-ins" role="tabpanel" aria-labelledby="pc-t-ins" tabindex="-1">
+                <h4 class="pw-mm-h">INS</h4>
+                <p class="pc-sub-p" data-i18n="pc.sys.ins">独立任务 insTask：读 BMI088 的加速度和角速度，做加速度计校准、零漂和安装方向修正，再用 DCM 算法解算姿态，结果发布到 Topic，需要的模块自己订阅。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-daemons" role="tabpanel" aria-labelledby="pc-t-daemons" tabindex="-1">
+                <h4 class="pw-mm-h">Daemons</h4>
+                <p class="pc-sub-p" data-i18n="pc.sys.daemons">在 AppTask 里以 200 Hz 运行的检查回调，默认监视剩余堆内存；堆分配失败或任务栈溢出时记日志并停在断点。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-sysid" role="tabpanel" aria-labelledby="pc-t-sysid" tabindex="-1">
+                <h4 class="pw-mm-h">Identification</h4>
+                <p class="pc-sub-p" data-i18n="pc.sys.sysid">用递推最小二乘（RLS）在线辨识云台两轴的转动惯量、阻尼和库仑摩擦，俯仰轴还有重力矩，可以直接当前馈补偿。</p>
+              </section>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Topic -->
+      <article class="pw-detail pc-card" id="pc-d-topic" data-card="topic" tabindex="-1" aria-labelledby="pc-d-topic-t">
+        <div class="pc-card-l">
+          <p class="pw-kicker"><code class="pc-path">Src/System/Topic</code></p>
+          <h3 id="pc-d-topic-t" data-i18n="pc.topic.title">发布订阅</h3>
+          <p class="pw-lead" data-i18n="pc.topic.lead">一个话题一个发布者、任意多个订阅者。每个订阅者有自己的 FreeRTOS 队列，发布一次各收到一份拷贝；发布方从不等待，哪个队列满了，那一份就跳过。</p>
+        </div>
+        <div class="pc-card-r">
+          <figure class="pc-ps" aria-labelledby="pc-ps-cap">
+            <div class="pc-ps-dia" aria-hidden="true">
+              <p class="pc-ps-node pc-ps-pub"><b>INS</b><code>insTask</code></p>
+              <p class="pc-ps-arrow"></p>
+              <p class="pc-ps-node pc-ps-topic"><code>insTopic</code></p>
+              <div class="pc-ps-fan">
+                <p class="pc-ps-node pc-ps-sub"><i class="pc-q"><s></s><s></s><s></s><s></s></i><b>Gimbal</b></p>
+                <p class="pc-ps-node pc-ps-sub"><i class="pc-q"><s></s><s></s></i><b>Bipedal</b></p>
+              </div>
+            </div>
+            <figcaption class="pc-sub-p" id="pc-ps-cap" data-i18n="pc.topic.cap">轮腿步兵的固件里，INS 把姿态发布到 insTopic，云台和轮腿底盘各订阅一份，队列深度分别是 4 和 2。</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- Utils -->
+      <article class="pw-detail pc-card" id="pc-d-utils" data-card="utils" tabindex="-1" aria-labelledby="pc-d-utils-t">
+        <div class="pc-card-l">
+          <p class="pw-kicker"><code class="pc-path">Src/Utils</code></p>
+          <h3 id="pc-d-utils-t" data-i18n="pc.utils.title">工具</h3>
+          <p class="pw-lead" data-i18n="pc.utils.lead">各层都能用的工具，各自在 Kconfig 里开关。</p>
+        </div>
+        <div class="pc-card-r">
+          <div class="pw-mmbox pc-subbox">
+            <div class="pw-mmtabs" role="tablist" aria-label="Utils" data-i18n-aria-label="pc.utils.tabs" hidden><button class="pw-mmtab" type="button" role="tab" id="pc-t-fsm" data-mod="fsm" aria-controls="pc-m-fsm" aria-selected="true" tabindex="0">FSM</button><button class="pw-mmtab" type="button" role="tab" id="pc-t-dwt" data-mod="dwt" aria-controls="pc-m-dwt" aria-selected="false" tabindex="-1">DWT</button><button class="pw-mmtab" type="button" role="tab" id="pc-t-fault" data-mod="fault" aria-controls="pc-m-fault" aria-selected="false" tabindex="-1">HardFault</button><button class="pw-mmtab" type="button" role="tab" id="pc-t-log" data-mod="log" aria-controls="pc-m-log" aria-selected="false" tabindex="-1">Log</button><button class="pw-mmtab" type="button" role="tab" id="pc-t-math" data-mod="math" aria-controls="pc-m-math" aria-selected="false" tabindex="-1">Mathematica</button><button class="pw-mmtab" type="button" role="tab" id="pc-t-lazy" data-mod="lazy" aria-controls="pc-m-lazy" aria-selected="false" tabindex="-1">Lazy</button></div>
+            <div class="pw-mm-panels">
+              <section class="pw-mm-panel pc-sub" id="pc-m-fsm" role="tabpanel" aria-labelledby="pc-t-fsm" tabindex="-1">
+                <h4 class="pw-mm-h">FSM</h4>
+                <p class="pc-sub-p" data-i18n="pc.utils.fsm">StateFactory 管理各状态的 enter / run / exit：每个周期先调 checkChange()，需要切换就退出旧状态、进入新状态；要多帧过渡时用 change()。<a href="pinywheellegged.html">轮腿步兵</a>的底盘和云台状态机就建在它上面。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-dwt" role="tabpanel" aria-labelledby="pc-t-dwt" tabindex="-1">
+                <h4 class="pw-mm-h">DWT</h4>
+                <p class="pc-sub-p" data-i18n="pc.utils.dwt">用 Cortex-M 内核的 DWT 周期计数器读时间戳、做微秒级延时；HAL_Delay 也被换成了它。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-fault" role="tabpanel" aria-labelledby="pc-t-fault" tabindex="-1">
+                <h4 class="pw-mm-h">HardFault</h4>
+                <p class="pc-sub-p" data-i18n="pc.utils.fault">接管 Cortex-M 的 HardFault（基于 SEGGER 的处理程序）：保存出错时的寄存器现场和各个故障状态寄存器，调试时能直接看出错在哪。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-log" role="tabpanel" aria-labelledby="pc-t-log" tabindex="-1">
+                <h4 class="pw-mm-h">Log</h4>
+                <p class="pc-sub-p" data-i18n="pc.utils.log">分级、线程安全的日志，经 SEGGER RTT（接上调试器就行）或 UART + DMA 输出；也能发 VOFA+ 的 FireWater / JustFloat 波形帧，直接看曲线。</p>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-math" role="tabpanel" aria-labelledby="pc-t-math" tabindex="-1">
+                <h4 class="pw-mm-h">Mathematica</h4>
+                <p class="pc-sub-p" data-i18n="pc.utils.math">控制和滤波常用的算法，按需在 Kconfig 里打开：</p>
+                <ul class="pc-pills">
+                  <li data-i18n="pc.math.pid">PID：基础 · 前馈 · 模糊 · LADRC</li>
+                  <li>KF · EKF</li>
+                  <li>LQR</li>
+                  <li>RLS</li>
+                  <li data-i18n="pc.math.smc">滑模控制</li>
+                  <li data-i18n="pc.math.filter">滤波：FIR · IIR · 低通 · 高通 · 均值 · OneEuro</li>
+                  <li data-i18n="pc.math.matrix">矩阵</li>
+                  <li>CRC</li>
+                  <li>FFT</li>
+                </ul>
+              </section>
+              <section class="pw-mm-panel pc-sub" id="pc-m-lazy" role="tabpanel" aria-labelledby="pc-t-lazy" tabindex="-1">
+                <h4 class="pw-mm-h">Lazy</h4>
+                <p class="pc-sub-p" data-i18n="pc.utils.lazy">在 main() 之前调用 HAL 很危险，所以全局对象先用 Lazy&lt;T&gt; 占位，等 HAL 初始化后再 init() 构造；它是精简版的 std::optional。</p>
+              </section>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- build system -->
+      <article class="pw-detail pc-card" id="pc-d-build" data-card="build" tabindex="-1" aria-labelledby="pc-d-build-t">
+        <div class="pc-card-l">
+          <p class="pw-kicker"><code class="pc-path">tools/</code></p>
+          <h3 id="pc-d-build-t" data-i18n="pc.build.title">构建与配置</h3>
+          <p class="pw-lead" data-i18n="pc.build.lead">用 CMake、Ninja 和 arm-none-eabi-gcc 构建（LLVM 为实验性支持），功能和芯片都在 Kconfig 里选，Python 脚本把配置翻译给代码和 CMake。</p>
+          <p class="pc-sub-p" data-i18n="pc.build.ci">每个 PR 自动检查代码格式、跑单元测试，并用全选配置完整编译一遍；合入 master 后自动打版本号发布。</p>
+        </div>
+        <div class="pc-card-r">
+          <ol class="pc-steps pc-flow">
+            <li><p class="pc-flow-k"><code>menuconfig</code><span class="pc-or" data-i18n="pc.build.or">或</span><code>-DCONFIG_NAME=…</code></p><p class="pc-flow-p" data-i18n="pc.build.s1">图形界面勾选，或直接套用预设，得到 .config</p></li>
+            <li><p class="pc-flow-k"><code>Kconfig2h.py</code></p><p class="pc-flow-p" data-i18n="pc.build.s2">生成 sdkconfig.h（给代码的宏）和 sdkconfig.cmake（给 CMake 的变量）</p></li>
+            <li><p class="pc-flow-k"><code>CMake</code></p><p class="pc-flow-p" data-i18n="pc.build.s3">按配置选芯片和源文件；FreeRTOS、SEGGER、CMSIS-DSP、ETL 等第三方库用 FetchContent 拉取</p></li>
+            <li><p class="pc-flow-k"><code>Ninja</code><code>arm-none-eabi-gcc</code></p><p class="pc-flow-p" data-i18n="pc.build.s4">多核并行编译出固件</p></li>
+            <li><p class="pc-flow-k"><code>OpenOCD</code><code>J-Link</code></p><p class="pc-flow-p" data-i18n="pc.build.s5">下载和调试；日志走 RTT，SystemView 看任务</p></li>
+          </ol>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ═══════════ 应用示例：两块主控的连线图 ═══════════ -->
+  <section class="pc-ex page-container" id="pc-example" aria-labelledby="pc-ex-title">
+    <header class="pc-head">
+      <p class="eyebrow pw-reveal" data-i18n="pc.example.kicker">应用示例</p>
+      <h2 class="pw-reveal" id="pc-ex-title" data-i18n="pc.example.title">在 PinyCore 上搭轮腿步兵</h2>
+      <p class="pc-head-sub pw-reveal" data-i18n="pc.example.lead">PinyWheellegged 的固件沿用框架的目录：在 App 里补上轮腿底盘、云台、发射机构和拨盘，再用两份预设配置分别编出两块主控的固件。</p>
+    </header>
+
+    <div class="pc-ex-sheet pw-reveal">
+      <div class="pc-boards">
+        <section class="pc-board pc-board--g" aria-labelledby="pc-b1-t">
+          <h3 class="pc-board-h" id="pc-b1-t"><span data-i18n="pc.board.g">云台板</span><code>mconfig</code></h3>
+          <ul>
+            <li data-i18n="pc.board.g1">云台 Standard · 视觉</li>
+            <li data-i18n="pc.board.g2">发射 DualFric</li>
+            <li data-i18n="pc.board.g3">遥控器 DT7 · ET08A</li>
+            <li class="pc-board-m"><code>DM4310</code><code>M3508</code></li>
+          </ul>
+        </section>
+        <div class="pc-wire">
+          <p class="pc-wire-bus">FDCAN</p>
+          <p class="pc-wire-dir pc-wire-r"><span data-i18n="pc.wire.r">底盘控制<br>发射控制<br>云台状态</span></p>
+          <p class="pc-wire-dir pc-wire-l"><span data-i18n="pc.wire.l">裁判数据<br>底盘状态<br>发射策略</span></p>
+        </div>
+        <section class="pc-board pc-board--c" aria-labelledby="pc-b2-t">
+          <h3 class="pc-board-h" id="pc-b2-t"><span data-i18n="pc.board.c">底盘板</span><code>sconfig</code></h3>
+          <ul>
+            <li data-i18n="pc.board.c1">底盘 Bipedal（轮腿）</li>
+            <li data-i18n="pc.board.c2">拨盘 Dial</li>
+            <li data-i18n="pc.board.c3">功率控制 · 超级电容 · UI</li>
+            <li class="pc-board-m"><code>DM8009</code><code>M3508</code><code>MG4005</code></li>
+          </ul>
+        </section>
+      </div>
+      <p class="pc-common" data-i18n="pc.board.common">两块板相同：STM32H723 · FreeRTOS · INS · Comm · Daemons</p>
+    </div>
+    <p class="pc-ex-more" data-i18n="pc.example.more">每块板的 initApp() 只构造自己负责的模块，把它们的 update() 登记进 AppTask。</p>
+    <p class="pc-go"><a href="pinywheellegged.html"><span data-i18n="pc.example.cta">查看 PinyWheellegged 项目页</span> <span class="arrow" aria-hidden="true">→</span></a></p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="page-container footer-inner">
+    <p class="fineprint">© <span id="year">2026</span> Mingyuan Yu</p>
+    <ul class="footer-links">
+      <li><a href="../index.html#projects" data-i18n="pw.footer.back">返回项目</a></li>
+      <li><a href="https://github.com/Minhyuin" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="#main" data-i18n="footer.top">回到顶部</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../assets/projects/pinycore/i18n.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/project.js" defer></script>
+<script src="../assets/projects/pinycore/arch.js" defer></script>
+</body>
+</html>
