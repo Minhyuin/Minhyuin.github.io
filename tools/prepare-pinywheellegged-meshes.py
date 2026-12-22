@@ -31,6 +31,7 @@ ROOT, OUT = sys.argv[1], sys.argv[2]
 MESH = ROOT + '/meshes/'
 tree = ET.parse(ROOT + '/urdf/wheelleg_v3_loop_closed.urdf').getroot()
 PART_LEG, PART_SPRING, PART_MCU = 1, 2, 3
+PART_HIP, PART_HUB, PART_YAW, PART_PITCH, PART_FRIC = 4, 5, 6, 7, 8      # motor groups (selectable separately)
 
 
 def fl(s):
@@ -133,9 +134,15 @@ grp[big] = 3                            # 3 = other chassis parts (motors, batte
 grp[flat] = 2                           # 2 = flat plates (candidate boards)
 grp[hip] = 1                            # 1 = hip motors / axis hardware
 grp[main] = 0                           # 0 = main frame
+# the four DM8009-sized blocks (98 x 51 x 98 mm; DAMIAO DM8009 is about 97 mm in diameter and 54 mm long)
+ssort = np.sort(size, axis=1)
+hipm = (np.abs(ssort[:, 0] - 51) < 4) & (np.abs(ssort[:, 1] - 98) < 4) & (np.abs(ssort[:, 2] - 98) < 4) & (cnt > 8000)
+grp[hipm] = 5                           # 5 = hip-joint motors
 fg = grp[cl]
-print('base_link groups (tris):', [int((fg == g).sum()) for g in range(5)])
+print('base_link groups (tris):', [int((fg == g).sum()) for g in range(6)], 'hip motors:', int(hipm.sum()))
+assert hipm.sum() == 4
 emit('base_frame', 'base_link', PART_MCU, 'body', V, F[fg == 0], 34000)
+emit('base_hipmotor', 'base_link', PART_HIP, 'motor', V, F[fg == 5], 34000)
 emit('base_hip', 'base_link', PART_LEG, 'motor', V, F[fg == 1], 12000)
 emit('base_parts', 'base_link', PART_MCU, 'dark', V, F[fg == 3], 22000)
 emit('base_small', 'base_link', PART_MCU, 'metal', V, F[fg == 4], 8000, tiny=6.0)
@@ -146,14 +153,29 @@ BASE_PLATES = [(lo[c], hi[c], int(cnt[c])) for c in range(nc) if grp[c] == 2]
 V, F = load_stl('gimbal_yaw_link.STL')
 nc, cl = components(V, F)
 cnt = np.bincount(cl, minlength=nc)
-yaw_small = cnt < 400
-emit('yaw_body', 'gimbal_yaw_link', PART_MCU, 'dark', V, F[~yaw_small[cl]], 24000)
+lo_y = np.array([V[np.unique(F[cl == c])].min(0) if (cl == c).any() else np.zeros(3) for c in range(nc)])
+hi_y = np.array([V[np.unique(F[cl == c])].max(0) if (cl == c).any() else np.zeros(3) for c in range(nc)])
+yaw_motor = (cnt > 10000) & (lo_y[:, 0] > -40) & (hi_y[:, 0] < 35) & (np.abs(lo_y[:, 1]) < 35) & (np.abs(hi_y[:, 1]) < 35) & (hi_y[:, 2] - lo_y[:, 2] > 100)
+print('yaw motor comps', np.nonzero(yaw_motor)[0], cnt[yaw_motor])
+assert yaw_motor.sum() == 1
+yaw_small = (cnt < 400) & ~yaw_motor
+emit('yaw_motor', 'gimbal_yaw_link', PART_YAW, 'motor', V, F[yaw_motor[cl]], 20000)
+emit('yaw_body', 'gimbal_yaw_link', PART_MCU, 'dark', V, F[~yaw_small[cl] & ~yaw_motor[cl]], 24000)
 emit('yaw_small', 'gimbal_yaw_link', PART_MCU, 'metal', V, F[yaw_small[cl]], 3000)
 V, F = load_stl('gimbal_pitch_link.STL')
 nc, cl = components(V, F)
 cnt = np.bincount(cl, minlength=nc)
-pit_small = cnt < 3000
-emit('pitch_body', 'gimbal_pitch_link', PART_MCU, 'dark', V, F[~pit_small[cl]], 60000)
+lo_p = np.array([V[np.unique(F[cl == c])].min(0) if (cl == c).any() else np.zeros(3) for c in range(nc)])
+hi_p = np.array([V[np.unique(F[cl == c])].max(0) if (cl == c).any() else np.zeros(3) for c in range(nc)])
+sz_p = hi_p - lo_p
+pitch_motor = (cnt > 5000) & (lo_p[:, 0] >= -112) & (hi_p[:, 0] <= -48) & (sz_p[:, 0] >= 50)        # DM4310-sized disc + body behind the pitch axis
+fric_motor = (cnt > 2900) & (cnt < 3100) & (np.abs(lo_p[:, 0] - 55) < 2) & (np.abs(hi_p[:, 0] - 97) < 2)   # symmetric pair beside the barrel entrance
+print('pitch motor comps', np.nonzero(pitch_motor)[0], 'friction motor comps', np.nonzero(fric_motor)[0])
+assert pitch_motor.sum() == 2 and fric_motor.sum() == 2
+pit_small = (cnt < 3000) & ~pitch_motor & ~fric_motor
+emit('pitch_motor', 'gimbal_pitch_link', PART_PITCH, 'motor', V, F[pitch_motor[cl]], 24000)
+emit('fric_motor', 'gimbal_pitch_link', PART_FRIC, 'motor', V, F[fric_motor[cl]], 6100)
+emit('pitch_body', 'gimbal_pitch_link', PART_MCU, 'dark', V, F[~pit_small[cl] & ~pitch_motor[cl] & ~fric_motor[cl]], 60000)
 emit('pitch_small', 'gimbal_pitch_link', PART_MCU, 'metal', V, F[pit_small[cl]], 14000, tiny=3.0)
 
 # legs / wheels / springs (left + right)
@@ -168,8 +190,10 @@ for side in ('left', 'right'):
     Vw, Fw = decimate(V, F, 22000)
     r = np.hypot(Vw[Fw][:, :, 0].mean(1), Vw[Fw][:, :, 1].mean(1))
     tyre = r > 46.0
+    motor = r < 31.0                        # dome + coupling ring in the middle of the wheel: the hub motor (DJI M3508)
     emit('%s_tyre' % side, '%s_wheel_link' % side, PART_LEG, 'tyre', Vw, Fw[tyre], 10 ** 9)
-    emit('%s_hub' % side, '%s_wheel_link' % side, PART_LEG, 'hub', Vw, Fw[~tyre], 10 ** 9)
+    emit('%s_hubmotor' % side, '%s_wheel_link' % side, PART_HUB, 'motor', Vw, Fw[motor & ~tyre], 10 ** 9)
+    emit('%s_hub' % side, '%s_wheel_link' % side, PART_LEG, 'hub', Vw, Fw[~tyre & ~motor], 10 ** 9)
     for k in ('spring1', 'spring2'):
         V, F = load_stl('%s_%s_link.STL' % (side, k))
         emit('%s_%s' % (side, k), '%s_%s_link' % (side, k), PART_SPRING, 'spring' if k == 'spring1' else 'rod', V, F, 1500)

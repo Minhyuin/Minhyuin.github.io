@@ -1,6 +1,6 @@
 # PinyWheellegged 3D model — sources and rebuild notes
 
-`robot-meshes.bin` (≈2.4 MB, ~270k triangles, 29 meshes) is the only geometry the page loads. It is a decimated
+`robot-meshes.bin` (≈3.1 MB, ~350k triangles, 35 meshes) is the only geometry the page loads. It is a decimated
 copy of the robot CAD, not the original files.
 
 ## Origin
@@ -18,7 +18,7 @@ copy of the robot CAD, not the original files.
    parts, flat plates, small hardware. Components smaller than 3–6 mm (bolts, nuts, wire ends) are dropped.
 2. Simplification with meshoptimizer's quadric edge-collapse simplifier (sparse mode, loose error limit so the
    triangle budget decides). Budgets: frame 34k, hip 12k, parts 22k, small 8k, plates 8k; gimbal yaw 24k + 2k,
-   pitch 60k + 14k; rear1 full (5k), rear2 14k; wheel 22k per side (tyre ≈1.9k + hub ≈20k); small front links and
+   pitch 60k + 14k; rear1 full (5k), rear2 14k; wheel 22k per side (tyre ≈1.9k, hub motor ≈14.6k, rest of hub ≈5.5k); small front links and
    springs untouched.
 3. The wheel is simplified as ONE mesh and only afterwards split into tyre / hub by triangle radius. (The first
    version split before simplifying, which left open borders that the simplifier chewed up — ragged rims, holes —
@@ -34,10 +34,26 @@ Rebuild (needs `numpy scipy meshoptimizer` in a throw-away venv, not at run time
     venv/bin/python tools/prepare-pinywheellegged-meshes.py <PinyWheellegged>/assets/urdf/wheelleg_v3 \
         assets/projects/pinywheellegged/robot-meshes.bin
 
+## Motors and markers
+Ten motors are separate meshes (own highlight group each) and carry a small marker snapped to a vertex of that mesh:
+
+| Group | Count | How it was located | Model per firmware |
+| --- | --- | --- | --- |
+| Hip joint | 4 | the four 98 x 51 x 98 mm blocks of `base_link`, matching a DAMIAO DM8009 envelope (about 97 mm dia, 54 mm long); fore/aft on each side | DM8009 (verified in firmware) |
+| Hub | 2 | the 76 mm-diameter assembly in the middle of each wheel mesh (faces with radius < 31 mm), the size of a DJI M3508 | M3508 (verified) |
+| Gimbal yaw | 1 | the 65 x 62 x 131 mm body on the yaw axis of `gimbal_yaw_link` (motor with its column) | DM4310 (verified: `Gimbal/Actuators/Standard`) |
+| Gimbal pitch | 1 | the 57 mm disc plus body behind the pitch axis of `gimbal_pitch_link` (DM4310 sized) | DM4310 (verified) |
+| Friction wheel | 2 | the symmetric pair of cylinders (42 x 41 x 43 mm) at the barrel entrance of `gimbal_pitch_link` | M3508 per firmware (`ArmorBooster/Actuators/DualFric`); the CAD body is smaller than a real M3508, so the position is from CAD only |
+
+The hip-motor and hub-motor markers/meshes are identified from CAD geometry (size and place), not from labels.
+Hip and hub motors are also the ones named in the existing leg text (DM8009 / M3508, FDCAN / CAN).
+
 ## Real vs approximate
 - Real (from CAD/URDF): every mesh shape, the joint tree and origins, the closed-chain and spring kinematics.
   The sawtooth-looking openings of the wheels and the hexagon perforations of the gimbal are real CAD features.
-- Approximate: the markers for "controllers" (3). The CAD has no electronics labels; they are snapped to flat plates
-  (top deck of `base_link`, rear-top plate of `gimbal_yaw_link`), which may or may not be the real boards.
+- Approximate: the markers for "controllers" (3). The CAD has no electronics labels. The chassis marker is snapped to a
+  flat plate of the `base_link` top deck; the gimbal marker sits on the top cover above the centre of the gimbal
+  (where the gimbal main board is, per the project owner).
+- Motor groups: see the table above; the friction-wheel motor body is the least certain one.
 
 Debug hook: opening the page with `?pwdebug` exposes `window.__pwgl` (focusOn / setView) for close-up screenshots.

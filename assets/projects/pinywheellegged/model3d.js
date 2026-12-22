@@ -2,7 +2,7 @@
  *
  * No library, no CDN: plain JS (~35 KB). The geometry is the wheelleg_v3 CAD export of the robot
  * (SolidWorks-to-URDF), decimated offline by tools/prepare-pinywheellegged-meshes.py into one compact binary,
- * assets/projects/pinywheellegged/robot-meshes.bin (≈2.4 MB, ~270k triangles, int16 positions + uint16 indices).
+ * assets/projects/pinywheellegged/robot-meshes.bin (≈3.1 MB, ~350k triangles, int16 positions + uint16 indices).
  * It is fetched lazily; until it has arrived the canvas shows only the ground disc and a loading indicator.
  *
  * Kinematics: the URDF joint tree (origins, rpy, axes) is stored inside the binary; for every leg length the
@@ -10,13 +10,14 @@
  * angles are interpolated between the 15 solved poses and a full 3D forward-kinematics pass poses every link mesh.
  *
  * Coordinates here: X forward, Y up, Z = -(URDF y) (so the robot's RIGHT side is +Z), millimetres, hip axis at
- * the origin before the ground lift. Part ids: 1 = leg model, 2 = gas spring, 3 = controllers / body.
+ * the origin before the ground lift. Part ids: 1 = leg model, 2 = gas spring, 3 = controllers / body, 4-8 = motor groups (hip, hub, gimbal yaw, gimbal pitch, friction wheels).
  */
 (function () {
   'use strict';
 
-  var PARTS = { leg: 1, spring: 2, mcu: 3 };
-  var PART_NAMES = [null, 'leg', 'spring', 'mcu'];
+  var PARTS = { leg: 1, spring: 2, mcu: 3, 'mot-hip': 4, 'mot-hub': 5, 'mot-yaw': 6, 'mot-pitch': 7, 'mot-fric': 8 };
+  var PART_NAMES = [null, 'leg', 'spring', 'mcu', 'mot-hip', 'mot-hub', 'mot-yaw', 'mot-pitch', 'mot-fric'];
+  var NP = PART_NAMES.length;
 
   /* ───────── tiny math (column-major mat4) ───────── */
   function mul(a, b) {
@@ -308,21 +309,53 @@
       offsetY = pack.wheelRadius - wy;
       TARGET_Y = (offsetY + 290) / 2;                              /* keep ground-to-gimbal-top centred for every leg length */
       objs.forEach(function (o) { o.m[13] += offsetY; });
-      /* anchors for the numbered markers: real surface points of the meshes (right side faces the default camera) */
+      /* anchors for the markers: real surface points of the meshes (the right side faces the default camera) */
       var rear1 = centroidNearest(byId.right_rear1, T.right_rear1_link);
       var spr = centroidNearest(byId.right_spring2, T.right_spring2_link);
       var chassis = nearest(byId.base_plates, T.base_link, ANCHOR_CHASSIS);
-      var gimbal = nearest(byId.yaw_body, T.gimbal_yaw_link, ANCHOR_GIMBAL);
+      var gimbal = nearest(byId.pitch_body, T.gimbal_pitch_link, ANCHOR_GIMBAL);
       anchorsW = [
         { part: 'leg', p: rear1 }, { part: 'spring', p: spr }, { part: 'mcu', p: chassis }, { part: 'mcu', p: gimbal }
       ];
+      MOTORS.forEach(function (m) {
+        var o = byId[m.mesh], Tl = T[o.link], p = m.ext ? extreme(o, Tl, m.ext) : nearest(o, Tl, m.t);
+        var n = m.ext ? [0, 0, p.sign] : m.n, q = p.w || p;
+        anchorsW.push({ part: m.part, p: q, n: dirW(Tl, n), motor: true });
+      });
       invalidate();
     }
+    /* motor markers (link frame, mm, URDF axes): n = outward direction of the face the marker sits on.
+       hip: the four 98 x 51 x 98 mm DM8009-sized blocks of base_link; hub: outboard centre of each wheel (M3508 body);
+       yaw / pitch: DM4310-sized bodies of the gimbal links; friction wheels: the symmetric pair beside the barrel entrance */
+    var MOTORS = [
+      { part: 'mot-hip', mesh: 'base_hipmotor', t: [89, -155, -35], n: [0, -1, 0] },
+      { part: 'mot-hip', mesh: 'base_hipmotor', t: [-90, -155, -35], n: [0, -1, 0] },
+      { part: 'mot-hip', mesh: 'base_hipmotor', t: [89, 155, -35], n: [0, 1, 0] },
+      { part: 'mot-hip', mesh: 'base_hipmotor', t: [-90, 155, -35], n: [0, 1, 0] },
+      { part: 'mot-hub', mesh: 'right_hubmotor', ext: 1 },
+      { part: 'mot-hub', mesh: 'left_hubmotor', ext: 1 },
+      { part: 'mot-yaw', mesh: 'yaw_motor', t: [32, 0, 95], n: [1, 0, 0] },
+      { part: 'mot-pitch', mesh: 'pitch_motor', t: [-80, -23, 0], n: [0, -1, 0] },
+      { part: 'mot-fric', mesh: 'fric_motor', t: [76, -57, 4], n: [0, -1, 0] },
+      { part: 'mot-fric', mesh: 'fric_motor', t: [76, 57, 4], n: [0, 1, 0] }
+    ];
+    function extreme(o, T, tol) {                                /* hub motor: outboard-most vertex near the wheel axis */
+      var P = o.src.P, best = -1, bi = 0, i;
+      for (i = 0; i < P.length; i += 3) {
+        if (Math.hypot(P[i], P[i + 1]) > 14) continue;
+        if (Math.abs(P[i + 2]) > best) { best = Math.abs(P[i + 2]); bi = i; }
+      }
+      return { w: worldPt(T, [P[bi], P[bi + 1], P[bi + 2]]), sign: P[bi + 2] >= 0 ? 1 : -1 };
+    }
+    function dirW(T, n) {                                        /* link-frame direction -> scene direction */
+      var x = T[0] * n[0] + T[4] * n[1] + T[8] * n[2], y = T[1] * n[0] + T[5] * n[1] + T[9] * n[2], z = T[2] * n[0] + T[6] * n[1] + T[10] * n[2];
+      return [x, z, -y];
+    }
     /* candidate positions on real flat plates of the CAD (link frame, mm): top deck of base_link, rear-top plate of the gimbal yaw link */
-    var ANCHOR_CHASSIS = [107, 0, 60], ANCHOR_GIMBAL = [-183, 81, 189];
+    var ANCHOR_CHASSIS = [107, 0, 60], ANCHOR_GIMBAL = [-10, 0, 98];   /* gimbal: top cover above the centre of the pitch assembly */
 
     /* ── state ── */
-    var pal = PAL.light, selected = 0, hovered = 0, partHl = [0, 0, 0, 0];
+    var pal = PAL.light, selected = 0, hovered = 0, partHl = [0, 0, 0, 0, 0, 0, 0, 0, 0];
     var yaw = .78, pitch = .36, auto = !!opts.autoRotate, speed = 0, lastInteract = -1e9, hoverIn = false, dragging = false;
     var width = 0, height = 0, dpr = 1, visible = true, running = false, lastT = 0, dirty = true, lost = false;
     var cam = [0, 0, 0], VP = null;
@@ -449,7 +482,7 @@
       return visible && !lost && (auto || dirty || Math.abs(speed) > 1e-4 || partsAnimating());
     }
     function partsAnimating() {
-      for (var i = 1; i < 4; i++) if (Math.abs(partHl[i] - target(i)) > .01) return true;
+      for (var i = 1; i < NP; i++) if (Math.abs(partHl[i] - target(i)) > .01) return true;
       return false;
     }
     function target(i) { return (i === selected ? 1 : 0) * .78 + (i === hovered && i !== selected ? .38 : 0) + (i === hovered && i === selected ? .1 : 0); }
@@ -462,7 +495,7 @@
       if (Math.abs(speed) < 1e-4 && !goal) speed = 0;
       yaw += speed * dt;
       var instant = opts.reduced && opts.reduced.matches;
-      for (var i = 1; i < 4; i++) {
+      for (var i = 1; i < NP; i++) {
         var tg = target(i);
         partHl[i] = instant ? tg : partHl[i] + (tg - partHl[i]) * Math.min(1, dt * 12);
         if (Math.abs(partHl[i] - tg) < .01) partHl[i] = tg;
@@ -590,6 +623,8 @@
       setView: function (y, p) { yaw = y; if (p != null) pitch = p; invalidate(); },
       /* debug / QA: zoom on a world point (scene mm) with the given radius; focusOn(null) restores the default framing */
       focusOn: function (t, r) { focus = t ? { t: t, r: r || 200 } : null; invalidate(); },
+      camPos: function () { return cam; },
+      linkPos: function (n) { var o = byId[n]; return [o.m[12], o.m[13], o.m[14]]; },
       wheelPos: function () { var o = byId.right_hub; return [o.m[12], o.m[13], o.m[14]]; },
       stats: function () { return { meshes: objs.length, tris: objs.reduce(function (s, o) { return s + o.n / 3; }, 0) }; }
     };

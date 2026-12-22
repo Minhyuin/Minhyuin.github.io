@@ -48,6 +48,7 @@
     syncMenuLabel();
     syncOutput();
     syncRot();
+    syncPins();
     relabel();
   }
   langBtns.forEach(function (b) {
@@ -127,12 +128,13 @@
   var chips = Array.prototype.slice.call(document.querySelectorAll('.pw-chips a'));
   var pins = Array.prototype.slice.call(document.querySelectorAll('.pw-pin'));
   var active = 'overview';
-  var gl = null, pins3d = [], glBox = document.querySelector('.pw-gl-box'), rotBtn = document.querySelector('.pw-rot');
+  var gl = null, pins3d = [], glBox = document.querySelector('.pw-gl-box'), rotBtn = document.querySelector('.pw-rot'), pinsBtn = document.querySelector('.pw-pinsbtn');
+  var pinsShown = true;
   var userPaused = false, hoverId = '';
 
   function relabel() {
     var N = { leg: 1, spring: 2, mcu: 3 };
-    pins3d.forEach(function (b) { var id = b.getAttribute('data-part'); b.setAttribute('aria-label', N[id] + ' · ' + partName(id)); });
+    pins3d.forEach(function (b) { var id = b.getAttribute('data-part'); b.setAttribute('aria-label', (N[id] ? N[id] + ' · ' : '') + partName(id)); });
     parts.forEach(function (g) { g.setAttribute('aria-label', partName(g.getAttribute('data-part'))); });
   }
 
@@ -291,14 +293,49 @@
   function toggleSel(id) { select(active === id ? 'overview' : id, { focusPanel: true, hash: true }); }
   function placePins() {
     if (!gl) return;
-    var anc = gl.anchors();
+    var anc = gl.anchors(), cam = gl.camPos();
     pins3d.forEach(function (b, i) {
       var a = anc[i];
       if (!a) { b.style.display = 'none'; return; }
       b.style.display = '';
       var pt = gl.project(a.p);
       b.style.transform = 'translate(' + pt.x.toFixed(1) + 'px,' + pt.y.toFixed(1) + 'px) translate(-50%,-50%)';
+      if (a.n) {                                   // 电机标记：背向相机时淡出且不可点
+        var back = (a.n[0] * (cam[0] - a.p[0]) + a.n[1] * (cam[1] - a.p[1]) + a.n[2] * (cam[2] - a.p[2])) < 0;
+        if (back !== b._back) { b._back = back; b.classList.toggle('is-back', back); b.tabIndex = back ? -1 : 0; }
+      }
     });
+  }
+  function buildPins() {
+    var host = glBox.querySelector('.pw-pins3d');
+    var N = { leg: 1, spring: 2, mcu: 3 };
+    pins3d.forEach(function (b) { b.remove(); }); pins3d = [];
+    gl.anchors().forEach(function (a) {
+      var part = a.part, motor = !!a.motor;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pw-pin3d' + (motor ? ' pw-pin3d-m' : ''); b.setAttribute('data-part', part); b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', (N[part] ? N[part] + ' · ' : '') + partName(part));
+      if (!motor) b.textContent = String(N[part]);
+      b.addEventListener('click', function () { toggleSel(part); });
+      b.addEventListener('pointerenter', function () { markHover(part); gl.setHover(part); gl.poke(); });
+      b.addEventListener('pointermove', function () { gl.poke(); });
+      b.addEventListener('pointerleave', function () { markHover(''); gl.setHover(''); });
+      b.addEventListener('focus', function () { markHover(part); gl.setHover(part); gl.poke(); });
+      b.addEventListener('blur', function () { markHover(''); gl.setHover(''); });
+      host.appendChild(b); pins3d.push(b);
+    });
+    pins3d.forEach(function (b) { var on = b.getAttribute('data-part') === active; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', String(on)); });
+    host.hidden = !pinsShown;
+    placePins();
+  }
+  function syncPins() {
+    if (!pinsBtn) return;
+    pinsBtn.hidden = !gl;
+    pinsBtn.setAttribute('aria-pressed', String(pinsShown));
+    var lab = pinsBtn.querySelector('[data-pw-pins-label]');
+    if (lab) lab.textContent = pinsShown ? msg('pw.pins.hide', '隐藏标注') : msg('pw.pins.show', '显示标注');
+    var host = glBox && glBox.querySelector('.pw-pins3d');
+    if (host) host.hidden = !pinsShown;
   }
   function syncRot() {
     if (!rotBtn) return;
@@ -314,7 +351,7 @@
     var ld = glBox && glBox.querySelector('.pw-gl-loading'); if (ld) ld.remove();
     if (glBox) glBox.hidden = true;
     var w = document.querySelector('.pw-svg-wrap'); if (w) w.classList.remove('pw-gl-on');
-    syncRot();
+    syncRot(); syncPins();
   }
   function meshUrl() {
     var sc = document.querySelector('script[src*="model3d.js"]');
@@ -335,38 +372,24 @@
         meshUrl: meshUrl(),
         onReady: function () {
           var ld = glBox.querySelector('.pw-gl-loading'); if (ld) ld.remove();
-          glBox.setAttribute('data-pw-gl', 'ready'); placePins();
+          glBox.setAttribute('data-pw-gl', 'ready'); buildPins();
         },
         onFail: drop3D
       });
     } catch (e) { gl = null; glBox.hidden = true; wrap.classList.remove('pw-gl-on'); return; }
-    var host = glBox.querySelector('.pw-pins3d');
     var ld = document.createElement('div');
     ld.className = 'pw-gl-loading'; ld.setAttribute('role', 'status');
     ld.innerHTML = '<span class="pw-gl-spin" aria-hidden="true"></span><span data-pw-loading></span>';
     ld.lastChild.textContent = msg('pw.model.loading', '正在加载三维模型…');
     glBox.appendChild(ld);
-    gl.anchors && [0, 1, 2, 3].forEach(function (i) {
-      var part = ['leg', 'spring', 'mcu', 'mcu'][i];
-      var n = { leg: 1, spring: 2, mcu: 3 }[part];
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'pw-pin3d'; b.setAttribute('data-part', part); b.setAttribute('aria-pressed', 'false');
-      b.setAttribute('aria-label', n + ' · ' + partName(part)); b.textContent = String(n);
-      b.addEventListener('click', function () { toggleSel(part); });
-      b.addEventListener('pointerenter', function () { markHover(part); gl.setHover(part); gl.poke(); });
-      b.addEventListener('pointermove', function () { gl.poke(); });
-      b.addEventListener('pointerleave', function () { markHover(''); gl.setHover(''); });
-      b.addEventListener('focus', function () { markHover(part); gl.setHover(part); gl.poke(); });
-      b.addEventListener('blur', function () { markHover(''); gl.setHover(''); });
-      host.appendChild(b); pins3d.push(b);
-    });
+    if (pinsBtn) pinsBtn.addEventListener('click', function () { pinsShown = !pinsShown; syncPins(); });
     if (rotBtn) rotBtn.addEventListener('click', function () { userPaused = !userPaused; if (gl) gl.setAuto(!userPaused && !reduced.matches); syncRot(); });
     var onMotion = function () { if (gl) gl.setAuto(!userPaused && !reduced.matches); syncRot(); };
     if (reduced.addEventListener) reduced.addEventListener('change', onMotion);
     if (/[?&]pwdebug/.test(location.search)) window.__pwgl = gl;      // QA hook: zoom / camera control from the console
     gl.setPose(lerpPose(slider ? parseFloat(slider.value) : 0.5));
     gl.setSelected(active);
-    syncRot();
+    syncRot(); syncPins();
   }
 
   if (M && svg && panel) {
@@ -388,7 +411,7 @@
     init3D();
     root.classList.add('pw-ready');
     // 初始：哈希 #pw-d-xxx 直达部件，否则总览
-    var m = /^#pw-d-([a-z]+)$/.exec(location.hash);
+    var m = /^#pw-d-([a-z-]+)$/.exec(location.hash);
     select(m && details[m[1]] ? m[1] : 'overview', { force: true });
   }
   syncLang();

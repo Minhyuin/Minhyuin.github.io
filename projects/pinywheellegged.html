@@ -100,7 +100,7 @@
     <header class="pw-model-head">
       <p class="eyebrow pw-reveal" data-i18n="pw.model.eyebrow">交互模型</p>
       <h2 class="pw-reveal" id="pw-model-title" data-i18n="pw.model.title">点击机器人的部件</h2>
-      <p class="pw-model-sub pw-reveal" data-i18n="pw.model.sub">模型取自项目的 URDF（wheelleg_v3）：腿按闭链几何实时求解，车体、云台、腿与轮子都是从 CAD 网格简化而来的真实形状。点击带编号的部件或下方的部件列表（三维视图可拖动旋转），查看它的嵌入式实现与控制算法。</p>
+      <p class="pw-model-sub pw-reveal" data-i18n="pw.model.sub">模型取自项目的 URDF（wheelleg_v3）：腿按闭链几何实时求解，车体、云台、腿与轮子都是从 CAD 网格简化而来的真实形状。点击带编号的部件、电机标记或下方的列表（三维视图可拖动旋转），查看它的嵌入式实现与控制算法。</p>
     </header>
 
     <div class="pw-stage pw-reveal">
@@ -162,7 +162,7 @@
             <output id="pw-length-out" for="pw-length">206 mm</output>
           </label>
           <button class="pw-rot" type="button" aria-pressed="true" hidden><span data-pw-rot-label>暂停旋转</span></button>
-          <p class="pw-note" data-i18n="pw.model.note">模型由 No.2 机器人 wheelleg_v3 的 URDF / CAD 网格简化而来（约 2.4 MB）；编号 3 的位置取自 CAD 中的平板，并非电路板的实测位置。三维视图可拖动旋转，点击部件查看详情。</p>
+          <button class="pw-rot pw-pinsbtn" type="button" aria-pressed="true" hidden><span data-pw-pins-label>隐藏标注</span></button>
         </div>
         <nav class="pw-chips" aria-label="部件列表" data-i18n-aria-label="pw.parts.label">
           <ol>
@@ -170,6 +170,16 @@
           <li><a class="pw-chip" href="#pw-d-leg" data-part="leg"><span class="pw-num" aria-hidden="true">1</span><span data-i18n="pw.chip.leg">腿部模型</span></a></li>
           <li><a class="pw-chip" href="#pw-d-spring" data-part="spring"><span class="pw-num" aria-hidden="true">2</span><span data-i18n="pw.chip.spring">气弹簧</span></a></li>
           <li><a class="pw-chip" href="#pw-d-mcu" data-part="mcu"><span class="pw-num" aria-hidden="true">3</span><span data-i18n="pw.chip.mcu">主控板</span></a></li>
+          </ol>
+        </nav>
+        <nav class="pw-chips pw-chips-motors" aria-label="电机列表" data-i18n-aria-label="pw.motors.label">
+          <p class="pw-chips-h" data-i18n="pw.motors.h">电机</p>
+          <ol>
+          <li><a class="pw-chip pw-chip-m" href="#pw-d-mot-hip" data-part="mot-hip"><span class="pw-num pw-num-m" aria-hidden="true">×4</span><span data-i18n="pw.chip.mot-hip">髋关节电机</span></a></li>
+          <li><a class="pw-chip pw-chip-m" href="#pw-d-mot-hub" data-part="mot-hub"><span class="pw-num pw-num-m" aria-hidden="true">×2</span><span data-i18n="pw.chip.mot-hub">轮毂电机</span></a></li>
+          <li><a class="pw-chip pw-chip-m" href="#pw-d-mot-yaw" data-part="mot-yaw"><span class="pw-num pw-num-m" aria-hidden="true">×1</span><span data-i18n="pw.chip.mot-yaw">云台航向轴电机</span></a></li>
+          <li><a class="pw-chip pw-chip-m" href="#pw-d-mot-pitch" data-part="mot-pitch"><span class="pw-num pw-num-m" aria-hidden="true">×1</span><span data-i18n="pw.chip.mot-pitch">云台俯仰轴电机</span></a></li>
+          <li><a class="pw-chip pw-chip-m" href="#pw-d-mot-fric" data-part="mot-fric"><span class="pw-num pw-num-m" aria-hidden="true">×2</span><span data-i18n="pw.chip.mot-fric">摩擦轮电机</span></a></li>
           </ol>
         </nav>
       </div>
@@ -307,6 +317,96 @@
           </section>
         </div>
         <p class="pw-src"><span data-i18n="pw.h.src">对应源码</span> · <code>AppManager.cpp · Comm/PacketImpl.hpp · INS.cpp · mconfig / sconfig</code></p>
+      </article>
+      <article class="pw-detail" id="pw-d-mot-hip" data-part="mot-hip" tabindex="-1" aria-labelledby="pw-d-mot-hip-t">
+        <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×4</span><span data-i18n="pw.p.mot-hip.kicker">电机</span></p>
+        <h3 id="pw-d-mot-hip-t" data-i18n="pw.p.mot-hip.title">髋关节电机</h3>
+        <p class="pw-lead" data-i18n="pw.p.mot-hip.lead">每条腿两台、整车四台达妙 DM8009，驱动腿的闭链连杆，决定腿的长度和摆角。三维模型里它们是底盘框架内、前后各一台的圆柱形电机。</p>
+        <ul class="pw-facts" aria-hidden="false"><li>4 × DM8009</li><li>FDCAN · 1 kHz</li><li><span data-i18n="pw.p.mot-hip.f3">MIT 纯力矩</span></li><li>≤ 30 N·m</li></ul>
+
+        <div class="pw-cols">
+          <section class="pw-col" aria-labelledby="pw-d-mot-hip-eh">
+            <h4 id="pw-d-mot-hip-eh" data-i18n="pw.h.emb">嵌入式实现</h4>
+            <ul><li><span data-i18n="pw.p.mot-hip.e1">走 FDCAN（HCAN2），1 kHz 收发；以 MIT 模式下发纯力矩帧（Kp = Kd = 0），力矩与角速度各用 12 位编码，量程 ±40 N·m、±10.47 rad/s。</span></li><li><span data-i18n="pw.p.mot-hip.e2">固件把单个髋电机的输出夹在 30 N·m：四台同时大力矩会拉低电池电压；各髋电机的标定零位用来把电机角度换成腿平面里的连杆角 φ1 / φ4。</span></li></ul>
+          </section>
+          <section class="pw-col" aria-labelledby="pw-d-mot-hip-ah">
+            <h4 id="pw-d-mot-hip-ah" data-i18n="pw.h.alg">控制算法</h4>
+            <ul><li><span data-i18n="pw.p.mot-hip.a1">髋电机不各自做位置环，只接收摆动力矩 T_p 与沿腿方向的虚拟推力 F_d，再由 VMC 的雅可比换成两路电机力矩：[τ1, τ4]ᵀ = Jᵀ·R·M·[T_p, F_d]ᵀ。</span></li><li><span data-i18n="pw.p.mot-hip.a2">同一套雅可比也用来反推：由两台髋电机的实际力矩估算腿端受力，用于离地检测。</span></li></ul>
+          </section>
+        </div>
+        <p class="pw-src"><span data-i18n="pw.h.src">对应源码</span> · <code>VMC.cpp · WheelLegged.cpp · DM8009</code></p>
+      </article>
+      <article class="pw-detail" id="pw-d-mot-hub" data-part="mot-hub" tabindex="-1" aria-labelledby="pw-d-mot-hub-t">
+        <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×2</span><span data-i18n="pw.p.mot-hub.kicker">电机</span></p>
+        <h3 id="pw-d-mot-hub-t" data-i18n="pw.p.mot-hub.title">轮毂电机</h3>
+        <p class="pw-lead" data-i18n="pw.p.mot-hub.lead">驱动轮由两台大疆 M3508 直接驱动，每个轮子一台，负责平衡与前进的轮力矩。三维模型里它们位于轮子中心。</p>
+        <ul class="pw-facts" aria-hidden="false"><li>2 × M3508</li><li>CAN · C620</li><li><span data-i18n="pw.p.mot-hub.f3">电流模式</span></li><li><span data-i18n="pw.p.mot-hub.f4">20 Hz 低通</span></li></ul>
+
+        <div class="pw-cols">
+          <section class="pw-col" aria-labelledby="pw-d-mot-hub-eh">
+            <h4 id="pw-d-mot-hub-eh" data-i18n="pw.h.emb">嵌入式实现</h4>
+            <ul><li><span data-i18n="pw.p.mot-hub.e1">经 C620 电调走 CAN（HCAN1），电流模式（QUAD_CURR）下发，目标力矩按转矩常数换算成电流。</span></li><li><span data-i18n="pw.p.mot-hub.e2">轮转速先过 20 Hz 三阶巴特沃斯低通再进里程计。</span></li></ul>
+          </section>
+          <section class="pw-col" aria-labelledby="pw-d-mot-hub-ah">
+            <h4 id="pw-d-mot-hub-ah" data-i18n="pw.h.alg">控制算法</h4>
+            <ul><li><span data-i18n="pw.p.mot-hub.a1">平衡由 10 状态、4 输入的增益调度 LQR 完成，输出的前两项 T_wl、T_wr 就是左右轮力矩；一条腿腾空时，对应轮力矩置 0。</span></li><li><span data-i18n="pw.p.mot-hub.a2">轮速换算成机体速度：x˙ = ω·r + L·φ˙·cosφ + L˙·sinφ，与 IMU 水平加速度一起进常加速度模型的卡尔曼滤波。</span></li></ul>
+          </section>
+        </div>
+        <p class="pw-src"><span data-i18n="pw.h.src">对应源码</span> · <code>WheelLegged.cpp · WBRController.cpp · M3508</code></p>
+      </article>
+      <article class="pw-detail" id="pw-d-mot-yaw" data-part="mot-yaw" tabindex="-1" aria-labelledby="pw-d-mot-yaw-t">
+        <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×1</span><span data-i18n="pw.p.mot-yaw.kicker">电机</span></p>
+        <h3 id="pw-d-mot-yaw-t" data-i18n="pw.p.mot-yaw.title">云台航向轴电机</h3>
+        <p class="pw-lead" data-i18n="pw.p.mot-yaw.lead">云台的左右转动由一台达妙 DM4310 完成，位于云台中央的竖直转轴上，由云台板控制。</p>
+        <ul class="pw-facts" aria-hidden="false"><li>1 × DM4310</li><li>CAN · HCAN3</li><li><span data-i18n="pw.p.mot-yaw.f3">MIT 力矩模式</span></li><li><span data-i18n="pw.p.mot-yaw.f4">IMU 角速度反馈</span></li></ul>
+
+        <div class="pw-cols">
+          <section class="pw-col" aria-labelledby="pw-d-mot-yaw-eh">
+            <h4 id="pw-d-mot-yaw-eh" data-i18n="pw.h.emb">嵌入式实现</h4>
+            <ul><li><span data-i18n="pw.p.mot-yaw.e1">走 CAN（HCAN3），工作在 MIT 力矩模式（MIT_TT），固件只下发力矩；上电时设置发射位的零位，电机掉线则云台状态机退回关闭。</span></li><li><span data-i18n="pw.p.mot-yaw.e2">输出力矩经低通滤波后下发，并按 DM4310 的最大力矩限幅。</span></li></ul>
+          </section>
+          <section class="pw-col" aria-labelledby="pw-d-mot-yaw-ah">
+            <h4 id="pw-d-mot-yaw-ah" data-i18n="pw.h.alg">控制算法</h4>
+            <ul><li><span data-i18n="pw.p.mot-yaw.a1">角度环 → 速度环的串级 PID，速度环的反馈是 IMU 的大地系 z 轴角速度，目标角度取自 IMU 偏航角，所以云台指向与底盘转动无关。</span></li><li><span data-i18n="pw.p.mot-yaw.a2">自瞄时再叠加转动惯量、黏性摩擦与库仑摩擦的力矩前馈：T = J·a + f·v + c·sign(v)，加速度与速度来自视觉预测。</span></li></ul>
+          </section>
+        </div>
+        <p class="pw-src"><span data-i18n="pw.h.src">对应源码</span> · <code>Gimbal/Actuators/Standard · DM4310</code></p>
+      </article>
+      <article class="pw-detail" id="pw-d-mot-pitch" data-part="mot-pitch" tabindex="-1" aria-labelledby="pw-d-mot-pitch-t">
+        <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×1</span><span data-i18n="pw.p.mot-pitch.kicker">电机</span></p>
+        <h3 id="pw-d-mot-pitch-t" data-i18n="pw.p.mot-pitch.title">云台俯仰轴电机</h3>
+        <p class="pw-lead" data-i18n="pw.p.mot-pitch.lead">云台的抬头低头由一台达妙 DM4310 完成，装在俯仰机构一侧，同样由云台板控制。</p>
+        <ul class="pw-facts" aria-hidden="false"><li>1 × DM4310</li><li>CAN · HCAN1</li><li><span data-i18n="pw.p.mot-pitch.f3">MIT 力矩模式</span></li><li><span data-i18n="pw.p.mot-pitch.f4">重力前馈</span></li></ul>
+
+        <div class="pw-cols">
+          <section class="pw-col" aria-labelledby="pw-d-mot-pitch-eh">
+            <h4 id="pw-d-mot-pitch-eh" data-i18n="pw.h.emb">嵌入式实现</h4>
+            <ul><li><span data-i18n="pw.p.mot-pitch.e1">走 CAN（HCAN1），工作在 MIT 力矩模式（MIT_TT），固件只下发力矩；上电时设置发射位的零位。</span></li><li><span data-i18n="pw.p.mot-pitch.e2">输出力矩经低通滤波后下发，并按 DM4310 的最大力矩限幅。</span></li></ul>
+          </section>
+          <section class="pw-col" aria-labelledby="pw-d-mot-pitch-ah">
+            <h4 id="pw-d-mot-pitch-ah" data-i18n="pw.h.alg">控制算法</h4>
+            <ul><li><span data-i18n="pw.p.mot-pitch.a1">角度环 → 速度环的串级 PID，速度环的反馈是 IMU 的机体系俯仰角速度；目标角度加上俯仰偏置后取最短弧误差。</span></li><li><span data-i18n="pw.p.mot-pitch.a2">力矩里再减去重力前馈 PITCH_FEEDFORWARD·|cos(俯仰角)|，让枪管在任何仰角都不下坠。</span></li></ul>
+          </section>
+        </div>
+        <p class="pw-src"><span data-i18n="pw.h.src">对应源码</span> · <code>Gimbal/Actuators/Standard · DM4310</code></p>
+      </article>
+      <article class="pw-detail" id="pw-d-mot-fric" data-part="mot-fric" tabindex="-1" aria-labelledby="pw-d-mot-fric-t">
+        <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×2</span><span data-i18n="pw.p.mot-fric.kicker">电机</span></p>
+        <h3 id="pw-d-mot-fric-t" data-i18n="pw.p.mot-fric.title">摩擦轮电机</h3>
+        <p class="pw-lead" data-i18n="pw.p.mot-fric.lead">发射机构有左右两个摩擦轮，各由一台大疆 M3508 驱动，夹住弹丸加速射出；两台电机位于枪管入口的两侧。</p>
+        <ul class="pw-facts" aria-hidden="false"><li>2 × M3508</li><li>CAN · HCAN1</li><li><span data-i18n="pw.p.mot-fric.f3">电流模式</span></li><li><span data-i18n="pw.p.mot-fric.f4">左右差速抑制</span></li></ul>
+
+        <div class="pw-cols">
+          <section class="pw-col" aria-labelledby="pw-d-mot-fric-eh">
+            <h4 id="pw-d-mot-fric-eh" data-i18n="pw.h.emb">嵌入式实现</h4>
+            <ul><li><span data-i18n="pw.p.mot-fric.e1">FricL、FricR 两台 M3508 走 CAN（HCAN1），电流模式（QUAD_CURR）下发力矩，输出夹在 M3508 的额定力矩内；右轮方向取反。</span></li><li><span data-i18n="pw.p.mot-fric.e2">发射机构是开 / 关两态的状态机；平均转速超过阈值就上报“已转起来”，通过 CAN 发给底盘板，作为发射策略的反馈。</span></li></ul>
+          </section>
+          <section class="pw-col" aria-labelledby="pw-d-mot-fric-ah">
+            <h4 id="pw-d-mot-fric-ah" data-i18n="pw.h.alg">控制算法</h4>
+            <ul><li><span data-i18n="pw.p.mot-fric.a1">每个摩擦轮各有一个速度 PID，目标转速相同，速度先经低通滤波。</span></li><li><span data-i18n="pw.p.mot-fric.a2">再加一个防差速 PID：把左右转速差压到 0，输出一加一减叠加到两轮力矩上，保证两个摩擦轮转速一致，弹丸不偏。</span></li></ul>
+          </section>
+        </div>
+        <p class="pw-src"><span data-i18n="pw.h.src">对应源码</span> · <code>ArmorBooster/Actuators/DualFric · M3508</code></p>
       </article>
       </div>
     </div>
