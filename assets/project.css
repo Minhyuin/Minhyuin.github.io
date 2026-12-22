@@ -190,6 +190,15 @@ html:not(.pw-ready) .pw-slider { display: none; }
 }
 .pw-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; border-radius: var(--radius-md); }
 .pw-gl:focus-visible { outline: 2px solid var(--color-accent-orange); outline-offset: 2px; }
+.pw-gl-loading {
+  position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-heading); font-size: var(--text-sm); color: var(--color-text-secondary);
+  background: var(--color-bg-overlay); border: 1px solid var(--color-border-default); border-radius: var(--radius-full);
+  padding: 8px 16px; pointer-events: none; white-space: nowrap;
+}
+.pw-gl-spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--color-border-default); border-top-color: var(--color-accent-strong); animation: pw-spin .9s linear infinite; }
+@keyframes pw-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pw-gl-spin { animation: none; border-top-color: var(--color-accent-strong); border-right-color: var(--color-accent-strong); } }
 .pw-pins3d { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .pw-pin3d {
   position: absolute; left: 0; top: 0; width: 28px; height: 28px; padding: 0; border-radius: 50%;

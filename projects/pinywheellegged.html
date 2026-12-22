@@ -100,7 +100,7 @@
     <header class="pw-model-head">
       <p class="eyebrow pw-reveal" data-i18n="pw.model.eyebrow">交互模型</p>
       <h2 class="pw-reveal" id="pw-model-title" data-i18n="pw.model.title">点击机器人的部件</h2>
-      <p class="pw-model-sub pw-reveal" data-i18n="pw.model.sub">模型取自项目的 URDF（wheelleg_v3）：腿按闭链几何实时求解，车体与云台由网格包围盒简化而来。点击带编号的部件或下方的部件列表（三维视图可拖动旋转），查看它的嵌入式实现与控制算法。</p>
+      <p class="pw-model-sub pw-reveal" data-i18n="pw.model.sub">模型取自项目的 URDF（wheelleg_v3）：腿按闭链几何实时求解，车体、云台、腿与轮子都是从 CAD 网格简化而来的真实形状。点击带编号的部件或下方的部件列表（三维视图可拖动旋转），查看它的嵌入式实现与控制算法。</p>
     </header>
 
     <div class="pw-stage pw-reveal">
@@ -162,7 +162,7 @@
             <output id="pw-length-out" for="pw-length">206 mm</output>
           </label>
           <button class="pw-rot" type="button" aria-pressed="true" hidden><span data-pw-rot-label>暂停旋转</span></button>
-          <p class="pw-note" data-i18n="pw.model.note">模型由 URDF 的闭链几何与网格包围盒简化而成；控制板与 IMU 标记的位置为示意。三维视图可拖动旋转，点击部件查看详情。</p>
+          <p class="pw-note" data-i18n="pw.model.note">模型由 No.2 机器人 wheelleg_v3 的 URDF / CAD 网格简化而来（约 1.2 MB）；编号 3 的位置取自 CAD 中的平板，并非电路板的实测位置。三维视图可拖动旋转，点击部件查看详情。</p>
         </div>
         <nav class="pw-chips" aria-label="部件列表" data-i18n-aria-label="pw.parts.label">
           <ol>

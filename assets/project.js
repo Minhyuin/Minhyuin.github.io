@@ -243,6 +243,7 @@
       P[k] = [(a.pts[k][0] + (b.pts[k][0] - a.pts[k][0]) * u) * MM, (a.pts[k][1] + (b.pts[k][1] - a.pts[k][1]) * u) * MM];
     });
     P.L = (a.L + (b.L - a.L) * u) * MM;
+    P.t = t;                                  // 三维模型用滑块位置在自己的关节角表里插值
     return P;
   }
   function pathOf(P, names) {
@@ -292,7 +293,9 @@
     if (!gl) return;
     var anc = gl.anchors();
     pins3d.forEach(function (b, i) {
-      var a = anc[i]; if (!a) return;
+      var a = anc[i];
+      if (!a) { b.style.display = 'none'; return; }
+      b.style.display = '';
       var pt = gl.project(a.p);
       b.style.transform = 'translate(' + pt.x.toFixed(1) + 'px,' + pt.y.toFixed(1) + 'px) translate(-50%,-50%)';
     });
@@ -308,9 +311,14 @@
   }
   function drop3D() {
     gl = null; pins3d.forEach(function (b) { b.remove(); }); pins3d = [];
+    var ld = glBox && glBox.querySelector('.pw-gl-loading'); if (ld) ld.remove();
     if (glBox) glBox.hidden = true;
     var w = document.querySelector('.pw-svg-wrap'); if (w) w.classList.remove('pw-gl-on');
     syncRot();
+  }
+  function meshUrl() {
+    var sc = document.querySelector('script[src*="model3d.js"]');
+    return sc ? sc.src.replace(/model3d\.js[^/]*$/, 'robot-meshes.bin') : 'robot-meshes.bin';
   }
   function init3D() {
     var canvas = glBox && glBox.querySelector('canvas');
@@ -323,10 +331,21 @@
         onSelect: function (part) { if (part) toggleSel(part); else select('overview', { hash: true }); },
         onHover: function (part) { markHover(part || ''); },
         onFrame: placePins,
-        onLost: drop3D
+        onLost: drop3D,
+        meshUrl: meshUrl(),
+        onReady: function () {
+          var ld = glBox.querySelector('.pw-gl-loading'); if (ld) ld.remove();
+          glBox.setAttribute('data-pw-gl', 'ready'); placePins();
+        },
+        onFail: drop3D
       });
     } catch (e) { gl = null; glBox.hidden = true; wrap.classList.remove('pw-gl-on'); return; }
     var host = glBox.querySelector('.pw-pins3d');
+    var ld = document.createElement('div');
+    ld.className = 'pw-gl-loading'; ld.setAttribute('role', 'status');
+    ld.innerHTML = '<span class="pw-gl-spin" aria-hidden="true"></span><span data-pw-loading></span>';
+    ld.lastChild.textContent = msg('pw.model.loading', '正在加载三维模型…');
+    glBox.appendChild(ld);
     gl.anchors && [0, 1, 2, 3].forEach(function (i) {
       var part = ['leg', 'spring', 'mcu', 'mcu'][i];
       var n = { leg: 1, spring: 2, mcu: 3 }[part];
