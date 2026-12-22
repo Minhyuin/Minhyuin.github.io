@@ -288,13 +288,13 @@
         <p class="pw-kicker"><span class="pw-num" aria-hidden="true">2</span><span data-i18n="pw.p.chassis.kicker">结构</span></p>
         <h3 id="pw-d-chassis-t" data-i18n="pw.p.chassis.title">底盘</h3>
         <p class="pw-lead" data-i18n="pw.p.chassis.lead">底盘是整车的骨架：车体框架里装着四台髋电机，左右各挂一条闭链腿和一个驱动轮，由底盘板控制。平衡主要靠一个全身 LQR：它同时看车的位移、速度、偏航、两条腿的摆角和车体俯仰共 10 个状态量，输出两个轮力矩和两个腿力矩；增益按左右腿长实时计算，平衡、小陀螺、上台阶和跳跃各有一套。</p>
-        <p class="pw-more" data-i18n="pw.p.chassis.more">底盘板还管功率：按裁判系统的功率上限和超级电容里的能量，把允许的功率按比例分给各台电机。它的 12 个状态见「总览」里的<a href="#pw-d-overview" data-pw-go="overview" data-pw-tab="fsm">底盘状态机</a>。</p>
+        <p class="pw-more" data-i18n="pw.p.chassis.more">底盘板还管功率：按裁判系统的功率上限和超级电容里的能量，把允许的功率按比例分给各台电机。它的状态和切换见「总览」里的<a href="#pw-d-overview" data-pw-go="overview" data-pw-tab="fsm">底盘状态机</a>。</p>
       </article>
       <article class="pw-detail" id="pw-d-gimbal" data-part="gimbal" tabindex="-1" aria-labelledby="pw-d-gimbal-t">
         <p class="pw-kicker"><span class="pw-num" aria-hidden="true">3</span><span data-i18n="pw.p.gimbal.kicker">结构</span></p>
         <h3 id="pw-d-gimbal-t" data-i18n="pw.p.gimbal.title">云台</h3>
         <p class="pw-lead" data-i18n="pw.p.gimbal.lead">云台装在底盘顶上，可以绕竖直轴整圈转动（航向），也可以抬头低头（俯仰），发射机构的两个摩擦轮和枪管跟着俯仰一起动。它由单独的云台板控制：平时按云台自己的 IMU 锁住朝向，两台电机都用角度环套速度环的 PID；自瞄时目标角度来自视觉。</p>
-        <p class="pw-more" data-i18n="pw.p.gimbal.more">底盘腾空（比如跳跃）时，底盘板会把这个状态告诉云台板，航向轴就不再锁定朝向，而是对正车头或车尾。它的 5 个状态见「总览」里的<a href="#pw-d-overview" data-pw-go="overview" data-pw-tab="gfsm">云台状态机</a>，电机见「电机」里的<a href="#pw-d-mot-yaw" data-pw-go="mot-yaw">航向轴</a>、<a href="#pw-d-mot-pitch" data-pw-go="mot-pitch">俯仰轴</a>和<a href="#pw-d-mot-fric" data-pw-go="mot-fric">摩擦轮</a>电机。</p>
+        <p class="pw-more" data-i18n="pw.p.gimbal.more">在运行状态下，如果底盘腾空（比如跳跃），底盘板会把这个状态告诉云台板，航向轴就不再锁定朝向，而是对正车头或车尾。它的状态和切换见「总览」里的<a href="#pw-d-overview" data-pw-go="overview" data-pw-tab="gfsm">云台状态机</a>，电机见「电机」里的<a href="#pw-d-mot-yaw" data-pw-go="mot-yaw">航向轴</a>、<a href="#pw-d-mot-pitch" data-pw-go="mot-pitch">俯仰轴</a>和<a href="#pw-d-mot-fric" data-pw-go="mot-fric">摩擦轮</a>电机。</p>
       </article>
       <article class="pw-detail" id="pw-d-mot-hip" data-part="mot-hip" tabindex="-1" aria-labelledby="pw-d-mot-hip-t">
         <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×4</span><span data-i18n="pw.p.mot-hip.kicker">电机</span></p>
