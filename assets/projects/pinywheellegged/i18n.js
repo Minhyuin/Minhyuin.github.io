@@ -38,7 +38,7 @@ window.MYUIN_EN_EXTRA = Object.assign(window.MYUIN_EN_EXTRA || {}, {
   "pw.meta.title": "PinyWheellegged — Mingyuan Yu",
   "pw.model.eyebrow": "Interactive model",
   "pw.model.loading": "Loading 3D model…",
-  "pw.model.note": "Simplified from the URDF / CAD meshes of the No.2 robot (wheelleg_v3, about 1.2 MB); marker 3 sits on flat plates of the CAD, not on measured board positions. Drag the 3D view to rotate, click a part for details.",
+  "pw.model.note": "Simplified from the URDF / CAD meshes of the No.2 robot (wheelleg_v3, about 2.4 MB); marker 3 sits on flat plates of the CAD, not on measured board positions. Drag the 3D view to rotate, click a part for details.",
   "pw.model.sub": "The model comes from the project URDF (wheelleg_v3): the legs are solved in real time from the closed-chain geometry, and the chassis, gimbal, legs and wheels are simplified real shapes from the CAD meshes. Click a numbered part or the list below (the 3D view can be dragged to rotate) to see its embedded implementation and control algorithm.",
   "pw.model.title": "Click a part of the robot",
   "pw.more.eyebrow": "More",

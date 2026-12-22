@@ -363,6 +363,7 @@
     if (rotBtn) rotBtn.addEventListener('click', function () { userPaused = !userPaused; if (gl) gl.setAuto(!userPaused && !reduced.matches); syncRot(); });
     var onMotion = function () { if (gl) gl.setAuto(!userPaused && !reduced.matches); syncRot(); };
     if (reduced.addEventListener) reduced.addEventListener('change', onMotion);
+    if (/[?&]pwdebug/.test(location.search)) window.__pwgl = gl;      // QA hook: zoom / camera control from the console
     gl.setPose(lerpPose(slider ? parseFloat(slider.value) : 0.5));
     gl.setSelected(active);
     syncRot();

@@ -2,7 +2,7 @@
  *
  * No library, no CDN: plain JS (~35 KB). The geometry is the wheelleg_v3 CAD export of the robot
  * (SolidWorks-to-URDF), decimated offline by tools/prepare-pinywheellegged-meshes.py into one compact binary,
- * assets/projects/pinywheellegged/robot-meshes.bin (≈1.2 MB, ~140k triangles, int16 positions + uint16 indices).
+ * assets/projects/pinywheellegged/robot-meshes.bin (≈2.4 MB, ~270k triangles, int16 positions + uint16 indices).
  * It is fetched lazily; until it has arrived the canvas shows only the ground disc and a loading indicator.
  *
  * Kinematics: the URDF joint tree (origins, rpy, axes) is stored inside the binary; for every leg length the
@@ -194,13 +194,13 @@
   var PAL = {
     light: {
       sky: '#FFFDF6', gnd: '#BDB6A3',
-      body: '#34322D', dark: '#25241F', motor: '#5E5C56', metal: '#A9A599', board: '#C9BC86', link: '#C7C3B7',
+      body: '#34322D', dark: '#25241F', motor: '#5E5C56', metal: '#A9A599', board: '#BDB48F', link: '#C7C3B7',
       tyre: '#191815', hub: '#9D998D', spring: '#7F9A62', rod: '#CFCBBF',
       line: '#14130F', lineA: 0.9, ring: '#9B9890', ringA: .6, shadow: '#3A3832', shadowA: .24
     },
     dark: {
       sky: '#9A9588', gnd: '#2A2822',
-      body: '#524F48', dark: '#3A3832', motor: '#807C70', metal: '#ADA999', board: '#CDBF8E', link: '#C6C1B2',
+      body: '#524F48', dark: '#3A3832', motor: '#807C70', metal: '#ADA999', board: '#B9AE86', link: '#C6C1B2',
       tyre: '#24231F', hub: '#9A9689', spring: '#8FA571', rod: '#D5D1C4',
       line: '#080807', lineA: .95, ring: '#7C786A', ringA: .6, shadow: '#000000', shadowA: .55
     }
@@ -326,7 +326,7 @@
     var yaw = .78, pitch = .36, auto = !!opts.autoRotate, speed = 0, lastInteract = -1e9, hoverIn = false, dragging = false;
     var width = 0, height = 0, dpr = 1, visible = true, running = false, lastT = 0, dirty = true, lost = false;
     var cam = [0, 0, 0], VP = null;
-    var TARGET_Y = 270, FOV = 30 * Math.PI / 180;
+    var focus = null, TARGET_Y = 270, FOV = 30 * Math.PI / 180;
 
     function theme() {
       var t = document.documentElement.getAttribute('data-theme');
@@ -344,10 +344,11 @@
     }
 
     function cameraMatrix() {
-      var asp = width / height, R = 420;
+      var asp = width / height, R = focus ? focus.r : 420;
       var dist = R / (Math.tan(FOV / 2) * Math.min(1, asp)) * 1.02;
-      cam = [Math.cos(pitch) * Math.sin(yaw) * dist, TARGET_Y + Math.sin(pitch) * dist, Math.cos(pitch) * Math.cos(yaw) * dist];
-      var V = lookAt(cam, [0, TARGET_Y, 0], [0, 1, 0]);
+      var tg = focus ? focus.t : [0, TARGET_Y, 0];
+      cam = [tg[0] + Math.cos(pitch) * Math.sin(yaw) * dist, tg[1] + Math.sin(pitch) * dist, tg[2] + Math.cos(pitch) * Math.cos(yaw) * dist];
+      var V = lookAt(cam, tg, [0, 1, 0]);
       VP = mul(persp(FOV, asp, 200, 6000), V);
     }
 
@@ -400,7 +401,7 @@
         var rc = hex(pal.ring), sc = hex(pal.shadow);
         gl.uniform4f(grnd.u.uRing, rc[0], rc[1], rc[2], pal.ringA);
         gl.uniform4f(grnd.u.uShadow, sc[0], sc[1], sc[2], pal.shadowA);
-        var dist = Math.hypot(cam[0], cam[1] - TARGET_Y, cam[2]);
+        var dist = Math.hypot(cam[0] - (focus ? focus.t[0] : 0), cam[1] - (focus ? focus.t[1] : TARGET_Y), cam[2] - (focus ? focus.t[2] : 0));
         gl.uniform1f(grnd.u.uPxMm, 1 / (height / (2 * Math.tan(FOV / 2) * dist)));
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         gl.depthMask(false);
@@ -587,6 +588,9 @@
       anchors: anchors, project: project, redraw: invalidate, theme: theme,
       poke: touch, pickAt: pickAt,
       setView: function (y, p) { yaw = y; if (p != null) pitch = p; invalidate(); },
+      /* debug / QA: zoom on a world point (scene mm) with the given radius; focusOn(null) restores the default framing */
+      focusOn: function (t, r) { focus = t ? { t: t, r: r || 200 } : null; invalidate(); },
+      wheelPos: function () { var o = byId.right_hub; return [o.m[12], o.m[13], o.m[14]]; },
       stats: function () { return { meshes: objs.length, tris: objs.reduce(function (s, o) { return s + o.n / 3; }, 0) }; }
     };
   }

@@ -14,7 +14,7 @@ The JSON carries the URDF joint tree (origins, rpy, axes), per-mesh metadata (li
 bbox, offsets) and per-pose joint angles (15 leg lengths, closed chain solved incl. the gas spring).
 
 Requirements (temporary tooling, NOT needed by the site at run time):
-    python3 -m venv venv && venv/bin/pip install numpy scipy fast_simplification
+    python3 -m venv venv && venv/bin/pip install numpy scipy meshoptimizer
 
 Usage:
     venv/bin/python tools/prepare-pinywheellegged-meshes.py <wheelleg_v3 dir> assets/projects/pinywheellegged/robot-meshes.bin
@@ -25,7 +25,7 @@ import xml.etree.ElementTree as ET
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-import fast_simplification as fs
+import meshoptimizer as meshopt
 
 ROOT, OUT = sys.argv[1], sys.argv[2]
 MESH = ROOT + '/meshes/'
@@ -58,25 +58,27 @@ def components(V, F):
     return nc, lab[F[:, 0]]
 
 
-def decimate(V, F, target):
-    """quadric decimation to ~target triangles, compacted."""
-    if len(F) <= target:
-        use = np.unique(F)
-        remap = -np.ones(len(V), dtype=np.int64)
-        remap[use] = np.arange(len(use))
-        return V[use], remap[F]
-    P, T = V.astype(np.float32), F.astype(np.int32)
-    for _ in range(4):                      # disconnected meshes stop early: repeat until near the target
-        if len(T) <= target * 1.15:
-            break
-        P, T = fs.simplify(P, T, target_reduction=min(0.98, 1.0 - target / float(len(T))), agg=8)
-    P = P.astype(np.float64)
-    # drop degenerate / unused
+def compact(V, T):
     T = T[(T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])]
     use = np.unique(T)
-    remap = -np.ones(len(P), dtype=np.int64)
+    remap = -np.ones(len(V), dtype=np.int64)
     remap[use] = np.arange(len(use))
-    return P[use], remap[T]
+    return V[use], remap[T]
+
+
+def decimate(V, F, target):
+    """meshoptimizer quadric edge-collapse simplification (border-aware, sparse mode for sub-meshes), compacted.
+    The error limit is deliberately loose so the triangle budget decides; meshopt still collapses the cheapest
+    edges first, which keeps thin plates, rims and open borders much cleaner than the earlier clustering."""
+    if len(F) <= target:
+        return compact(V, F)
+    P = np.ascontiguousarray(V, dtype=np.float32)
+    I = np.ascontiguousarray(F, dtype=np.uint32).reshape(-1)
+    dest = np.zeros_like(I)
+    err = np.zeros(1, dtype=np.float32)
+    n = meshopt.simplify(dest, I, P, target_index_count=int(target) * 3, target_error=1.0,
+                         options=meshopt.SIMPLIFY_SPARSE if hasattr(meshopt, 'SIMPLIFY_SPARSE') else 2, result_error=err)
+    return compact(V, dest[:n].reshape(-1, 3).astype(np.int64))
 
 
 def sub(V, F, mask):
@@ -133,11 +135,11 @@ grp[hip] = 1                            # 1 = hip motors / axis hardware
 grp[main] = 0                           # 0 = main frame
 fg = grp[cl]
 print('base_link groups (tris):', [int((fg == g).sum()) for g in range(5)])
-emit('base_frame', 'base_link', PART_MCU, 'body', V, F[fg == 0], 24000)
-emit('base_hip', 'base_link', PART_LEG, 'motor', V, F[fg == 1], 7000)
-emit('base_parts', 'base_link', PART_MCU, 'dark', V, F[fg == 3], 12000)
-emit('base_small', 'base_link', PART_MCU, 'metal', V, F[fg == 4], 6000, tiny=6.0)
-emit('base_plates', 'base_link', PART_MCU, 'board', V, F[fg == 2], 4000)
+emit('base_frame', 'base_link', PART_MCU, 'body', V, F[fg == 0], 34000)
+emit('base_hip', 'base_link', PART_LEG, 'motor', V, F[fg == 1], 12000)
+emit('base_parts', 'base_link', PART_MCU, 'dark', V, F[fg == 3], 22000)
+emit('base_small', 'base_link', PART_MCU, 'metal', V, F[fg == 4], 8000, tiny=6.0)
+emit('base_plates', 'base_link', PART_MCU, 'board', V, F[fg == 2], 8000)
 BASE_PLATES = [(lo[c], hi[c], int(cnt[c])) for c in range(nc) if grp[c] == 2]
 
 # gimbal yaw / pitch
@@ -145,26 +147,29 @@ V, F = load_stl('gimbal_yaw_link.STL')
 nc, cl = components(V, F)
 cnt = np.bincount(cl, minlength=nc)
 yaw_small = cnt < 400
-emit('yaw_body', 'gimbal_yaw_link', PART_MCU, 'dark', V, F[~yaw_small[cl]], 9000)
-emit('yaw_small', 'gimbal_yaw_link', PART_MCU, 'metal', V, F[yaw_small[cl]], 1500)
+emit('yaw_body', 'gimbal_yaw_link', PART_MCU, 'dark', V, F[~yaw_small[cl]], 24000)
+emit('yaw_small', 'gimbal_yaw_link', PART_MCU, 'metal', V, F[yaw_small[cl]], 3000)
 V, F = load_stl('gimbal_pitch_link.STL')
 nc, cl = components(V, F)
 cnt = np.bincount(cl, minlength=nc)
 pit_small = cnt < 3000
-emit('pitch_body', 'gimbal_pitch_link', PART_MCU, 'dark', V, F[~pit_small[cl]], 18000)
-emit('pitch_small', 'gimbal_pitch_link', PART_MCU, 'metal', V, F[pit_small[cl]], 6000, tiny=3.0)
+emit('pitch_body', 'gimbal_pitch_link', PART_MCU, 'dark', V, F[~pit_small[cl]], 60000)
+emit('pitch_small', 'gimbal_pitch_link', PART_MCU, 'metal', V, F[pit_small[cl]], 14000, tiny=3.0)
 
 # legs / wheels / springs (left + right)
-LEG_TARGET = {'front1': 900, 'front2': 900, 'front3': 900, 'front4': 900, 'rear1': 3500, 'rear2': 6000}
+LEG_TARGET = {'front1': 900, 'front2': 900, 'front3': 900, 'front4': 900, 'rear1': 6000, 'rear2': 14000}
 for side in ('left', 'right'):
     for k, t in LEG_TARGET.items():
         V, F = load_stl('%s_%s_link.STL' % (side, k))
         emit('%s_%s' % (side, k), '%s_%s_link' % (side, k), PART_LEG, 'link', V, F, t)
     V, F = load_stl('%s_wheel_link.STL' % side)
-    r = np.hypot(V[F][:, :, 0].mean(1), V[F][:, :, 1].mean(1))
-    tyre = r > 52.0
-    emit('%s_tyre' % side, '%s_wheel_link' % side, PART_LEG, 'tyre', V, F[tyre], 4500)
-    emit('%s_hub' % side, '%s_wheel_link' % side, PART_LEG, 'hub', V, F[~tyre], 4500)
+    # decimate the WHOLE wheel first, then split tyre / hub on the result (splitting first leaves open borders that
+    # the simplifier eats, which is what made the old rims ragged and holey)
+    Vw, Fw = decimate(V, F, 22000)
+    r = np.hypot(Vw[Fw][:, :, 0].mean(1), Vw[Fw][:, :, 1].mean(1))
+    tyre = r > 46.0
+    emit('%s_tyre' % side, '%s_wheel_link' % side, PART_LEG, 'tyre', Vw, Fw[tyre], 10 ** 9)
+    emit('%s_hub' % side, '%s_wheel_link' % side, PART_LEG, 'hub', Vw, Fw[~tyre], 10 ** 9)
     for k in ('spring1', 'spring2'):
         V, F = load_stl('%s_%s_link.STL' % (side, k))
         emit('%s_%s' % (side, k), '%s_%s_link' % (side, k), PART_SPRING, 'spring' if k == 'spring1' else 'rod', V, F, 1500)
