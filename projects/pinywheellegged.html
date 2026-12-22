@@ -100,7 +100,7 @@
     <header class="pw-model-head">
       <p class="eyebrow pw-reveal" data-i18n="pw.model.eyebrow">交互模型</p>
       <h2 class="pw-reveal" id="pw-model-title" data-i18n="pw.model.title">点击机器人的部件</h2>
-      <p class="pw-model-sub pw-reveal" data-i18n="pw.model.sub">模型取自项目的 URDF（wheelleg_v3）：腿按闭链几何实时求解，车体、云台、腿与轮子都是从 CAD 网格简化而来的真实形状。点击带编号的部件、电机标记或下方的列表（三维视图可拖动旋转），查看它的嵌入式实现与控制算法。</p>
+      <p class="pw-model-sub pw-reveal" data-i18n="pw.model.sub">模型取自项目的 URDF（wheelleg_v3）：腿按闭链几何实时求解，车体、云台、腿与轮子都是从 CAD 网格简化而来的真实形状。点击带编号的部件、电机标记或下方的列表（三维视图可拖动旋转），查看对应部件的详情。</p>
     </header>
 
     <div class="pw-stage pw-reveal">
@@ -112,7 +112,7 @@
           </div>
 <svg class="pw-svg" viewBox="-300 -150 600 610" role="img" focusable="false" aria-labelledby="pw-svg-title pw-svg-desc">
 <title id="pw-svg-title" data-i18n="pw.svg.title">轮腿机器人简化侧视模型（三维不可用时的备用图）</title>
-<desc id="pw-svg-desc" data-i18n="pw.svg.desc">由 wheelleg_v3 的 URDF 几何求解出的侧视简化模型。可点击带编号的部件查看嵌入式实现与控制算法。</desc>
+<desc id="pw-svg-desc" data-i18n="pw.svg.desc">由 wheelleg_v3 的 URDF 几何求解出的侧视简化模型。可点击带编号的部件查看详情。</desc>
 <line class="pw-ground" x1="-320" y1="429.0" x2="320" y2="429.0"/>
 <g id="pw-robot" class="pw-robot" transform="translate(0 164.5)">
 <polygon class="pw-ghost" points="-173.4,-281.0 -161.3,-273.0 -160.7,-259.0 -123.9,-255.0 -156.2,-251.0 -149.0,-249.0 -149.0,-237.0 40.3,-235.0 39.3,-79.0 21.0,-77.0 20.5,-67.0 30.0,-65.0 30.0,-61.0 -30.0,-61.0 -44.9,-77.0 -97.0,-79.0 -97.8,-133.0 -199.0,-239.0 -199.0,-243.0 -205.0,-245.0 -204.7,-273.0 -192.6,-281.0"/>
@@ -188,7 +188,7 @@
       <article class="pw-detail" id="pw-d-overview" data-part="overview" tabindex="-1" aria-labelledby="pw-d-overview-t">
         <p class="pw-kicker"><span data-i18n="pw.p.overview.kicker">总览</span></p>
         <h3 id="pw-d-overview-t" data-i18n="pw.p.overview.title">控制系统总览</h3>
-        <p class="pw-lead" data-i18n="pw.p.overview.lead">这是一台带闭链腿的双轮腿式平衡机器人（轮腿步兵），底盘和云台各有一块主控板。固件把整条控制链放进 1 kHz 的 FreeRTOS 循环里；点击带编号的部件（三维视图可拖动旋转），看它对应的嵌入式实现和控制算法。</p>
+        <p class="pw-lead" data-i18n="pw.p.overview.lead">这是一台带闭链腿的双轮腿式平衡机器人（轮腿步兵），底盘和云台各有一块主控板。固件把整条控制链放进 1 kHz 的 FreeRTOS 循环里；点击带编号的部件（三维视图可拖动旋转），查看对应部件的说明。</p>
         <ol class="pw-flow" aria-label="控制链路" data-i18n-aria-label="pw.p.overview.flowLabel"><li><strong><span data-i18n="pw.p.overview.fl1">传感</span></strong><span><span data-i18n="pw.p.overview.fs1">IMU · 电机反馈</span></span></li><li><strong><span data-i18n="pw.p.overview.fl2">估计</span></strong><span><span data-i18n="pw.p.overview.fs2">姿态 · 速度 · 离地</span></span></li><li><strong><span data-i18n="pw.p.overview.fl3">决策</span></strong><span><span data-i18n="pw.p.overview.fs3">13 状态状态机</span></span></li><li><strong><span data-i18n="pw.p.overview.fl4">平衡</span></strong><span><span data-i18n="pw.p.overview.fs4">增益调度 LQR</span></span></li><li><strong><span data-i18n="pw.p.overview.fl5">腿部</span></strong><span><span data-i18n="pw.p.overview.fs5">VMC · 腿长环</span></span></li><li><strong><span data-i18n="pw.p.overview.fl6">执行</span></strong><span><span data-i18n="pw.p.overview.fs6">CAN · 力矩 / 电流</span></span></li></ol>
         <h4 class="pw-feat-h" data-i18n="pw.p.overview.fh">固件已实现的功能</h4>
         <ul class="pw-feats"><li><span data-i18n="pw.p.overview.ft1">基础平衡与制动</span></li><li><span data-i18n="pw.p.overview.ft2">滚转角控制</span></li><li><span data-i18n="pw.p.overview.ft3">腿长控制</span></li><li><span data-i18n="pw.p.overview.ft4">滞空控制优化</span></li><li><span data-i18n="pw.p.overview.ft5">小位移自启</span></li><li><span data-i18n="pw.p.overview.ft6">小陀螺</span></li><li><span data-i18n="pw.p.overview.ft7">原地跳跃</span></li><li><span data-i18n="pw.p.overview.ft8">台阶跨越</span></li><li><span data-i18n="pw.p.overview.ft9">稳定飞坡</span></li><li><span data-i18n="pw.p.overview.ft10">翻倒自救</span></li><li><span data-i18n="pw.p.overview.ft11">气弹簧补偿</span></li><li><span data-i18n="pw.p.overview.ft12">异常检测</span></li><li><span data-i18n="pw.p.overview.ft13">全向移动</span></li><li><span data-i18n="pw.p.overview.ft14">车体前后同一化</span></li></ul>

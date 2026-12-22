@@ -40,7 +40,7 @@ window.MYUIN_EN_EXTRA = Object.assign(window.MYUIN_EN_EXTRA || {}, {
   "pw.meta.title": "PinyWheellegged — Mingyuan Yu",
   "pw.model.eyebrow": "Interactive model",
   "pw.model.loading": "Loading 3D model…",
-  "pw.model.sub": "The model comes from the project URDF (wheelleg_v3): the legs are solved in real time from the closed-chain geometry, and the chassis, gimbal, legs and wheels are simplified real shapes from the CAD meshes. Click a numbered part, a motor marker or the lists below (the 3D view can be dragged to rotate) to see its embedded implementation and control algorithm.",
+  "pw.model.sub": "The model comes from the project URDF (wheelleg_v3): the legs are solved in real time from the closed-chain geometry, and the chassis, gimbal, legs and wheels are simplified real shapes from the CAD meshes. Click a numbered part, a motor marker or the lists below (the 3D view can be dragged to rotate) to see its details.",
   "pw.model.title": "Click a part of the robot",
   "pw.more.eyebrow": "More",
   "pw.more.title": "Beyond the model",
@@ -105,7 +105,7 @@ window.MYUIN_EN_EXTRA = Object.assign(window.MYUIN_EN_EXTRA || {}, {
   "pw.p.overview.ft8": "Step climbing",
   "pw.p.overview.ft9": "Stable ramp flight",
   "pw.p.overview.kicker": "Overview",
-  "pw.p.overview.lead": "This is a two-wheeled balancing robot with closed-chain legs (a wheel-legged infantry robot), with one main controller board in the chassis and one in the gimbal. The firmware runs the whole control chain in a 1 kHz FreeRTOS loop; click a numbered part (the 3D view can be dragged to rotate) to see its embedded implementation and control algorithm.",
+  "pw.p.overview.lead": "This is a two-wheeled balancing robot with closed-chain legs (a wheel-legged infantry robot), with one main controller board in the chassis and one in the gimbal. The firmware runs the whole control chain in a 1 kHz FreeRTOS loop; click a numbered part (the 3D view can be dragged to rotate) to see its details.",
   "pw.p.overview.title": "Control system overview",
   "pw.p.spring.kicker": "Passive",
   "pw.p.spring.lead": "A gas spring sits in parallel on each leg and helps the hip motors carry the weight. It is passive, but the controller has to know how much force it adds.",
@@ -119,6 +119,6 @@ window.MYUIN_EN_EXTRA = Object.assign(window.MYUIN_EN_EXTRA || {}, {
   "pw.rot.pause": "Pause rotation",
   "pw.rot.play": "Auto-rotate",
   "pw.slider.label": "Leg length",
-  "pw.svg.desc": "A simplified side view solved from the wheelleg_v3 URDF geometry. Click a numbered part to see its embedded implementation and control algorithm.",
+  "pw.svg.desc": "A simplified side view solved from the wheelleg_v3 URDF geometry. Click a numbered part to see its details.",
   "pw.svg.title": "Simplified side-view model of the wheel-legged robot (fallback when 3D is unavailable)"
 });
