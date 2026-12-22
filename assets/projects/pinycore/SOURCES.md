@@ -26,38 +26,35 @@ and an arrow from Topic's Pub-Sub to FreeRTOS). Each box was then checked agains
 - The cylinder labels are the build tools: CMake, Kconfig (`tools/Kconfig`), Python (`tools/script/Kconfig2h.py`).
 
 ## Cards → where each claim comes from
+The copy was cut down to one short sentence per module (2026-12-23, at 老大's request); each remaining claim maps to:
+
 | Page item | Source |
 | --- | --- |
-| Overview: purpose, "only shared code, robot logic lives in App" | `README.md` / `README.zh-CN.md` |
-| Overview: design ideas (abstraction via SoC + BSP, Kconfig, thread safety) | `.docs/profile.md` |
-| Overview: C++23 / C11, FreeRTOS, STM32 HAL | `AGENTS.md` |
-| Start-up sequence | `Src/Common/Soc/*/hal/Core/Src/main.c` (`initPinyCore()`), `Src/PinyCore.cpp` |
-| App: AppTask, schedule(), 1 tick delay | `Src/App/AppManager.{hpp,cpp}`, `Src/Config/FreeRTOSConfig.h` (tick 1000 Hz) |
-| Chassis / gimbal types, empty slots | `Src/App/RobotModules/{Chassis,Gimbal}/Kconfig`, empty `Actuators/*` files, `Src/App/CMakeLists.txt` |
-| PowerCtrl | `Src/App/RobotModules/Chassis/PowerCtrl/README.zh-CN.md`, its `Kconfig` (RLS option) |
-| UI | `Src/App/UI/README.zh-CN.md` |
-| Cmd (event bits, handlers, message bus of queues) | `Src/System/Cmd/README.zh-CN.md`, `Cmd.{hpp,cpp}` (CmdTask) |
-| Comm (100 Hz default, ISR → queue) | `Src/System/Comm/README.zh-CN.md` |
-| INS (BMI088, calibration, DCM, publishes `insTopic`) | `Src/System/INS/README.zh-CN.md`, `INS.{hpp,cpp}`, `Topic/TopicRouter.hpp` |
-| Topic (queue per subscriber, publish never waits: `xQueueSend(…, 0)`) | `Src/System/Topic/Topic.hpp` |
-| Topic example (Gimbal depth 4, Bipedal depth 2) | firmware `Src/App/RobotModules/Gimbal/Gimbal.hpp`, `Chassis/Actuators/Bipedal/Bipedal.cpp` |
-| Daemons (200 Hz, heap watch, malloc-failed / stack-overflow hooks) | `Src/System/Daemons/Daemons.{hpp,cpp}` |
-| Identification | `Src/System/Identification/README.zh-CN.md` |
-| Motor: IMotor commands, MotorTask 1000 Hz, 5 brands / 19 models, CAN / FDCAN / RS485 | `Src/Common/Extensions/Motor/Core/**`, `Motor/Kconfig` |
-| RemoteControl (DT7, ET08A, VT13, sets an event bit for Cmd) | `Src/Common/Extensions/RemoteControl/`, Cmd README data flow |
-| Referee | `Src/Common/Extensions/Referee/README.zh-CN.md` |
-| SuperCap (200 Hz default, command / feedback fields) | `Src/Common/Extensions/SuperCap/README.zh-CN.md`, `SuperCapMsg.hpp` |
-| Sensor (BMI088 over SPI) | `Src/Common/Extensions/Sensor/` |
-| LED (WS2812 / RGB, PWM or SPI + DMA, LEDTask) | `Src/Common/Extensions/LED/` |
-| Buzzer (BuzzerTask, start-up tune) | `Src/Common/Extensions/buzzer/`, `BuzzerNote.hpp` (`PinyCore[]`), `AppManager.cpp` |
-| Bsp (singletons via CRTP, registerCallback) | `Src/Common/Bsp/README.md`, `Bsp_can.hpp` |
-| SOC (three chips, hal / link.ld / debug, -mcpu / FPU / linker script, HAL fetched from ST) | `Src/Common/Soc/CMakeLists.txt`, `Soc/Kconfig`, `Soc/<chip>/`, `stm32h723vgtx/Soc.hpp` |
-| Kernel (Task<> CRTP template, static tasks, priority bands, task list) | `Src/Common/Kernel/Task.hpp`, every `Task("…", TaskPriority_e::…)` in `Src/` |
-| DWT (cycle counter, µs delay, HAL_Delay redirected) | `Src/Utils/Dwt/Dwt.{hpp,cpp}` |
-| Other Utils | `Src/Utils/**` READMEs and headers; placeholders (Ballistic, Cordic, OLS, Ramp, Riccati) are not listed |
-| Build flow | `tools/Kconfig/Kconfig.cmake`, `tools/script/Kconfig2h.py`, `tools/cmake/FindLib/*`, README requirements and debug list |
-| CI / CD / release | `.github/workflows/{ci,cd,release}.yml` |
-| Example robot: modules, `mconfig` / `sconfig`, master / slave split, FDCAN packets | firmware `Src/App/AppManager.cpp`, `mconfig`, `sconfig`, `Src/App/RobotModules/Gimbal/Actuators/Standard/Standard.{hpp,cpp}` |
+| Overview: only shared code, robot logic lives in App | `README.md` / `README.zh-CN.md` |
+| Overview: layered (SoC + BSP), Kconfig trimming, queues / event groups | `.docs/profile.md`, `Src/System/Cmd/README.zh-CN.md` |
+| App: AppManager calls registered callbacks every 1 ms in a fixed order | `Src/App/AppManager.{hpp,cpp}`, `Src/Config/FreeRTOSConfig.h` (tick 1000 Hz) |
+| Chassis / gimbal types, implemented per robot | `Src/App/RobotModules/{Chassis,Gimbal}/Kconfig`, empty `Actuators/*` files |
+| PowerCtrl (referee power limit) | `Src/App/RobotModules/Chassis/PowerCtrl/README.zh-CN.md` |
+| UI (drawn through the referee system) | `Src/App/UI/README.zh-CN.md` |
+| Bsp (singletons, callbacks by handle and ID) and the code line | `Src/Common/Bsp/README.md`, `Bsp_can.hpp` |
+| Extensions: Motor (one interface, five brands) | `Src/Common/Extensions/Motor/Core/**`, `Motor/Kconfig` |
+| RemoteControl (DT7, ET08A, VT13) | `Src/Common/Extensions/RemoteControl/` |
+| Referee, SuperCap | `Src/Common/Extensions/{Referee,SuperCap}/README.zh-CN.md` |
+| Sensor (BMI088, feeds INS) | `Src/Common/Extensions/Sensor/`, `Src/System/INS/` |
+| LED (WS2812 / RGB), Buzzer (notes) | `Src/Common/Extensions/LED/`, `Src/Common/Extensions/buzzer/` |
+| SOC (one folder per chip, chosen in Kconfig; chip and core list) | `Src/Common/Soc/Kconfig`, `Soc/<chip>/`, `Soc/CMakeLists.txt` |
+| Kernel (FreeRTOS, Task template, SystemView) | `Src/Common/Kernel/Task.hpp`, `Src/PinyCore.cpp` (SystemView start-up) |
+| Cmd (remote / referee / RTT input → commands) | `Src/System/Cmd/README.zh-CN.md` |
+| Comm (data between boards) | `Src/System/Comm/README.zh-CN.md` |
+| INS (attitude from the IMU, published to a Topic) | `Src/System/INS/INS.{hpp,cpp}`, `Topic/TopicRouter.hpp` |
+| Daemons (heap and stack watch, log and halt) | `Src/System/Daemons/Daemons.{hpp,cpp}` |
+| Identification (gimbal inertia and friction, feed-forward) | `Src/System/Identification/README.zh-CN.md` |
+| Topic (one publisher, a queue per subscriber; Publisher / Topic / Subscriber) | `Src/System/Topic/Topic.hpp` |
+| Utils (FSM, DWT, HardFault, Log + VOFA+, Mathematica list, Lazy) | `Src/Utils/**` READMEs and headers; placeholders (Ballistic, Cordic, OLS, Ramp, Riccati) are not listed |
+| FSM used by the wheel-legged chassis and gimbal | firmware `Src/App/RobotModules/{Chassis,Gimbal}/` |
+| Build flow (menuconfig → CMake → arm-none-eabi-gcc → OpenOCD / J-Link) | `tools/Kconfig/Kconfig.cmake`, `tools/cmake/**`, README requirements and debug list |
+| CI (format check, unit tests, full build on every PR) | `.github/workflows/ci.yml` |
+| Example robot: two boards, modules per board, FDCAN packets, shared parts | firmware `Src/App/AppManager.cpp`, `mconfig`, `sconfig`, `Src/App/RobotModules/Gimbal/Actuators/Standard/Standard.{hpp,cpp}` |
 
 ## "RoboMaster only" markers
 Only modules that exist for RoboMaster rules are marked: the referee-system parser, the client UI drawn through it,
