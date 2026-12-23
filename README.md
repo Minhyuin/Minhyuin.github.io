@@ -31,7 +31,12 @@ PORT=8080 ./scripts/preview.sh
 
 ## 多语言
 
-页头有 `中文 / EN` 语言切换（默认 `zh-CN`，可切到 `en-US`），选择会保存在 `localStorage` 的 `myuin-lang` 键里。中文原文直接写在 `index.html` 中，英文翻译在 `assets/i18n.js` 的词典里，通过 `data-i18n` 等属性替换；无 JS 时默认显示完整中文页面。
+页头有 `中文 / EN` 语言切换。默认 `en-US`：没有保存过选择的访客一律看英文版（不看浏览器语言）；切到 `zh-CN` 后选择保存在 `localStorage` 的 `myuin-lang` 键里，三个页面共用，之后一直按保存的语言显示。
+
+- 正文的中文原文直接写在 HTML 中，英文翻译在 `assets/i18n.js` 的词典里（项目页的词条在 `assets/projects/<name>/i18n.js`，经 `window.MYUIN_EN_EXTRA` 并入），通过 `data-i18n` 等属性替换。
+- `<html lang>`、`<title>`、meta 描述和 Open Graph 标签的 HTML 原文是英文（给搜索引擎和链接预览看），它们的中文在 `assets/i18n.js` 的 `ZH` 词典里（项目页经 `window.MYUIN_ZH_EXTRA` 并入）。`<body lang="zh-CN">` 标明正文原文是中文，有 JS 时由 `assets/i18n.js` 去掉。
+- 防闪烁：每页 `<head>` 里的内联脚本按保存的语言（默认英文）设好 `<html lang>`，并给 `<html>` 加 `.i18n-pending`，此时正文不绘制（`site.css`）；`assets/i18n.js` 换好字后移除它，所以首屏不会先闪出另一种语言。`i18n.js` 2 秒内没能执行时，内联脚本兜底移除 `.i18n-pending`，显示中文原文。
+- 无 JS 时正文显示中文原文，标题和 meta 是英文，没有语言切换。
 
 ## 项目面板的像素贴纸背景
 
