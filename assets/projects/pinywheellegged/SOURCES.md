@@ -68,4 +68,5 @@ firmware, read from its source code.
 - `RlInferTask` runs at 50 Hz on the chassis board only.
 - `IDLE_RL` is entered only from `IDLE` and normally returns to it; a fault goes to `STOP`, which the caption states
   instead of a drawn line, like the other exits to `STOP`.
-- The other controller for balancing and driving is LQR + VMC. Jumping, climbing, self-righting, spinning and TANK are not RL.
+- Roles on the page, as set by the author: the RL policy is the main controller for everyday balancing and driving, LQR + VMC
+  the fallback. The fallback is not an automatic takeover, since an RL fault goes to `STOP`. Jumping, climbing, self-righting, spinning and TANK are not RL.
