@@ -141,7 +141,7 @@
     'projects.p3': 'Control-side code for pig0, compiled, flashed, and debugged with Keil — from circuit board to a running control loop.',
     'projects.p4': 'A reinforcement learning sim2sim and sim2real deployment repo for the Season 26 wheel-legged infantry — policies are aligned in an isomorphic simulation first, then deployed to the real robot.',
     'projects.p5': 'Notes from tinkering with multi-model request multiplexing and scheduling, as a foundation for my own agent toolchain.',
-    'projects.moreTitle': 'All 15 repositories',
+    'projects.allTitle': 'All 15 repositories',
     'projects.moreBody': 'More repositories and forks, including smc_controller, iDeer, and CLIProxyAPIPlus, are all on GitHub.',
     'projects.tagSimulation': 'Simulation',
     'projects.tagEmbedded': 'Embedded',
