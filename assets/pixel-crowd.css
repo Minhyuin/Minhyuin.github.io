@@ -1,27 +1,28 @@
 /* Myuin — #projects 面板的像素贴纸背景（配合 assets/pixel-crowd.js）
-   贴纸层由脚本生成，位于正文之下；无 JS 时这里的规则都不生效。 */
+   贴纸层由脚本生成，位于正文之下；无 JS 时这里的规则都不生效。
+   贴纸层的显示 / 不透明度、每张贴纸的位移 / 不透明度都由脚本按滚动进度逐帧写入（只写 transform / opacity）。 */
 
 .has-pixel-crowd #projects { position: relative; isolation: isolate; }
 .has-pixel-crowd #projects > .page-container { position: relative; z-index: 1; }
 
 .pixel-crowd {
+  /* 满状态下整层的不透明度（成组合成，贴纸互相叠压处不会透出彼此）：退到背景，标题与卡片为主。
+     脚本读这个值，按进度乘上 0.5…1（减少动态时乘上 0…1） */
+  --pc-opacity: 0.56;
   position: absolute;
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  overflow: clip;              /* 飞行中的贴纸裁在面板内，不产生横向滚动 */
+  overflow: clip;              /* 漂入途中的贴纸裁在面板内，不产生横向滚动 */
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-  /* 整层半透明（成组合成，贴纸互相叠压处不会透出彼此）：退到背景，标题与卡片为主 */
-  opacity: var(--pc-opacity, 0.56);
-  transition: opacity 0.2s var(--ease-gentle), transform 0.26s var(--ease-gentle);
+  visibility: hidden;          /* 进度为 0 时整层不绘制；脚本在进度大于 0 时显示 */
 }
 /* 手机上贴纸少而小，稍微实一点才认得出 */
 @media (max-width: 640px) { .pixel-crowd { --pc-opacity: 0.66; } }
-.pixel-crowd.is-pending { visibility: hidden; }
-/* 离开面板：整群向外散开并淡出（与面板的 220ms 淡出同步） */
-.pixel-crowd.is-leaving { opacity: 0; transform: scale(1.05); }
+/* 离开面板：贴纸层与面板（220ms）一起淡出 */
+.pixel-crowd.is-leaving { transition: opacity 0.2s var(--ease-gentle); }
 
 .pixel-crowd-sticker {
   position: absolute;
@@ -38,12 +39,13 @@
   -webkit-user-drag: none;
 }
 
-/* 落定、可以避让之后：贴纸各自走合成层，避让位移只触发合成，不重绘 */
-.pixel-crowd.is-interactive .pixel-crowd-sticker { will-change: transform; }
+/* 贴纸层显示时：整层和每张贴纸各自走合成层，滚动和避让只触发合成，不重绘 */
+.pixel-crowd.is-live { will-change: opacity; }
+.pixel-crowd.is-live .pixel-crowd-sticker { will-change: transform, opacity; }
 
-/* 待机：少数几只靠边的贴纸，隔很久才轻跳一个像素格 */
+/* 待机：少数几只靠边的贴纸，隔很久才轻跳一个像素格（贴纸层不显示时不播放） */
 @media (prefers-reduced-motion: no-preference) {
-  .pixel-crowd-sticker.is-idle img {
+  .pixel-crowd.is-live .pixel-crowd-sticker.is-idle img {
     animation: pixel-crowd-hop var(--pc-idle, 11s) steps(1, end) var(--pc-idle-delay, 0s) infinite;
   }
 }
@@ -53,7 +55,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pixel-crowd { transition: none; }
+  .pixel-crowd.is-leaving { transition: none; }
   .pixel-crowd-sticker img { animation: none; }
 }
 @media print {

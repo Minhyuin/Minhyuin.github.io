@@ -35,7 +35,7 @@ PORT=8080 ./scripts/preview.sh
 
 ## 项目面板的像素贴纸背景
 
-切到 `#projects` 面板时，PIONEER 战队的像素机器人贴纸从屏幕四边飞入，簇拥在标题与主推卡片周围（`assets/pixel-crowd.js` + `assets/pixel-crowd.css`，只监听 `<html data-route>`，不改 `site.js`）。贴纸图在 `assets/stickers/`，由 `tools/pdf-page-image.swift` + `tools/build-pioneer-stickers.py` 从战队 21 赛季周边文创说明第 3 页的像素图按原像素网格重建，来源与再生成方法见 `assets/stickers/SOURCES.md`。贴纸整层半透明，落定后用鼠标靠近会轻轻让开、移开后弹回（只对鼠标 / 触控笔）。减少动态时只显示静止的贴纸群，没有避让；无 JS 时不显示。
+`#projects` 面板里，PIONEER 战队的像素机器人贴纸跟着 PinyWheellegged 卡片走（`assets/pixel-crowd.js` + `assets/pixel-crowd.css`，只监听 `<html data-route>` 和页面滚动，不改 `site.js`）：面板最顶上（只看得到 PinyCore）没有贴纸；往下滚、PinyWheellegged 卡进入视口时，贴纸从屏幕两侧错落漂进来，围在这张卡周围；卡片停在视口里时最多、最清楚；继续往下去「更多仓库」或往上回到 PinyCore 时，贴纸逐渐漂回屏幕外并淡掉。进度只由卡片在视口里露出多少决定，来回滚动可逆，切进面板时不再有飞入动画。跟随的卡片由 `index.html` 里的 `data-pixel-crowd-focus` 属性指定。贴纸图在 `assets/stickers/`，由 `tools/pdf-page-image.swift` + `tools/build-pioneer-stickers.py` 从战队 21 赛季周边文创说明第 3 页的像素图按原像素网格重建，来源与再生成方法见 `assets/stickers/SOURCES.md`。贴纸整层半透明，用鼠标靠近会轻轻让开、移开后弹回（只对鼠标 / 触控笔）。减少动态时贴纸不移动，只随同一个进度淡入淡出，没有避让；无 JS 时不显示。
 
 ## 字体
 
