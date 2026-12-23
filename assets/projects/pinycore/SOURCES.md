@@ -54,7 +54,7 @@ The copy was cut down to one short sentence per module (2026-12-23, at 老大's 
 | FSM used by the wheel-legged chassis and gimbal | firmware `Src/App/RobotModules/{Chassis,Gimbal}/` |
 | Build flow (menuconfig → CMake → arm-none-eabi-gcc → OpenOCD / J-Link) | `tools/Kconfig/Kconfig.cmake`, `tools/cmake/**`, README requirements and debug list |
 | CI (format check, unit tests, full build on every PR) | `.github/workflows/ci.yml` |
-| Example robot: two boards, modules per board, FDCAN packets, shared parts | firmware `Src/App/AppManager.cpp`, `mconfig`, `sconfig`, `Src/App/RobotModules/Gimbal/Actuators/Standard/Standard.{hpp,cpp}` |
+| Example robot: two boards, modules per board, CAN/FDCAN packets, shared parts | firmware `Src/App/AppManager.cpp`, `mconfig`, `sconfig`, `Src/App/RobotModules/Gimbal/Actuators/Standard/Standard.{hpp,cpp}` |
 
 ## "RoboMaster only" markers
 Only modules that exist for RoboMaster rules are marked: the referee-system parser, the client UI drawn through it,
