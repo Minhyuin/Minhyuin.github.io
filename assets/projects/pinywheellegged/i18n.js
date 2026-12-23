@@ -157,3 +157,8 @@ window.MYUIN_EN_EXTRA = Object.assign(window.MYUIN_EN_EXTRA || {}, {
   "pw.svg.desc": "A simplified side view solved from the wheelleg_v3 URDF geometry. Click a numbered part to see its details.",
   "pw.svg.title": "Simplified side-view model of the wheel-legged robot (fallback when 3D is unavailable)"
 });
+
+/* Chinese for elements whose HTML source is English (meta description / social tags). */
+window.MYUIN_ZH_EXTRA = Object.assign(window.MYUIN_ZH_EXTRA || {}, {
+  "pw.meta.description": "PinyWheellegged：轮腿步兵机器人的底盘嵌入式系统与运动控制，附可交互的简化 URDF 模型。"
+});

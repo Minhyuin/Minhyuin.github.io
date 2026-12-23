@@ -1,37 +1,46 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="pc.meta.title">PinyCore — Mingyuan Yu</title>
-<meta name="description" content="PinyCore：PIONEER 战队的嵌入式机器人框架，附可点击的架构图。" data-i18n-content="pc.meta.description">
+<meta name="description" content="PinyCore: the PIONEER team's embedded robot framework, with a clickable architecture diagram." data-i18n-content="pc.meta.description">
 <meta name="author" content="Mingyuan Yu">
 <meta name="theme-color" content="#ECE9E0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1916" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="article">
 <meta property="og:title" content="PinyCore — Mingyuan Yu" data-i18n-content="pc.meta.title">
-<meta property="og:description" content="PinyCore：PIONEER 战队的嵌入式机器人框架，附可点击的架构图。" data-i18n-content="pc.meta.description">
+<meta property="og:description" content="PinyCore: the PIONEER team's embedded robot framework, with a clickable architecture diagram." data-i18n-content="pc.meta.description">
 <meta property="og:url" content="https://minhyuin.github.io/projects/pinycore.html">
-<meta property="og:locale" content="zh_CN" data-i18n-content="meta.locale">
+<meta property="og:locale" content="en_US" data-i18n-content="meta.locale">
 <link rel="canonical" href="https://minhyuin.github.io/projects/pinycore.html">
 <link rel="icon" href="../assets/favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" sizes="180x180">
 
 <script>
-  /* 防 FOUC：首屏绘制前应用已保存的主题与语言（与首页相同的 localStorage 键） */
+  /* 防 FOUC：首屏绘制前应用已保存的主题与语言（与首页相同的 localStorage 键；没有保存的语言时默认英文）。
+     正文的 HTML 原文是中文，换字由 assets/i18n.js 完成，换好之前用 .i18n-pending 先不绘制正文 */
   (function () {
     var root = document.documentElement;
     try {
       var t = localStorage.getItem('myuin-theme');
       if (t === 'dark' || t === 'light') root.setAttribute('data-theme', t);
     } catch (e) { /* 隐私模式下忽略 */ }
-    var lang = 'zh-CN';
+    var lang = 'en-US';
     try {
       var l = localStorage.getItem('myuin-lang');
       if (l === 'en-US' || l === 'zh-CN') lang = l;
     } catch (e) { /* 忽略 */ }
     root.setAttribute('lang', lang);
     root.setAttribute('data-lang', lang);
+    root.classList.add('i18n-pending');
+    /* 兜底：i18n.js 2 秒内未能执行时，显示 HTML 里的中文原文，<html lang> 随之改回 zh-CN */
+    window.setTimeout(function () {
+      if (!root.classList.contains('i18n-pending')) return;
+      root.classList.remove('i18n-pending');
+      root.setAttribute('lang', 'zh-CN');
+      root.setAttribute('data-lang', 'zh-CN');
+    }, 2000);
   })();
 </script>
 
@@ -43,7 +52,7 @@
       media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"></noscript>
 </head>
-<body class="pw-page pc-page">
+<body class="pw-page pc-page" lang="zh-CN">
 <a class="skip-link" href="#main" data-i18n="skip">跳到主内容</a>
 
 <header class="site-header">
@@ -70,8 +79,8 @@
     </ul>
 
     <div class="lang-switch" role="group" aria-label="语言" data-i18n-aria-label="lang.label">
-      <button class="lang-btn" type="button" data-lang="zh-CN" aria-pressed="true" aria-label="中文" lang="zh-CN">中文</button>
-      <button class="lang-btn" type="button" data-lang="en-US" aria-pressed="false" aria-label="English (US)" lang="en-US">EN</button>
+      <button class="lang-btn" type="button" data-lang="zh-CN" aria-pressed="false" aria-label="中文" lang="zh-CN">中文</button>
+      <button class="lang-btn" type="button" data-lang="en-US" aria-pressed="true" aria-label="English (US)" lang="en-US">EN</button>
     </div>
 
     <button class="theme-toggle" type="button" aria-pressed="false" aria-label="切换深色 / 浅色主题" data-i18n-aria-label="theme.toggle">

@@ -159,6 +159,10 @@ body {
   overflow-x: hidden;
 }
 
+/* 语言应用前正文先不绘制：<head> 内联脚本加 .i18n-pending，assets/i18n.js 换好字后移除
+   （脚本没能执行时，内联脚本 2 秒后兜底移除并显示中文原文）。首屏因此不会先闪出另一种语言；无 JS 时不加这个类。 */
+.i18n-pending body { visibility: hidden; }
+
 img, video, svg { display: block; max-width: 100%; }
 p, h1, h2, h3, h4, h5, h6, figure, dl, dd, dt { margin: 0; overflow-wrap: break-word; }
 ul, ol { list-style: none; margin: 0; padding: 0; }

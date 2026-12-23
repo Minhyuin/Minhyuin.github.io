@@ -1,14 +1,17 @@
-/* Myuin — 多语言（zh-CN 默认 / en-US）
- * 中文原文保留在 HTML 里；带 data-i18n 的元素在运行时按当前语言替换，
+/* Myuin — 多语言（en-US 默认 / zh-CN）
+ * 正文的中文原文保留在 HTML 里；带 data-i18n 的元素在运行时按当前语言替换，
  * 缺失或未知的 key 一律回退到 HTML 原文，绝不置空。
- * 同文件还负责同步 <html lang>、<title>、meta 与 aria-label。
+ * 例外：<title> 与 meta 描述 / 社交标签的 HTML 原文是英文（给搜索引擎和链接预览看），
+ * 它们的中文在下面的 ZH 词典里。
+ * 同文件还负责同步 <html lang>、<title>、meta、aria-label 与语言按钮的选中态，
+ * 并在首次换好字后移除 <head> 内联脚本加的 .i18n-pending（之前正文不绘制，见 site.css）。
  * 不依赖任何第三方库。
  */
 (function () {
   'use strict';
 
   var STORAGE_KEY = 'myuin-lang';
-  var DEFAULT_LANG = 'zh-CN';
+  var DEFAULT_LANG = 'en-US';
   var root = document.documentElement;
 
   /* 英文词典（键名对应 HTML 中的 data-i18n / data-i18n-*） */
@@ -151,24 +154,35 @@
     'footer.top': 'Back to top',
   };
 
+  /* 中文词典：只放 HTML 原文是英文的元素（<title>、meta 描述 / 社交标签） */
+  var ZH = {
+    'meta.title': 'Mingyuan Yu',
+    'meta.description': 'Mingyuan Yu 的个人主页。项目与代码都在 GitHub 上。',
+    'meta.locale': 'zh_CN'
+  };
+
   var textItems = [];
   var attrItems = [];
   var collected = false;
 
-  // 子页面（如 projects/*.html）可在本脚本之前注入额外英文词条：window.MYUIN_EN_EXTRA = { key: 'text' }
+  // 子页面（如 projects/*.html）可在本脚本之前注入额外词条：
+  // window.MYUIN_EN_EXTRA = { key: 'text' }（英文），window.MYUIN_ZH_EXTRA（HTML 原文是英文的元素的中文）
   if (window.MYUIN_EN_EXTRA && typeof window.MYUIN_EN_EXTRA === 'object') {
     Object.keys(window.MYUIN_EN_EXTRA).forEach(function (k) { EN[k] = window.MYUIN_EN_EXTRA[k]; });
   }
+  if (window.MYUIN_ZH_EXTRA && typeof window.MYUIN_ZH_EXTRA === 'object') {
+    Object.keys(window.MYUIN_ZH_EXTRA).forEach(function (k) { ZH[k] = window.MYUIN_ZH_EXTRA[k]; });
+  }
 
   function normalize(lang) {
-    return lang === 'en-US' ? 'en-US' : DEFAULT_LANG;
+    return lang === 'zh-CN' || lang === 'en-US' ? lang : DEFAULT_LANG;
   }
 
   function current() {
     return normalize(root.getAttribute('lang'));
   }
 
-  // 缓存 HTML 原文 / 原始属性，切回中文或 key 缺失时用
+  // 缓存 HTML 原文 / 原始属性，切回中文（ZH 里没有的 key）或 key 缺失时用
   function collect() {
     if (collected) return;
     collected = true;
@@ -208,24 +222,30 @@
   function apply(lang) {
     collect();
     lang = normalize(lang);
-    var useEn = lang === 'en-US';
+    var dict = lang === 'en-US' ? EN : ZH;
     root.setAttribute('lang', lang);
     root.setAttribute('data-lang', lang);
 
     textItems.forEach(function (item) {
       var next = item.html;
-      if (useEn && typeof EN[item.key] === 'string' && EN[item.key] !== '') {
-        next = EN[item.key];
+      if (typeof dict[item.key] === 'string' && dict[item.key] !== '') {
+        next = dict[item.key];
       }
       if (item.el.innerHTML !== next) item.el.innerHTML = next;
     });
 
     attrItems.forEach(function (item) {
       var next = item.value;
-      if (useEn && typeof EN[item.key] === 'string' && EN[item.key] !== '') {
-        next = EN[item.key];
+      if (typeof dict[item.key] === 'string' && dict[item.key] !== '') {
+        next = dict[item.key];
       }
       if (item.el.getAttribute(item.attr) !== next) item.el.setAttribute(item.attr, next);
+    });
+
+    // 语言按钮的选中态与换字同步，首屏显示时就是对的（site.js / project.js 之后也会同步）
+    document.querySelectorAll('.lang-switch [data-lang]').forEach(function (btn) {
+      var pressed = String(btn.getAttribute('data-lang') === lang);
+      if (btn.getAttribute('aria-pressed') !== pressed) btn.setAttribute('aria-pressed', pressed);
     });
 
     try {
@@ -265,6 +285,10 @@
     t: t
   };
 
-  // 初始应用：<head> 内联脚本已按 localStorage 设好 <html lang>
-  apply(current());
+  // 初始应用：按已保存的偏好换字（没有偏好时英文）。<head> 内联脚本已按同一规则设好 <html lang>，
+  // 并加了 .i18n-pending 让正文先不绘制；这里换完字再显示，首屏不会先闪出另一种语言。
+  // <body lang="zh-CN"> 只描述无 JS 时的中文原文，有 JS 后统一由 <html lang> 决定。
+  if (document.body) document.body.removeAttribute('lang');
+  apply(stored());
+  root.classList.remove('i18n-pending');
 })();

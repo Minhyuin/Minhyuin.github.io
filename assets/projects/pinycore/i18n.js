@@ -97,3 +97,8 @@ window.MYUIN_EN_EXTRA = Object.assign(window.MYUIN_EN_EXTRA || {}, {
   "pc.board.common": "Same on both: STM32H723 · FreeRTOS · INS · Comm · Daemons",
   "pc.example.cta": "View the PinyWheellegged project page"
 });
+
+/* Chinese for elements whose HTML source is English (meta description / social tags). */
+window.MYUIN_ZH_EXTRA = Object.assign(window.MYUIN_ZH_EXTRA || {}, {
+  "pc.meta.description": "PinyCore：PIONEER 战队的嵌入式机器人框架，附可点击的架构图。"
+});

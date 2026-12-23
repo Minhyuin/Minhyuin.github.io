@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-i18n="meta.title">Mingyuan Yu</title>
-<meta name="description" content="Mingyuan Yu 的个人主页。项目与代码都在 GitHub 上。" data-i18n-content="meta.description">
+<title data-i18n="meta.title">Mingyuan Yu — Personal Homepage</title>
+<meta name="description" content="Personal homepage of Mingyuan Yu. Projects and code are on GitHub." data-i18n-content="meta.description">
 <meta name="author" content="Mingyuan Yu">
 <meta name="theme-color" content="#ECE9E0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1916" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Mingyuan Yu" data-i18n-content="meta.title">
-<meta property="og:description" content="Mingyuan Yu 的个人主页。项目与代码都在 GitHub 上。" data-i18n-content="meta.description">
+<meta property="og:title" content="Mingyuan Yu — Personal Homepage" data-i18n-content="meta.title">
+<meta property="og:description" content="Personal homepage of Mingyuan Yu. Projects and code are on GitHub." data-i18n-content="meta.description">
 <meta property="og:url" content="https://minhyuin.github.io/">
-<meta property="og:locale" content="zh_CN" data-i18n-content="meta.locale">
+<meta property="og:locale" content="en_US" data-i18n-content="meta.locale">
 <link rel="canonical" href="https://minhyuin.github.io/">
 <link rel="icon" href="assets/favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
@@ -21,7 +21,8 @@
   /* 1) 标记 JS 可用：滚动入场动画与面板切换只在有 JS 时启用，
         否则脚本被禁用/加载失败时页面保持全部内容可见。
      2) 首屏绘制前按 hash 标记路由，深链接不会先闪一下首页。
-     3) 防 FOUC：在首屏绘制前应用已保存的主题与语言 */
+     3) 防 FOUC：在首屏绘制前应用已保存的主题与语言（没有保存的语言时默认英文，不看浏览器语言）；
+        正文的 HTML 原文是中文，换字由 assets/i18n.js 完成，换好之前用 .i18n-pending 先不绘制正文 */
   (function () {
     var root = document.documentElement;
     root.classList.add('js');
@@ -34,15 +35,23 @@
       var t = localStorage.getItem('myuin-theme');
       if (t === 'dark' || t === 'light') root.setAttribute('data-theme', t);
     } catch (e) { /* 隐私模式下忽略 */ }
-    var lang = 'zh-CN';
+    var lang = 'en-US';
     try {
       var savedLang = localStorage.getItem('myuin-lang');
       if (savedLang === 'en-US' || savedLang === 'zh-CN') lang = savedLang;
     } catch (e) { /* 隐私模式下忽略 */ }
     root.setAttribute('lang', lang);
     root.setAttribute('data-lang', lang);
-    /* 兜底：site.js 若未能加载/执行，2 秒后退回无 JS 模式（所有面板顺序显示） */
+    root.classList.add('i18n-pending');
+    /* 兜底：2 秒后
+       - i18n.js 若未能执行，显示 HTML 里的中文原文，<html lang> 随之改回 zh-CN；
+       - site.js 若未能加载/执行，退回无 JS 模式（所有面板顺序显示） */
     window.setTimeout(function () {
+      if (root.classList.contains('i18n-pending')) {
+        root.classList.remove('i18n-pending');
+        root.setAttribute('lang', 'zh-CN');
+        root.setAttribute('data-lang', 'zh-CN');
+      }
       if (root.hasAttribute('data-panels-ready')) return;
       root.classList.remove('js');
       root.removeAttribute('data-route');
@@ -59,7 +68,7 @@
       media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"></noscript>
 </head>
-<body>
+<body lang="zh-CN">
 <a class="skip-link" href="#index" data-i18n="skip">跳到主内容</a>
 
 <header class="site-header">
@@ -86,8 +95,8 @@
     </ul>
 
     <div class="lang-switch" role="group" aria-label="语言" data-i18n-aria-label="lang.label">
-      <button class="lang-btn" type="button" data-lang="zh-CN" aria-pressed="true" aria-label="中文" lang="zh-CN">中文</button>
-      <button class="lang-btn" type="button" data-lang="en-US" aria-pressed="false" aria-label="English (US)" lang="en-US">EN</button>
+      <button class="lang-btn" type="button" data-lang="zh-CN" aria-pressed="false" aria-label="中文" lang="zh-CN">中文</button>
+      <button class="lang-btn" type="button" data-lang="en-US" aria-pressed="true" aria-label="English (US)" lang="en-US">EN</button>
     </div>
 
     <button class="theme-toggle" type="button" aria-pressed="false" aria-label="切换深色 / 浅色主题" data-i18n-aria-label="theme.toggle">
@@ -695,7 +704,7 @@
     </ul>
   </div>
 </footer>
-<!-- 词典与首屏翻译：同步加载，在首屏绘制前把已保存语言应用到 DOM -->
+<!-- 词典与首屏翻译：同步加载，把已保存语言（默认英文）应用到 DOM 后才移除 .i18n-pending、开始绘制正文 -->
 <script src="assets/i18n.js"></script>
 <script src="assets/site.js" defer></script>
 <!-- 项目面板的像素贴纸背景（只监听 data-route，不依赖 site.js 内部） -->
