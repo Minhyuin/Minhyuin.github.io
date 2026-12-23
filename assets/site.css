@@ -998,7 +998,8 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 .feature-cta .arrow { transition: transform var(--duration-normal) var(--ease-default); }
 .feature-link:hover .feature-cta .arrow { transform: translateX(4px); }
 .more-title { font-family: var(--font-heading); font-size: var(--text-sm); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--color-text-inv-dim); margin-bottom: var(--space-5); }
-/* 第二张主推卡（PinyCore）：镜像排版，文字在左、架构图在右。卡里有两个链接（项目页 + GitHub），外层不能是 <a>：
+/* PinyCore 卡（排第一张）：文字在左、架构图在右，与下面 PinyWheellegged 卡的「图左文右」互为镜像；
+   开头一张文字靠左，标题和上面的区块标题对齐在同一条左边线上。卡里有两个链接（项目页 + GitHub），外层不能是 <a>：
    项目页链接用 ::after 撑满整张卡（点卡片任意处都进项目页），GitHub 链接浮在它上面 */
 .feature-card--alt .feature-link { position: relative; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
 .feature-card--alt .feature-art { order: 2; }
