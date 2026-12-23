@@ -61,3 +61,11 @@ Hip and hub motors are also the ones named in the existing leg text (DM8009 / M3
 - Motor groups: see the table above; the friction-wheel motor body is the least certain one.
 
 Debug hook: opening the page with `?pwdebug` exposes `window.__pwgl` (focusOn / setView) for close-up screenshots.
+
+## Reinforcement-learning (RL) control on the page
+The overview sentence, `RlInferTask` in the task map and `IDLE_RL` in the chassis state machine describe the robot
+firmware, read from its source code.
+- `RlInferTask` runs at 50 Hz on the chassis board only.
+- `IDLE_RL` is entered only from `IDLE` and normally returns to it; a fault goes to `STOP`, which the caption states
+  instead of a drawn line, like the other exits to `STOP`.
+- The other controller for balancing and driving is LQR + VMC. Jumping, climbing, self-righting, spinning and TANK are not RL.
