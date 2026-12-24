@@ -36,6 +36,7 @@ window.MYUIN_EN_EXTRA = Object.assign(window.MYUIN_EN_EXTRA || {}, {
   "pw.media.gimbal.alt": "Gimbal close-up: university and team badges on the side plate, a red light bar along the barrel",
   "pw.media.hop": "Hopping in place",
   "pw.media.hop.alt": "Clip: robot No. 3, lit in blue, hops repeatedly on the spot",
+  "pw.media.note": "Filmed over time on two twin robots, so the gimbals look slightly different.",
   "pw.media.pause": "Pause",
   "pw.media.play": "Play",
   "pw.media.ramp": "Ramp jump",
