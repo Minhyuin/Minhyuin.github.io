@@ -1,11 +1,11 @@
 /* English strings for projects/shrimp.html (merged into the main dictionary by assets/i18n.js). */
 window.MYUIN_EN_EXTRA = Object.assign(window.MYUIN_EN_EXTRA || {}, {
   "sh.meta.title": "Shrimp Infantry — Mingyuan Yu",
-  "sh.meta.description": "Shrimp Infantry: an omni-wheel infantry robot, and the first real robot built on PinyCore.",
+  "sh.meta.description": "Shrimp Infantry: the No. 3 omni-wheel infantry robot at RoboMaster 2025, and the first real robot built on PinyCore.",
   "pw.back": "All projects",
   "pw.footer.back": "Back to projects",
-  "sh.tagline": "An omni-wheel infantry robot, and the first real robot built on PinyCore.",
-  "sh.role": "My role: whole-robot application layer on PinyCore",
+  "sh.tagline": "Competed in RoboMaster 2025 as an omni-wheel infantry robot (No. 3). The first real robot built on PinyCore.",
+  "sh.role": "My role: whole-robot embedded system development · motion-control algorithm development",
   "sh.core.link": "Built on the PinyCore framework",
 
   "sh.photos.label": "Photos",
@@ -34,5 +34,5 @@ window.MYUIN_EN_EXTRA = Object.assign(window.MYUIN_EN_EXTRA || {}, {
 /* Chinese for elements whose HTML source is English (meta description / social tags). */
 window.MYUIN_ZH_EXTRA = Object.assign(window.MYUIN_ZH_EXTRA || {}, {
   "sh.meta.title": "Shrimp Infantry 全向轮步兵 — Mingyuan Yu",
-  "sh.meta.description": "Shrimp Infantry：全向轮步兵机器人，也是第一台用上 PinyCore 的实战机器人。"
+  "sh.meta.description": "Shrimp Infantry：RoboMaster 2025 的 3 号全向轮步兵机器人，也是第一台用上 PinyCore 的实战机器人。"
 });
