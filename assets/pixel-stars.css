@@ -1,13 +1,20 @@
-/* Myuin — 首页（#index）的像素星空（配合 assets/pixel-stars.js）
+/* Myuin — 首页（#index）和「关于」（#information）的像素星空（配合 assets/pixel-stars.js）
    星空层由脚本生成，位于正文之下；无 JS 时这里的规则都不生效。
-   颜色写在这里，脚本读取后画到画布上；深浅主题各一套。 */
+   颜色写在这里，脚本读取后画到画布上；深浅主题各一套。奖项的金 / 银 / 铜读 site.css 的 --tier。 */
+
+/* .has-stars 由脚本加在面板上。首页的 .hero 本来就是定位元素、正文在上层，只有「关于」需要补 */
+#information.has-stars { position: relative; isolation: isolate; }
+#information.has-stars > .page-container { position: relative; z-index: 1; }
+/* 鼠标停在某个奖项星座上：时间线里对应那一组的文字变色，和悬停在它上面一样 */
+.tl-gbtn.is-starlit .tl-glabel { color: var(--color-accent-strong); }
+.tl-gbtn.is-starlit .tl-dot { transform: scale(1.5); opacity: 1; }
 
 .pixel-stars {
   /* 浅色底：星星像印在纸上的旧星图，用暖褐色；远处的小点再淡一些，免得看着像灰尘 */
   --ps-ink: #86765C;
   --ps-accent: #C96442;
   --ps-cool: #6A8FB5;
-  --ps-near: 0.85;    /* 近处的星星、北斗连线 */
+  --ps-near: 0.85;    /* 近处的星星、星座连线 */
   --ps-far: 0.62;     /* 远处的小点和星尘 */
   position: absolute;
   inset: 0;
