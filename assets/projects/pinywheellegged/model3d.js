@@ -3,7 +3,7 @@
  * No library, no CDN: plain JS (~35 KB). The geometry is the wheelleg_v3 CAD export of the robot
  * (SolidWorks-to-URDF), decimated offline by tools/prepare-pinywheellegged-meshes.py into one compact binary,
  * assets/projects/pinywheellegged/robot-meshes.bin (≈3.1 MB, ~350k triangles, int16 positions + uint16 indices).
- * It is fetched lazily; until it has arrived the canvas shows only the ground disc and a loading indicator.
+ * It is fetched only when the canvas comes within half a screen of the viewport; until it has arrived the canvas shows only the ground disc and a loading indicator.
  *
  * Kinematics: the URDF joint tree (origins, rpy, axes) is stored inside the binary; for every leg length the
  * prep script solved the closed five-bar chain (and the gas spring) and stored the joint angles. At run time the
@@ -610,7 +610,12 @@
 
     theme();
     resize();
-    fetchPack();
+    if ('IntersectionObserver' in window) {
+      var near = new IntersectionObserver(function (es) {
+        if (es.some(function (e) { return e.isIntersecting; })) { near.disconnect(); fetchPack(); }
+      }, { rootMargin: '50% 0px' });
+      near.observe(canvas);
+    } else fetchPack();
     return {
       /* P is the planar pose of the SVG view; the 3D model only needs the slider fraction P.t (0…1) */
       setPose: function (P) { setPoseT(P && P.t != null ? P.t : .5); },

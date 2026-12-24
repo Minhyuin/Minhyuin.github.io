@@ -1,0 +1,44 @@
+/* PinyWheellegged 项目页的实拍区：上面是大短片，右侧叠两段小短片；下面一行等高，每项宽度按画面宽高比（--r）分配。
+ * 小短片的原始画面只有 220–340 px 宽，所以放在小格里，不放大。 */
+/* 页面标题就在正上方，区块标题只留给读屏软件和大纲 */
+.pw-media-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* 首屏：标题右侧是跳到控制系统讲解的按钮，下面紧接大短片 */
+.pw-hero-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-6); }
+.pw-jump { flex: none; }
+.pw-jump:hover .arrow { transform: translateY(2px); }
+/* 落点：抵消区块自身的上内边距，标题停在吸顶导航下方不远处；焦点移到区块上，不画整块的外框 */
+.pw-page #pw-model { scroll-margin-top: calc(12px - clamp(32px, 5vw, 64px)); }
+#pw-model:focus { outline: none; }
+
+.pw-media { --gap: clamp(12px, 1.6vw, 20px); --cap: calc(var(--space-2) + 1.5 * var(--text-sm)); }
+/* 右列宽度由“两个方块 + 间距 + 说明文字 = 大短片的高度”解出，左右两边底部对齐。 */
+.pw-media-top { display: grid; grid-template-columns: minmax(0, 1fr) calc(21.95% - .61 * var(--gap) - .39 * var(--cap)); gap: var(--gap); margin-bottom: var(--space-5); }
+.pw-media-side { display: flex; flex-direction: column; justify-content: space-between; }
+.pw-media-side > .pw-shot { flex: none; }
+.pw-media-row { display: flex; gap: var(--gap); }
+.pw-shot { flex: var(--r) 1 0; min-width: 0; margin: 0; }
+.pw-shot-frame { position: relative; overflow: hidden; aspect-ratio: var(--r); border: 1px solid var(--color-border-default); border-radius: var(--radius-lg); background: var(--color-bg-raised); }
+.pw-shot-frame > img, .pw-shot-frame > video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pw-shot figcaption { margin-top: var(--space-2); font-family: var(--font-heading); font-size: var(--text-sm); line-height: 1.5; white-space: nowrap; color: var(--color-text-secondary); }
+.pw-shot-btn {
+  position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; background: transparent; color: #fff; cursor: pointer;
+}
+.pw-shot-btn[hidden] { display: none; }
+.pw-shot-btn svg { box-sizing: border-box; width: 32px; height: 32px; padding: 8px; border-radius: 50%; background: rgb(20 19 17 / .72); }
+.pw-shot-btn:hover svg { background: rgb(20 19 17 / .92); }
+.pw-shot-btn:focus-visible { outline: none; }
+.pw-shot-btn:focus-visible svg { outline: 2px solid #fff; box-shadow: 0 0 0 5px var(--color-accent-strong); }
+.pw-shot-btn .is-play, .pw-shot-btn.is-paused .is-pause { display: none; }
+.pw-shot-btn.is-paused .is-play { display: block; }
+.pw-media-credit { margin: var(--space-4) 0 0; font-family: var(--font-heading); font-size: var(--text-xs); color: var(--color-text-secondary); }
+
+@media (max-width: 640px) {
+  .pw-page #pw-model { scroll-margin-top: 0; }   /* 窄屏导航栏折成两行，更高 */
+  .pw-media-top { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-bottom: var(--space-4); }
+  .pw-media-side { flex-direction: row; gap: 12px; }
+  .pw-media-side > .pw-shot { flex: 1 1 0; }
+  .pw-media-row { flex-wrap: wrap; gap: var(--space-4) 12px; }
+  .pw-media-row > .pw-shot { flex: 0 0 100%; }
+}
+@media print { .pw-shot-btn { display: none; } }

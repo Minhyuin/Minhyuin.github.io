@@ -70,3 +70,25 @@ firmware, read from its source code.
   instead of a drawn line, like the other exits to `STOP`.
 - Roles on the page, as set by the author: the RL policy is the main controller for everyday balancing and driving, LQR + VMC
   the fallback. The fallback is not an automatic takeover, since an RL fault goes to `STOP`. Jumping, climbing, self-righting, spinning and TANK are not RL.
+
+## Photos and clips of the real robot
+Supplied by the author (originals stay outside the repository). Crops are `x y w h` in pixels of the original; the
+rule is that no part of any person is in the frame, with one exception accepted by the author: in `clip-spin.mp4` the
+shoes of a bystander, and possibly a dark sliver of trouser leg, show under the cardboard box behind the robot.
+Nothing was painted out, blurred or generated. sRGB JPEG with every EXIF / GPS / IPTC / ICC segment removed. The
+photos are official RoboMaster event photos (watermark outside the crops), hence the credit line on the page.
+
+| File | Original | Crop | Notes |
+| --- | --- | --- | --- |
+| `gimbal-close-up.jpg` (1200x960) | `593c3a15b35bdd0c8a549459d425107b.jpg` | 255 0 1425 1140 | the muzzle is cut on purpose: the unidentifiable white blur behind it could be a person; this also removes most of the barrel label |
+| `chassis-close-up.jpg` (584x365) | `1cfe58295f5e6b0aefc3bf2ec473177c.jpg` | 400 850 584 365 | robot No. 3; people on both sides cropped out |
+
+Clips: H.264 (yuv420p, moov first), no audio track, no metadata, timestamps zeroed, original frame rate and pixels (no scaling).
+Frames are numbered from 0 in the original. Each has a `-poster.jpg` taken from the clip.
+
+| File | Original | Crop | Frames | What it shows |
+| --- | --- | --- | --- | --- |
+| `clip-ramp-jump.mp4` (1056x594, 2.7 s) | `710eb8019d59e46fff1f13d5545b46a4.mp4` | 0 0 1056 594, gliding to 224 126 1056 594 while the robot flies and lands | 143-222 | robot No. 4 runs up a ramp, flies off it, lands and stops |
+| `clip-climb-step.mp4` (252x252, 2.9 s) | `33ba42d7315c4024f0491c0e957f6e3d.mp4` | 66 146 252 252 | 54-138 | drives up to a step, folds its legs, gets onto the platform |
+| `clip-hop.mp4` (220x220, 5.5 s) | `4fbc687f9641dad8076254cdcd239fee.mp4` | 74 196 220 220 | 8-167 | robot No. 3 hops on the spot; the near wheel visibly leaves the floor about twice a second |
+| `clip-spin.mp4` (340x290, 3.9 s) | `4ed70cfdae12419d06828ace1a74a78f.mp4` | 110 218 340 290, gliding to 121 232 to follow the robot | 124-152, played four times | robot No. 4 spins its chassis, two full turns per pass; the gimbal keeps facing the same way |

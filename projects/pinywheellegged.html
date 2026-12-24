@@ -47,6 +47,7 @@
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/project.css">
+<link rel="stylesheet" href="../assets/projects/pinywheellegged/media.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"
       media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"></noscript>
@@ -101,13 +102,64 @@
   <!-- ═══════════ 项目头部 ═══════════ -->
   <section class="pw-hero page-container" aria-labelledby="pw-title">
     <a class="pw-back" href="../index.html#projects"><span aria-hidden="true">←</span> <span data-i18n="pw.back">全部项目</span></a>
-    <h1 id="pw-title" class="pw-reveal">Piny<em>Wheellegged</em></h1>
+    <div class="pw-hero-row">
+      <h1 id="pw-title" class="pw-reveal">Piny<em>Wheellegged</em></h1>
+      <a class="btn btn-primary pw-jump" href="#pw-model"><span data-i18n="pw.jump">控制系统讲解</span> <span class="arrow" aria-hidden="true">↓</span></a>
+    </div>
+  </section>
+
+  <!-- ═══════════ 实拍：照片与短片 ═══════════ -->
+  <section class="pw-media page-container" aria-labelledby="pw-media-title">
+    <h2 class="pw-media-title" id="pw-media-title" data-i18n="pw.media.title">真机</h2>
+    <div class="pw-media-top">
+      <figure class="pw-shot pw-shot-lead" style="--r:16/9">
+        <div class="pw-shot-frame" data-pw-clip>
+          <video src="../assets/projects/pinywheellegged/clip-ramp-jump.mp4" poster="../assets/projects/pinywheellegged/clip-ramp-jump-poster.jpg" width="1056" height="594" aria-label="短片：亮着红灯的 4 号机器人冲上蓝色坡道，腾空飞出后落地停下" data-i18n-aria-label="pw.media.ramp.alt" muted loop playsinline preload="metadata" controls></video>
+          <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+        </div>
+        <figcaption data-i18n="pw.media.ramp">飞坡</figcaption>
+      </figure>
+      <div class="pw-media-side">
+        <figure class="pw-shot" style="--r:1">
+          <div class="pw-shot-frame" data-pw-clip>
+            <video src="../assets/projects/pinywheellegged/clip-climb-step.mp4" poster="../assets/projects/pinywheellegged/clip-climb-step-poster.jpg" width="252" height="252" aria-label="短片：机器人驶向台阶，收腿登上台面" data-i18n-aria-label="pw.media.climb.alt" muted loop playsinline preload="none" controls></video>
+            <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+          </div>
+          <figcaption data-i18n="pw.media.climb">上台阶</figcaption>
+        </figure>
+        <figure class="pw-shot" style="--r:1">
+          <div class="pw-shot-frame" data-pw-clip>
+            <video src="../assets/projects/pinywheellegged/clip-hop.mp4" poster="../assets/projects/pinywheellegged/clip-hop-poster.jpg" width="220" height="220" aria-label="短片：亮着蓝灯的 3 号机器人在原地连续跳动" data-i18n-aria-label="pw.media.hop.alt" muted loop playsinline preload="none" controls></video>
+            <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+          </div>
+          <figcaption data-i18n="pw.media.hop">原地跳动</figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="pw-media-row pw-reveal">
+      <figure class="pw-shot" style="--r:1.1724">
+        <div class="pw-shot-frame" data-pw-clip>
+          <video src="../assets/projects/pinywheellegged/clip-spin.mp4" poster="../assets/projects/pinywheellegged/clip-spin-poster.jpg" width="340" height="290" aria-label="短片：亮着红灯的 4 号机器人底盘原地连续旋转，云台始终朝向同一侧" data-i18n-aria-label="pw.media.spin.alt" muted loop playsinline preload="none" controls></video>
+          <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+        </div>
+        <figcaption data-i18n="pw.media.spin">小陀螺</figcaption>
+      </figure>
+      <figure class="pw-shot" style="--r:1.25">
+        <div class="pw-shot-frame"><img src="../assets/projects/pinywheellegged/gimbal-close-up.jpg" width="1200" height="960" alt="云台特写：侧板上贴着校徽和队徽，枪管旁亮着红色灯条" data-i18n-alt="pw.media.gimbal.alt" loading="lazy" decoding="async"></div>
+        <figcaption data-i18n="pw.media.gimbal">云台</figcaption>
+      </figure>
+      <figure class="pw-shot" style="--r:1.6">
+        <div class="pw-shot-frame"><img src="../assets/projects/pinywheellegged/chassis-close-up.jpg" width="584" height="365" alt="3 号机器人的底盘侧面：装甲板、腿部连杆和链条" data-i18n-alt="pw.media.chassis.alt" loading="lazy" decoding="async"></div>
+        <figcaption data-i18n="pw.media.chassis">底盘</figcaption>
+      </figure>
+    </div>
+    <p class="pw-media-credit" data-i18n="pw.media.credit">赛场照片：RoboMaster 机甲大师</p>
   </section>
 
   <!-- ═══════════ 交互模型 ═══════════ -->
-  <section class="pw-model page-container" id="pw-model" aria-labelledby="pw-model-title">
+  <section class="pw-model page-container" id="pw-model" tabindex="-1" aria-labelledby="pw-model-title">
     <header class="pw-model-head">
-      <p class="eyebrow pw-reveal" data-i18n="pw.model.eyebrow">交互模型</p>
+      <p class="eyebrow pw-reveal" data-i18n="pw.model.eyebrow">控制系统讲解</p>
       <h2 class="pw-reveal" id="pw-model-title" data-i18n="pw.model.title">点击机器人的部件</h2>
       <p class="pw-model-sub pw-reveal" data-i18n="pw.model.sub">模型取自项目的 URDF（wheelleg_v3）：腿按闭链几何实时求解，车体、云台、腿与轮子都是从 CAD 网格简化而来的真实形状。点击带编号的部件、电机标记或下方的列表（三维视图可拖动旋转），查看对应部件的详情。</p>
     </header>
@@ -351,6 +403,7 @@
 <script src="../assets/i18n.js"></script>
 <script src="../assets/projects/pinywheellegged/model.js" defer></script>
 <script src="../assets/projects/pinywheellegged/model3d.js" defer></script>
+<script src="../assets/projects/pinywheellegged/media.js" defer></script>
 <script src="../assets/project.js" defer></script>
 </body>
 </html>
