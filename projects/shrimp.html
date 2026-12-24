@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="sh.meta.title">Shrimp Infantry — Mingyuan Yu</title>
+<meta name="description" content="Shrimp Infantry: an omni-wheel infantry robot, and the first real robot built on PinyCore." data-i18n-content="sh.meta.description">
+<meta name="author" content="Mingyuan Yu">
+<meta name="theme-color" content="#ECE9E0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1916" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Shrimp Infantry — Mingyuan Yu" data-i18n-content="sh.meta.title">
+<meta property="og:description" content="Shrimp Infantry: an omni-wheel infantry robot, and the first real robot built on PinyCore." data-i18n-content="sh.meta.description">
+<meta property="og:url" content="https://minhyuin.github.io/projects/shrimp.html">
+<meta property="og:locale" content="en_US" data-i18n-content="meta.locale">
+<link rel="canonical" href="https://minhyuin.github.io/projects/shrimp.html">
+<link rel="icon" href="../assets/favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" sizes="180x180">
+
+<script>
+  /* 防 FOUC：首屏绘制前应用已保存的主题与语言（与首页相同的 localStorage 键；没有保存的语言时默认英文）。
+     正文的 HTML 原文是中文，换字由 assets/i18n.js 完成，换好之前用 .i18n-pending 先不绘制正文 */
+  (function () {
+    var root = document.documentElement;
+    try {
+      var t = localStorage.getItem('myuin-theme');
+      if (t === 'dark' || t === 'light') root.setAttribute('data-theme', t);
+    } catch (e) { /* 隐私模式下忽略 */ }
+    var lang = 'en-US';
+    try {
+      var l = localStorage.getItem('myuin-lang');
+      if (l === 'en-US' || l === 'zh-CN') lang = l;
+    } catch (e) { /* 忽略 */ }
+    root.setAttribute('lang', lang);
+    root.setAttribute('data-lang', lang);
+    root.classList.add('i18n-pending');
+    /* 兜底：i18n.js 2 秒内未能执行时，显示 HTML 里的中文原文，<html lang> 随之改回 zh-CN */
+    window.setTimeout(function () {
+      if (!root.classList.contains('i18n-pending')) return;
+      root.classList.remove('i18n-pending');
+      root.setAttribute('lang', 'zh-CN');
+      root.setAttribute('data-lang', 'zh-CN');
+    }, 2000);
+  })();
+</script>
+
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/project.css">
+<link rel="stylesheet" href="../assets/projects/pinycore/arch.css">
+<link rel="stylesheet" href="../assets/projects/shrimp/shrimp.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"
+      media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"></noscript>
+</head>
+<body class="pw-page pc-page sh-page" lang="zh-CN">
+<a class="skip-link" href="#main" data-i18n="skip">跳到主内容</a>
+
+<header class="site-header">
+  <nav class="nav page-container" aria-label="主导航" data-i18n-aria-label="nav.label">
+    <a class="brand" href="../index.html#index">
+      <img class="brand-avatar" src="https://avatars.githubusercontent.com/u/85868520?s=96"
+           alt="" width="24" height="24" loading="eager" decoding="async" referrerpolicy="no-referrer">
+      <span class="brand-name">Mingyuan Yu</span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="打开导航菜单" data-i18n-aria-label="nav.open">
+      <svg class="icon-menu" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <ul class="nav-links" id="nav-links">
+      <li><a href="../index.html#index" data-i18n="nav.home">首页</a></li>
+      <li><a href="../index.html#information" data-i18n="nav.about">关于</a></li>
+      <li><a href="../index.html#projects" data-i18n="nav.projects" aria-current="page">项目</a></li>
+    </ul>
+
+    <div class="lang-switch" role="group" aria-label="语言" data-i18n-aria-label="lang.label">
+      <button class="lang-btn" type="button" data-lang="zh-CN" aria-pressed="false" aria-label="中文" lang="zh-CN">中文</button>
+      <button class="lang-btn" type="button" data-lang="en-US" aria-pressed="true" aria-label="English (US)" lang="en-US">EN</button>
+    </div>
+
+    <button class="theme-toggle" type="button" aria-pressed="false" aria-label="切换深色 / 浅色主题" data-i18n-aria-label="theme.toggle">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"
+              fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z"
+              fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ═══════════ 项目头部：左边文字，右边主图 ═══════════ -->
+  <section class="pw-hero sh-hero page-container" aria-labelledby="sh-title">
+    <a class="pw-back" href="../index.html#projects"><span aria-hidden="true">←</span> <span data-i18n="pw.back">全部项目</span></a>
+    <div class="sh-hero-grid">
+      <div class="sh-hero-text">
+        <h1 id="sh-title" class="pw-reveal">Shrimp <em>Infantry</em></h1>
+        <p class="pc-tagline pw-reveal" data-i18n="sh.tagline">全向轮步兵机器人，也是第一台用上 PinyCore 的实战机器人。</p>
+        <p class="sh-role pw-reveal" data-i18n="sh.role">我负责：基于 PinyCore 的整车应用层开发</p>
+        <p class="pc-go pw-reveal"><a href="pinycore.html"><span data-i18n="sh.core.link">基于 PinyCore 框架</span> <span class="arrow" aria-hidden="true">→</span></a></p>
+        <p class="pc-repo sh-repo pw-reveal"><a href="https://github.com/Minhyuin/2026_Shrimp_Infantry" target="_blank" rel="noopener"><span>github.com/Minhyuin/2026_Shrimp_Infantry</span><span class="arrow" aria-hidden="true">↗</span></a></p>
+      </div>
+      <img class="sh-photo pw-reveal" src="../assets/projects/shrimp/robot-front.jpg" width="1200" height="1079" alt="亮着蓝色灯条的 3 号全向轮步兵机器人，停在蓝色场地上" data-i18n-alt="sh.alt.front" decoding="async" fetchpriority="high">
+    </div>
+  </section>
+
+  <!-- ═══════════ 照片 ═══════════ -->
+  <section class="sh-photos page-container" aria-label="照片" data-i18n-aria-label="sh.photos.label">
+    <img class="sh-photo pw-reveal" src="../assets/projects/shrimp/robot-arena.jpg" width="960" height="720" alt="机器人在比赛场地里行驶，地上散落着弹丸" data-i18n-alt="sh.alt.arena" loading="lazy" decoding="async">
+    <img class="sh-photo pw-reveal" src="../assets/projects/shrimp/gimbal-close-up.jpg" width="960" height="720" alt="云台特写：相机、图传和枪口" data-i18n-alt="sh.alt.gimbal" loading="lazy" decoding="async">
+    <img class="sh-photo pw-reveal" src="../assets/projects/shrimp/robot-side.jpg" width="960" height="720" alt="未装装甲板的机器人侧面，能看到全向轮和车内走线" data-i18n-alt="sh.alt.side" loading="lazy" decoding="async">
+  </section>
+
+  <!-- ═══════════ 结构：上面是本机应用层（两块主控、四个模块），下面垫着 PinyCore ═══════════ -->
+  <section class="pc-ex sh-build page-container" aria-labelledby="sh-build-title">
+    <header class="pc-head">
+      <p class="eyebrow pw-reveal" data-i18n="sh.build.eyebrow">结构</p>
+      <h2 class="pw-reveal" id="sh-build-title" data-i18n="sh.build.title">PinyCore 之上的应用层</h2>
+    </header>
+
+    <div class="pc-ex-sheet pw-reveal">
+      <h3 class="sh-layer" data-i18n="sh.layer.app">这台机器人的应用层</h3>
+      <div class="pc-boards">
+        <section class="pc-board" aria-labelledby="sh-b1">
+          <h4 class="pc-board-h" id="sh-b1" data-i18n="sh.board.g">云台板</h4>
+          <ul class="sh-mods">
+            <li><b data-i18n="sh.gimbal.h">云台</b><span data-i18n="sh.gimbal.p">双轴云台，跟随遥控器或视觉给出的目标。</span></li>
+            <li><b data-i18n="sh.booster.h">摩擦轮</b><span data-i18n="sh.booster.p">两个摩擦轮把弹丸加速射出。</span></li>
+          </ul>
+        </section>
+        <div class="pc-wire">
+          <p class="pc-wire-bus">CAN</p>
+          <p class="pc-wire-dir pc-wire-r"><span data-i18n="sh.wire">底盘指令<br>拨盘指令</span></p>
+        </div>
+        <section class="pc-board" aria-labelledby="sh-b2">
+          <h4 class="pc-board-h" id="sh-b2" data-i18n="sh.board.c">底盘板</h4>
+          <ul class="sh-mods">
+            <li><b data-i18n="sh.chassis.h">底盘</b><span data-i18n="sh.chassis.p">四个全向轮，可以跟着云台转向，也可以边自转边移动。</span></li>
+            <li><b data-i18n="sh.loader.h">拨盘</b><span data-i18n="sh.loader.p">单发或连发供弹，卡弹时自动解卡。</span></li>
+          </ul>
+        </section>
+      </div>
+      <div class="sh-core">
+        <h3 class="sh-layer"><a href="pinycore.html">PinyCore</a></h3>
+        <p data-i18n="sh.core.p">两块板共用的底层：电机和遥控器驱动、板间通信、姿态解算、状态机框架。</p>
+        <ul class="pc-chips" aria-hidden="true">
+          <li><span class="pc-chip">Motor</span></li><li><span class="pc-chip">RemoteControl</span></li><li><span class="pc-chip">Comm</span></li><li><span class="pc-chip">INS</span></li><li><span class="pc-chip">FSM</span></li><li><span class="pc-chip">FreeRTOS</span></li><li><span class="pc-chip">STM32F407</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="page-container footer-inner">
+    <p class="fineprint">© <span id="year">2026</span> Mingyuan Yu</p>
+    <ul class="footer-links">
+      <li><a href="../index.html#projects" data-i18n="pw.footer.back">返回项目</a></li>
+      <li><a href="https://github.com/Minhyuin" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="#main" data-i18n="footer.top">回到顶部</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../assets/projects/shrimp/i18n.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/project.js" defer></script>
+</body>
+</html>
