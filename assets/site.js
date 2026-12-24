@@ -121,13 +121,14 @@
     if (typeof updateScroll === 'function') updateScroll();
   }
 
-  function scrollToTop() {
+  function scrollToY(y) {
     try {
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      window.scrollTo({ top: y, left: 0, behavior: 'instant' });
     } catch (e) {
-      window.scrollTo(0, 0);
+      window.scrollTo(0, y);
     }
   }
+  function scrollToTop() { scrollToY(0); }
 
   function focusPanel(panel) {
     if (!panel) return;
@@ -269,6 +270,7 @@
     if (route !== 'index') root.classList.remove('photo-travel');
     setNavState(route);
     closeMenu();
+    if (panels.projects) panels.projects.style.scrollMarginTop = '';   // 见 returnToProject
     scrollToTop();
     if (opts.focus) focusPanel(panels[route] || panels.index);
     revealPanel(panels[route] || panels.index);
@@ -360,6 +362,96 @@
       showRoute(route, { focus: true, sameRoute: true });
     }
   });
+
+  /* 从项目页回来：停在点进去时的位置，不再从第一张卡片看起。
+     点进项目时记下链接在屏幕上的高度，回来后放回同一高度，中间换了语言也不会偏；
+     没有记录（直接打开的项目页、从别的项目页转过去的）或窗口变小放不下时，让那张卡片居中。 */
+  var LEFT_KEY = 'myuin-project-left';
+
+  if (panels.projects) {
+    panels.projects.addEventListener('click', function (e) {
+      var link = e.target && e.target.closest ? e.target.closest('a[href^="projects/"]') : null;
+      if (!link) return;
+      try {
+        sessionStorage.setItem(LEFT_KEY, JSON.stringify({
+          href: link.getAttribute('href'), top: layoutRect(link).top, key: e.detail === 0   // key：用键盘按的
+        }));
+      } catch (err) { /* 隐私模式下忽略 */ }
+    });
+  }
+
+  // 按后退键时，这一页多半是从浏览器缓存里原样恢复的：Chrome 还停在原处，
+  // Safari 会因为 scrollRestoration 是 manual 而回到顶部，这里放回离开时的位置
+  var leftY = 0;
+  window.addEventListener('pagehide', function () { leftY = window.scrollY; });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) scrollToY(leftY); });
+
+  // 其余情况网页会重新打开，启动时用一次；刷新、从别处进来都照旧从顶部开始
+  function returnToProject() {
+    var nav = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    var type = nav ? nav.type : 'navigate';
+    var left = null, href = '';
+    try { left = JSON.parse(sessionStorage.getItem(LEFT_KEY)); } catch (e) { /* 忽略 */ }
+    if (type === 'back_forward') {                       // 浏览器的后退键
+      href = left ? left.href : '';
+    } else if (type === 'navigate' && document.referrer.indexOf(location.origin + '/') === 0) {   // 项目页上的链接
+      href = (/\/(projects\/[\w-]+\.html)(?:[?#]|$)/.exec(document.referrer) || [])[1] || '';
+    }
+    var link = href ? panels.projects.querySelector('a[href="' + href + '"]') : null;
+    if (!link) return;
+
+    var at = left && left.href === href ? left.top : NaN, y = -1, watch = null;
+
+    function end() {
+      if (watch) watch.disconnect();
+      watch = null;
+      root.style.overflowAnchor = '';
+    }
+
+    function place() {
+      // 已经不在上次放的位置：访客自己滚动了，或者切换了面板，不再插手
+      var kept = y < 0 || Math.abs(window.scrollY - Math.min(y, root.scrollHeight - root.clientHeight)) < 2;
+      if (!kept || activeRoute !== 'projects') { end(); return; }
+
+      var head = header ? header.offsetHeight : 0, view = window.innerHeight;
+      var box = layoutRect(link), top = at;
+      if (!(at + box.height > head && at < view)) {
+        box = layoutRect(link.closest('.feature-card') || link);
+        top = head + Math.max(16, (view - head - box.height) / 2);
+      }
+      scrollToY(Math.max(0, window.scrollY + box.top - top));
+      y = window.scrollY;
+      // 页面解析完，浏览器还会自己滚到 #projects 的开头：把它的落点也改到这里，下次切换面板时还原
+      var pad = parseFloat(window.getComputedStyle(root).scrollPaddingTop) || 0;
+      panels.projects.style.scrollMarginTop = layoutRect(panels.projects).top - pad + 'px';
+    }
+
+    place();
+    // 网页字体陆续换上时，上方文字的高度会变：加载完之前，高度一变就在同一帧里重新对齐
+    if ('ResizeObserver' in window && document.fonts) {
+      root.style.overflowAnchor = 'none';   // 不让浏览器也来调整，这样 scrollY 变了就一定是访客在滚
+      watch = new ResizeObserver(place);
+      watch.observe(panels.projects);
+      window.addEventListener('load', function () {
+        // 用键盘点进去的，焦点也放回这个链接，接着按 Tab 不会跳到列表开头
+        var focused = document.activeElement;
+        if (left && left.key && (focused === panels.projects || focused === document.body)) link.focus({ preventScroll: true });
+        requestAnimationFrame(function () {   // 中文字体的样式表刚生效，等它开始下载字体
+          requestAnimationFrame(function () { document.fonts.ready.then(end); });
+        });
+      });
+    }
+
+    // 看过的卡片直接显示，不重放入场
+    targets.forEach(function (el) {
+      if (!panels.projects.contains(el) || layoutRect(el).top >= window.innerHeight) return;
+      el.style.transition = 'none';
+      el.classList.add('is-visible');
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { el.style.transition = ''; });
+      });
+    });
+  }
 
   /* ── 3. 主题切换 ────────────────────────────────────────── */
   var STORAGE_KEY = 'myuin-theme';
@@ -789,6 +881,7 @@
 
   /* ── 启动 ───────────────────────────────────────────────── */
   syncFromLocation({ focus: false });
+  if (activeRoute === 'projects') returnToProject();
   // 初始化全部完成后标记就绪，避免内联脚本的兜底计时器误触发
   root.setAttribute('data-panels-ready', '');
 })();
