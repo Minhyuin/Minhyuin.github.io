@@ -96,7 +96,7 @@ window.MYUIN_EN_EXTRA = Object.assign(window.MYUIN_EN_EXTRA || {}, {
   "pc.wire.l": "referee data<br>chassis state<br>launch strategy",
   "pc.board.common": "Same on both: STM32H723 · FreeRTOS · INS · Comm · Daemons",
   "pc.example.cta": "View the PinyWheellegged project page",
-  "pc.example.first": "The first robot built on PinyCore: Shrimp Infantry"
+  "pc.example.shrimp": "View the Shrimp Infantry project page"
 });
 
 /* Chinese for elements whose HTML source is English (meta description / social tags). */

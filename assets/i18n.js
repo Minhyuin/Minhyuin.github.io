@@ -138,7 +138,7 @@
     'projects.pcText': "The PIONEER team's embedded robot framework: layered from the chip up to the application, running on FreeRTOS, with one shared foundation for every robot type.",
     'projects.pcRole': 'My role: framework architecture design · core module development',
     'projects.pcAlt': 'PinyCore architecture diagram: modules grouped into App, Common, System and Utils',
-    'projects.shEyebrow': 'First robot on PinyCore',
+    'projects.shEyebrow': 'RoboMaster',
     'projects.shText': 'Competed in RoboMaster 2025 as an omni-wheel infantry robot (No. 3).',
     'projects.shRole': 'My role: whole-robot embedded system development · motion-control algorithm development',
     'projects.shAlt': 'Photo of the Shrimp omni-wheel infantry robot',
