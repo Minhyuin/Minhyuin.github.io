@@ -145,6 +145,7 @@ html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: 88px;
+  scrollbar-gutter: stable;   /* 给滚动条固定留位置：长短面板之间切换时，整页不会左右挪 */
 }
 
 body {
@@ -302,6 +303,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   transform: scaleX(0);
   transform-origin: left;
   opacity: 0;
+  transition: opacity var(--duration-normal) var(--ease-gentle);
   pointer-events: none;
 }
 .nav-indicator {
@@ -442,6 +444,13 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
     radial-gradient(ellipse 60% 50% at 50% 30%, rgba(217, 119, 87, 0.09) 0%, transparent 65%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
   background-color: var(--color-bg-base);
+}
+/* 电脑上窗口不高时先收按钮下面的留白，再收上面的：首页正好一屏，往下翻时不用先滚那几个像素 */
+@media (min-width: 981px) {
+  .js .hero {
+    padding-top: clamp(12px, calc(42.65vh - 268.5px), min(4.5vh, 56px));
+    padding-bottom: clamp(10px, calc(38.15vh - 258.5px), min(6vh, 72px));
+  }
 }
 /* 细网格线：四条竖线，与参考的网格底纹呼应 */
 .hero::before {
@@ -606,12 +615,19 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 
 /* ── 9. 关于：左侧照片 + 右侧经历时间线 ───────────────────── */
 .about-grid {
+  --photo-col: 360px;
   display: grid;
-  grid-template-columns: minmax(240px, 360px) minmax(0, 1fr);
+  grid-template-columns: minmax(240px, var(--photo-col)) minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   column-gap: clamp(40px, 6vw, 88px);
   row-gap: var(--space-8);
   align-items: start;
+}
+/* 电脑上窗口不高时收紧上下留白，再不够就缩小照片：整块内容一屏放得下，翻页前不用先滚一小段 */
+@media (min-width: 981px) {
+  .js #information { padding-block: clamp(28px, calc(50vh - 361px), clamp(64px, 8vw, 128px)); }
+  .js .about-grid { --photo-col: clamp(300px, calc((100vh - 384px) * 0.915), 360px); }
+  .js .about-profile dd { margin-right: calc(var(--photo-col) - 360px); }   /* 照片缩小时文字仍按原来的宽度换行 */
 }
 .about-photo {
   grid-column: 1;
@@ -1091,32 +1107,29 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   flex-direction: column;
   justify-content: center;
 }
-/* 面板切换：同一短暂网格行内叠放新旧面板，避免高度闪动与空白。
-   旧面板先浅出，新面板再从行进方向的小偏移进入。 */
-.js .panels.is-transitioning {
-  display: grid;
-}
-.js .panels.is-transitioning [data-panel] {
-  grid-area: 1 / 1;
-  width: 100%;
-}
-.js .panels.is-transitioning [data-panel].panel-outgoing,
-.js .panels.is-transitioning [data-panel].panel-incoming {
+/* 面板切换：新面板一开始就在它最终的位置上淡入；旧面板脱离文档流，停在原来看到的地方淡出
+   （--out-top 由 site.js 按当时的滚动位置写入）。页面高度只变一次，两个方向都不跳。 */
+.js [data-panel].panel-incoming { position: relative; z-index: 2; }
+.js [data-panel].panel-outgoing {
   display: block;
+  position: fixed !important;   /* 有的面板用 #id 规则设了 relative，要压过它们 */
+  top: var(--out-top, 0px);
+  left: 0; right: 0;
+  z-index: 1;
+  pointer-events: none;
 }
-.js .panels.is-transitioning [data-panel="index"].panel-outgoing,
-.js .panels.is-transitioning [data-panel="index"].panel-incoming {
+.js [data-panel="index"].panel-outgoing {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-self: start;   /* 不跟着更高的面板拉伸，居中位置与静止时一致，照片落地不跳 */
 }
-.js .panels.is-transitioning [data-panel].panel-incoming {
-  z-index: 2;
-}
-.js .panels.is-transitioning [data-panel].panel-outgoing {
-  z-index: 1;
-  pointer-events: none;
+.footer-ghost { position: fixed; left: 0; right: 0; z-index: 1; pointer-events: none; }
+/* 切换途中不能上下滚动（site.js 的 syncHold）。写在 body 上：html 没设 overflow，浏览器会把它用到整个视口。
+   横向要留着 auto：两个方向都锁上的话，Safari 会丢掉下一次触控板滑动 */
+.is-held body { overflow: auto hidden; }
+/* 滑到面板边缘就是要翻页，不要先回弹几像素（触屏保留下拉刷新，所以只管鼠标和触控板） */
+@media (hover: hover) and (pointer: fine) {
+  .js[data-route] { overscroll-behavior-y: none; }
 }
 .panel-outgoing.panel-next {
   animation: panel-out-next var(--duration-panel-out) var(--ease-gentle) both;
@@ -1378,12 +1391,8 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .js[data-route] [data-panel],
-  .js .panels.is-transitioning [data-panel] {
-    animation: none;
-  }
-  .js .panels.is-transitioning { display: block; }
-  .js .panels.is-transitioning [data-panel].panel-outgoing { display: none; }
+  .js [data-panel] { animation: none; }
+  .js [data-panel].panel-outgoing, .footer-ghost { display: none; }
   .scroll-reveal { opacity: 1; transform: none; }
 }
 

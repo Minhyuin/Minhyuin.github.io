@@ -88,10 +88,13 @@
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
   var skipLink = document.querySelector('.skip-link');
   var main = document.querySelector('main.panels');
+  var siteFooter = document.querySelector('.site-footer');
   var activeRoute = '';
   var mounted = false;
   var transitionTimer = 0;
   var transitionVersion = 0;
+  var footerGhost = null;
+  var wheelLocked = false;      // 滚轮已经触发过一次切换，等它停下来（见「滚轮切换面板」）
 
   function isRoute(name) {
     return ROUTES.indexOf(name) !== -1;
@@ -223,17 +226,39 @@
     flyerTimer = window.setTimeout(endFlight, 1400);   // 兜底：动画异常也不会留下浮层
   }
 
+  // 切换途中、滚轮还没停下来时，页面不能滚动。触控板的惯性和滚轮的余量多半已经不能 preventDefault，
+  // 不锁住的话，往下翻时它们会接着滚新面板，落定时又被拉回顶部，看起来一顿一顿的
+  function syncHold() {
+    root.classList.toggle('is-held', wheelLocked || transitionTimer !== 0);
+  }
+
   function clearPanelTransition() {
     transitionVersion += 1;
     window.clearTimeout(transitionTimer);
     transitionTimer = 0;
-    if (main) main.classList.remove('is-transitioning');
+    if (footerGhost) footerGhost.parentNode.removeChild(footerGhost);
+    footerGhost = null;
     ROUTES.forEach(function (route) {
       if (!panels[route]) return;
       panels[route].classList.remove(
         'panel-outgoing', 'panel-incoming', 'panel-next', 'panel-prev'
       );
     });
+    syncHold();
+  }
+
+  // 页脚原来看得见（在 top 处），切换后被更高的新面板顶走了：留一个替身在原处，和旧面板一起淡出
+  function ghostFooter(top, direction) {
+    if (!siteFooter || top >= window.innerHeight || Math.abs(siteFooter.getBoundingClientRect().top - top) < 1) return;
+    footerGhost = siteFooter.cloneNode(true);
+    footerGhost.classList.add('footer-ghost', 'panel-outgoing', 'panel-' + direction);
+    footerGhost.setAttribute('aria-hidden', 'true');
+    footerGhost.style.top = top + 'px';
+    Array.prototype.forEach.call(footerGhost.querySelectorAll('[id], a'), function (el) {
+      el.removeAttribute('id');
+      el.removeAttribute('href');
+    });
+    document.body.appendChild(footerGhost);
   }
 
   function settleRoute(route, opts) {
@@ -271,25 +296,28 @@
         return;
       }
 
+      // 旧面板脱离文档流，停在眼前的位置淡出：页面高度只变这一次，滚动位置归零时旧内容也不会跟着跳
+      var outTop = main ? main.getBoundingClientRect().top : 0;
+      var footTop = siteFooter ? siteFooter.getBoundingClientRect().top : Infinity;
+      var version = transitionVersion;
       activeRoute = route;
       root.setAttribute('data-route', route);
-      setNavState(route);
-      closeMenu();
-      scrollToTop();
-
-      var version = transitionVersion;
+      oldPanel.style.setProperty('--out-top', outTop + 'px');
       oldPanel.classList.add('panel-outgoing', 'panel-' + direction);
       panel.classList.add('panel-incoming', 'panel-' + direction);
-      if (main) main.classList.add('is-transitioning');
-      startFlight(route, flightFrom);
-      if (opts.focus) focusPanel(panel);
-      revealPanel(panel);
-
       transitionTimer = window.setTimeout(function () {
         if (version !== transitionVersion) return;
         clearPanelTransition();
         settleRoute(route, opts);
       }, 520);
+      syncHold();
+      scrollToTop();
+      setNavState(route);
+      closeMenu();
+      ghostFooter(footTop, direction);
+      startFlight(route, flightFrom);
+      if (opts.focus) focusPanel(panel);
+      revealPanel(panel);
       mounted = true;
     } else if (opts.sameRoute) {
       endFlight();
@@ -430,9 +458,9 @@
   var WHEEL_COOLDOWN = 560;
   var wheelDelta = 0;
   var wheelDirection = 0;
-  var wheelLocked = false;
   var wheelLockUntil = 0;
   var wheelLockTimer = 0;
+  var wheelLast = null;         // 锁住期间的上一个滚轮事件
 
   function resetWheelDelta() {
     wheelDelta = 0;
@@ -443,10 +471,31 @@
   function armWheelUnlock() {
     window.clearTimeout(wheelLockTimer);
     var delay = Math.max(WHEEL_IDLE_DELAY, wheelLockUntil - Date.now());
-    wheelLockTimer = window.setTimeout(function () {
-      wheelLocked = false;
-      resetWheelDelta();
-    }, delay);
+    wheelLockTimer = window.setTimeout(unlockWheel, delay);
+  }
+
+  function unlockWheel() {
+    window.clearTimeout(wheelLockTimer);
+    wheelLocked = false;
+    resetWheelDelta();
+    syncHold();
+  }
+
+  function noteWheel(e, size, direction, again) {
+    wheelLast = { t: e.timeStamp, size: size, direction: direction, cancelable: e.cancelable, again: again };
+  }
+
+  // 锁住期间来的事件，是上一次滚动的惯性，还是又滚了一次？这几种都说明是新的一次：
+  // - 停顿过。主线程忙的时候一串惯性会并成一个大事件，那种不算
+  // - 反向了
+  // - 一串不能取消的事件之后来了一个能取消的：浏览器只让每次滚动的第一个事件能取消
+  // 新的一次来得太早时先记下，等切换动画放完再放行
+  function isFreshWheel(e, size, direction) {
+    var last = wheelLast;
+    var again = last.again || (e.timeStamp - last.t > WHEEL_IDLE_DELAY && size < 3 * last.size) ||
+      direction !== last.direction || (e.cancelable && !last.cancelable);
+    noteWheel(e, size, direction, again);
+    return again && Date.now() >= wheelLockUntil;
   }
 
   document.addEventListener('wheel', function (e) {
@@ -464,13 +513,16 @@
       return;
     }
 
+    var direction = deltaY > 0 ? 1 : -1, size = Math.abs(deltaY);
     if (wheelLocked) {
-      e.preventDefault();
-      armWheelUnlock();
-      return;
+      if (!isFreshWheel(e, size, direction)) {
+        if (e.cancelable) e.preventDefault();
+        armWheelUnlock();
+        return;
+      }
+      unlockWheel();
     }
 
-    var direction = deltaY > 0 ? 1 : -1;
     var routeIndex = ROUTES.indexOf(activeRoute);
     var nextIndex = routeIndex + direction;
     if (nextIndex < 0 || nextIndex >= ROUTES.length) {
@@ -492,14 +544,16 @@
       wheelDelta = 0;
       wheelDirection = direction;
     }
-    wheelDelta += Math.abs(deltaY);
+    wheelDelta += size;
     if (wheelDelta < WHEEL_THRESHOLD) return;
 
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();
     wheelLocked = true;
     wheelLockUntil = Date.now() + WHEEL_COOLDOWN;
+    noteWheel(e, size, direction, false);
     resetWheelDelta();
     armWheelUnlock();
+    syncHold();
     location.hash = ROUTES[nextIndex];
   }, { passive: false });
 
@@ -614,9 +668,9 @@
     var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     header.classList.toggle('is-scrolled', y > 8);
     if (progress) {
-      var p = max > 8 ? Math.min(1, y / max) : 0;
-      progress.style.transform = 'scaleX(' + p.toFixed(4) + ')';
-      progress.style.opacity = max > 8 && y > 2 ? '1' : '0';
+      var shown = max > 8 && y > 2;
+      if (shown) progress.style.transform = 'scaleX(' + Math.min(1, y / max).toFixed(4) + ')';   // 隐藏时保持原长，原地淡出
+      progress.style.opacity = shown ? '1' : '0';
     }
   }
   function scheduleScroll() {
@@ -725,7 +779,6 @@
   /* ── 7. 页脚年份 + 页脚高度（面板最小高度据此扣除） ────────── */
   var year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
-  var siteFooter = document.querySelector('.site-footer');
   function syncFooterHeight() {
     if (siteFooter) root.style.setProperty('--footer-height', siteFooter.offsetHeight + 'px');
   }
