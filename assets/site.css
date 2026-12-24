@@ -469,11 +469,11 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   :root:not([data-theme="light"]) .hero-stage { --hero-stroke: var(--color-accent-orange); }
 }
 
-/* 名字 + 人像：三列网格，名字错落在人像两侧 */
+/* 名字 + 照片：三列网格，名字错落在照片两侧 */
 .hero-stage {
   --hero-stroke: var(--color-accent-strong);
   --photo-h: clamp(260px, min(47vh, 42vw), 470px);
-  --photo-w: calc(var(--photo-h) * 0.8);
+  --photo-w: calc(var(--photo-h) * 1080 / 1180);
   --name-size: min(calc(var(--photo-h) * 0.215), 8.6vw);
   width: 100%;
   display: grid;
@@ -520,7 +520,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   z-index: 2;
   margin: 0;
   width: var(--photo-w);
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1080 / 1180;
   position: relative;
   box-shadow: var(--shadow-elevated);
   background-color: var(--color-bg-inverted);
@@ -541,7 +541,6 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 62% 30%;
 }
 
 /* 介绍块：居中，两个方正按钮并排 */
@@ -563,7 +562,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   color: var(--color-text-secondary);
   text-wrap: balance;
 }
-/* 箴言：像照片旁的编辑题注，贴着人像右上，不占介绍框 */
+/* 箴言：像照片旁的编辑题注，贴着照片右上，不占介绍框 */
 .hero-proverb {
   grid-column: 3;
   grid-row: 1;
@@ -605,7 +604,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 .hero-actions .btn { border-radius: var(--radius-sm); min-width: 148px; justify-content: center; }
 
 
-/* ── 9. 关于：左侧人像 + 右侧经历时间线 ───────────────────── */
+/* ── 9. 关于：左侧照片 + 右侧经历时间线 ───────────────────── */
 .about-grid {
   display: grid;
   grid-template-columns: minmax(240px, 360px) minmax(0, 1fr);
@@ -620,7 +619,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   position: relative;
   margin: 0;
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1080 / 1180;
   isolation: isolate;
   box-shadow: var(--shadow-elevated);
   background-color: var(--color-bg-inverted);
@@ -866,7 +865,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   .tl-logos img { height: 30px; max-width: 96px; }
 }
 
-/* 首页 ⇄ 关于：共享人像飞行层（JS 创建，落地后移除） */
+/* 首页 ⇄ 关于：共享照片飞行层（JS 创建，落地后移除） */
 .photo-flyer {
   position: fixed;
   left: 0; top: 0;
@@ -1110,6 +1109,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-self: start;   /* 不跟着更高的面板拉伸，居中位置与静止时一致，照片落地不跳 */
 }
 .js .panels.is-transitioning [data-panel].panel-incoming {
   z-index: 2;
@@ -1169,7 +1169,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 
 /* ── 15b. 动效（仅在未要求减少动态时启用） ───────────────────── */
 @media (prefers-reduced-motion: no-preference) {
-  /* 首页入场编排：名字横向揭开 → 人像自下而上揭开 → 姓氏描边 → 介绍块逐行淡入。
+  /* 首页入场编排：名字横向揭开 → 照片自下而上揭开 → 姓氏描边 → 介绍块逐行淡入。
      只在 .js 下生效；脚本失败 2 秒后 .js 被摘掉，元素立即回到默认可见状态。
      fill-mode 用 backwards：动画结束后回到常规样式，不遮住悬停等 transform。 */
   .js .hero-first { animation: hero-wipe 1.05s var(--ease-default) 0.08s backwards; }
@@ -1200,7 +1200,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   @keyframes hero-fade { from { opacity: 0; } }
   @keyframes hero-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-  /* 人像悬停微缩放 */
+  /* 照片悬停微缩放 */
   .hero-photo img { transition: transform 1.2s var(--ease-default); }
   .hero-photo:hover img { transform: scale(1.035); }
 
@@ -1257,7 +1257,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
 }
 
 @media (max-width: 860px) {
-  /* 平板：箴言移到人像左下，避免右侧溢出 */
+  /* 平板：箴言移到照片左下，避免右侧溢出 */
   .hero-proverb {
     grid-column: 1; grid-row: 2;
     align-self: end; justify-self: end;
@@ -1338,9 +1338,9 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   .hero-intro .eyebrow { margin-bottom: var(--space-2); letter-spacing: 0.06em; }
   .hero-actions { margin-top: var(--space-4); }
   .hero::before { background-size: 50% 100%; background-position: 25% 0; }
-  /* 手机：名字上、人像中、姓氏描边压在人像右下 */
+  /* 手机：名字上、照片中、姓氏描边压在照片右下 */
   .hero-stage {
-    --photo-w: min(56vw, 240px);
+    --photo-w: min(62vw, 264px);
     --name-size: 17.5vw;
     grid-template-columns: 1fr;
     grid-template-rows: auto auto auto;
@@ -1349,7 +1349,7 @@ a:hover > .arrow, .btn:hover .arrow { transform: translate(2px, -2px); }
   .hero-first {
     grid-column: 1; grid-row: 1;
     justify-self: start;
-    margin: 0 0 -0.12em;
+    margin: 0 0 0.17em;   /* 照片偏深，名字的下伸笔画不压上去 */
     z-index: 3;
   }
   .hero-photo { grid-column: 1; grid-row: 2; }
