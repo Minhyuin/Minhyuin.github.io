@@ -1,0 +1,57 @@
+/* Myuin — 首页（#index）的像素星空（配合 assets/pixel-stars.js）
+   星空层由脚本生成，位于正文之下；无 JS 时这里的规则都不生效。
+   颜色写在这里，脚本读取后画到画布上；深浅主题各一套。 */
+
+.pixel-stars {
+  /* 浅色底：星星像印在纸上的旧星图，用暖褐色；远处的小点再淡一些，免得看着像灰尘 */
+  --ps-ink: #86765C;
+  --ps-accent: #C96442;
+  --ps-cool: #6A8FB5;
+  --ps-near: 0.85;    /* 近处的星星、北斗连线 */
+  --ps-far: 0.62;     /* 远处的小点和星尘 */
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:root[data-theme="dark"] .pixel-stars {
+  --ps-ink: #EAE7DC;
+  --ps-accent: #E58A6B;
+  --ps-cool: #8FB4DA;
+  --ps-near: 1;
+  --ps-far: 1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pixel-stars {
+    --ps-ink: #EAE7DC;
+    --ps-accent: #E58A6B;
+    --ps-cool: #8FB4DA;
+    --ps-near: 1;
+    --ps-far: 1;
+  }
+}
+
+/* 画布分辨率很低（1 画布像素 = 1 个星星格子），按整数倍放大，不做平滑 */
+.pixel-stars canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  max-width: none;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 指针视差：星星在远处，比名字和照片动得少；脚本只写 --sx / --sy */
+  @media (hover: hover) and (pointer: fine) {
+    .pixel-stars canvas { transition: translate 0.9s var(--ease-default); will-change: translate; }
+    .pixel-stars-far { translate: calc(var(--sx, 0) * -3px) calc(var(--sy, 0) * -2px); }
+    .pixel-stars-near { translate: calc(var(--sx, 0) * -8px) calc(var(--sy, 0) * -5px); }
+  }
+}
+@media (forced-colors: active) { .pixel-stars { display: none; } }
+@media print { .pixel-stars { display: none; } }

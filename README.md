@@ -38,6 +38,14 @@ PORT=8080 ./scripts/preview.sh
 - 防闪烁：每页 `<head>` 里的内联脚本按保存的语言（默认英文）设好 `<html lang>`，并给 `<html>` 加 `.i18n-pending`，此时正文不绘制（`site.css`）；`assets/i18n.js` 换好字后移除它，所以首屏不会先闪出另一种语言。`i18n.js` 2 秒内没能执行时，内联脚本兜底移除 `.i18n-pending`，显示中文原文。
 - 无 JS 时正文显示中文原文，标题和 meta 是英文，没有语言切换。
 
+## 首页的像素星空
+
+首页背景有一片像素风格的星星，呼应箴言「循此苦旅，以达星辰」（`assets/pixel-stars.js` + `assets/pixel-stars.css`，只监听 `<html data-route>`，不改 `site.js`）：一条星尘带从左下升到右上，箴言旁边挂着最亮的一颗；名字上方是北斗七星，位置按真实赤经赤纬投影，入场时由一个光点沿连线点亮；偶尔划过一颗流星。鼠标靠近时附近的星尘会亮起来，停在北斗上光点会再跑一遍（只对鼠标 / 触控笔）。
+
+- 星星画在两张低分辨率画布上，由 CSS 按整数倍设备像素放大；布局按窗口尺寸确定性生成，避开名字、照片、箴言和介绍框。手机上放不下北斗和流星，只留零散的星星。
+- 颜色在 `pixel-stars.css` 里，深浅主题各一套；数量、大小、闪烁间隔在 `pixel-stars.js` 的 `plan()` 和开头的常量里。
+- 切到别的面板、标签页隐藏时停下；减少动态时是一张静止的星空；无 JS 时不显示。
+
 ## 项目面板的像素贴纸背景
 
 `#projects` 面板里，PIONEER 战队的像素机器人贴纸跟着 PinyWheellegged 卡片走（`assets/pixel-crowd.js` + `assets/pixel-crowd.css`，只监听 `<html data-route>` 和页面滚动，不改 `site.js`）：面板最顶上（只看得到前面的卡片）没有贴纸；往下滚、PinyWheellegged 卡进入视口时，贴纸从屏幕两侧错落漂进来，围在这张卡周围；卡片停在视口里时最多、最清楚；继续往下去「更多仓库」或往上回到 Shrimp Infantry、PinyCore、Leggy 时，贴纸逐渐漂回屏幕外并淡掉。进度只由卡片在视口里露出多少决定，来回滚动可逆，切进面板时不再有飞入动画。跟随的卡片由 `index.html` 里的 `data-pixel-crowd-focus` 属性指定。贴纸图在 `assets/stickers/`，由 `tools/pdf-page-image.swift` + `tools/build-pioneer-stickers.py` 从战队 21 赛季周边文创说明第 3 页的像素图按原像素网格重建，来源与再生成方法见 `assets/stickers/SOURCES.md`。贴纸整层半透明，用鼠标靠近会轻轻让开、移开后弹回（只对鼠标 / 触控笔）。减少动态时贴纸不移动，只随同一个进度淡入淡出，没有避让；无 JS 时不显示。

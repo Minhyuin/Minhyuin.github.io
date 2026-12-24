@@ -63,6 +63,7 @@
 <link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/pixel-crowd.css">
+<link rel="stylesheet" href="assets/pixel-stars.css">
 <!-- 中文书法字体：异步加载，失败即静默降级到系统字体，不阻塞渲染 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"
       media="print" onload="this.media='all'">
@@ -759,6 +760,8 @@
 <!-- 词典与首屏翻译：同步加载，把已保存语言（默认英文）应用到 DOM 后才移除 .i18n-pending、开始绘制正文 -->
 <script src="assets/i18n.js"></script>
 <script src="assets/site.js" defer></script>
+<!-- 首页的像素星空（只在 #index 面板） -->
+<script src="assets/pixel-stars.js" defer></script>
 <!-- 项目面板的像素贴纸背景（只监听 data-route，不依赖 site.js 内部） -->
 <script src="assets/pixel-crowd.js" defer></script>
 </body>
