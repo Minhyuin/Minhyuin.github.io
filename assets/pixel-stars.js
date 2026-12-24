@@ -2,24 +2,23 @@
  *
  * 首页，呼应箴言「循此苦旅，以达星辰」：
  * - 一条星尘带从左下斜着升到右上，尽头是箴言；箴言旁边挂着整片星空里最亮的一颗。
- * - 名字上方是北斗七星；其余星星零散分布，偶尔划过一颗流星，尾巴散成像素。
+ * - 名字上方是北斗七星，位置按真实的赤经赤纬投影；连线是像素虚线，入场时由一个光点沿线点亮，之后隔一阵再跑一遍。
  *   名字上方放不下北斗时（手机）就不画，只留零散的星星。
  *
- * 关于，一张奖项星图，一个奖就是一颗星：
- * - 每年的奖项数正好凑成一个星座：2024 年 7 项是猎户座，2025 年 8 项是人马座的茶壶，2026 年 5 项是仙后座。
- * - 颜色和大小按奖项档位（金 / 银 / 铜，颜色读 site.css 的 --tier）；入场时按时间顺序一颗颗点亮。
- * - 展开（或停在）时间线的某一组上，对应的星座会亮起来；展开（或停在）某个奖上，那颗星会变大变亮。
- *   反过来，鼠标停在星座上，时间线里对应那一组的文字会变色。
- * - 星座放在展开的文字盖不到的地方；手机上排在时间线右侧，被展开的文字盖到时和零散的星尘一样自己让开。
+ * 关于，一片自然的繁星，没有图案：
+ * - 暗的多、亮的少，疏密不均；一条银河从左下斜着升到右上，中间夹着暗带。星色也照真实的来：大多是白的，少数偏蓝或偏暖。
+ * - 入场像入夜：亮星先出来，然后是暗星，最后是银河。
+ * - 星星画在一张固定的「天图」上，以页面中线为准：窗口变宽、内容变高，只是多露出一些，已有的星星不动。
+ * - 文字（包括时间线里展开的详情）盖到哪里，那里的星星就让开。
  *
  * 两处共用一套引擎（createSky）：
- * - 星座的位置按真实的赤经赤纬投影；连线是像素虚线，入场时由一个光点沿线点亮，之后隔一阵再跑一遍。
  * - 不改 site.js：只监听 <html data-route> 和时间线 aria-expanded 的变化（site.js 与 <head> 内联脚本负责维护它们）。
- * - 两张低分辨率画布（1 画布像素 = 1 个星星格子），由 CSS 按整数倍设备像素放大，格子边缘锐利，重绘很便宜。
- * - 文字和照片周围不放星星；布局按当前尺寸确定性生成（同一尺寸每次相同）。
+ * - 低分辨率画布（1 画布像素 = 1 个星星格子），由 CSS 按整数倍设备像素放大，格子边缘锐利，重绘很便宜。
+ *   星尘、远处的星、近处的星各一张：平时只有后两张在闪，粒数最多的星尘不用跟着重画。
+ * - 布局是确定性的：同一尺寸每次相同。文字和照片周围不放星星；偶尔划过一颗流星，尾巴散成像素。
  * - 平时每 100ms 检查一次，星星的级别没变就不重绘；光点、流星、入场、鼠标靠近时才逐帧画。
  *   面板切走、标签页隐藏、面板滚出视口时全部停下。
- * - 鼠标靠近时附近的星星会亮起来，靠近星座时光点会跑一遍（只对精细指针）。
+ * - 鼠标靠近时附近的星星会亮起来，靠近北斗时光点会跑一遍（只对精细指针）。
  * - prefers-reduced-motion：只画一张静止的星空。
  * - 无 JS：不生成星空层，页面照常可用。
  * 不依赖任何第三方库。
@@ -53,7 +52,7 @@
   var TWINKLE = [0.5, 1, 1, 0.5];       // 一次闪烁的亮度台阶
   var IDLE = 100;                       // 平时多久检查一次（ms）
   var PULSE_TAIL = 14;                  // 光点拖尾的长度（格）
-  var REST = 2500;                      // 鼠标停在星座上时，光点两遍之间至少隔多久（ms）
+  var REST = 2500;                      // 鼠标停在北斗上时，光点两遍之间至少隔多久（ms）
   var WAKE_R = 150;                     // 鼠标唤醒星星的半径（px）
 
   var reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -123,15 +122,13 @@
       stars: [], dust: [],
       figures: [],                // 星座
       text: [],                   // 流星不能穿过的地方
-      veils: [],                  // 临时盖上来的文字（展开的详情）
       enter: 2700,                // 入场多久（ms）
       meteor: [4200, 10000, 8000] // 第一颗流星什么时候来；之后每隔多久，再加多少随机
     };
   }
   function addStar(sky, o) {
-    o.e = 0;                      // 被鼠标、光点或时间线唤醒的程度 0…1
+    o.e = 0;                      // 被鼠标或光点唤醒的程度 0…1
     o.v = 1;                      // 让开文字时降到 0
-    o.amp = o.amp || 1;           // 唤醒时升几级
     o.code = -1;
     sky.stars.push(o);
     return o;
@@ -189,9 +186,7 @@
       box: { x0: x, y0: y, x1: x + sign.w * k, y1: y + sign.h * k },
       start: 350, run: 2100,                      // 入场时什么时候开始画、画多久（ms）
       lap: 2100,                                  // 之后光点跑一遍多久（ms）
-      pulse: null, end: 0, lit: 0,                // 光点；上一遍结束的时刻；连线画完的时刻
-      hot: false, was: false, glow: 0,            // 被时间线点名时连线变亮
-      hid: false, v: 1
+      pulse: null, end: 0, lit: 0                 // 光点；上一遍结束的时刻；连线画完的时刻
     };
     sky.figures.push(f);
     return f;
@@ -214,14 +209,12 @@
    * scene.measure()      量出布局需要的盒子，至少有 W / H / dpr / photo
    * scene.key(g)         布局的依据；没变就不重排
    * scene.plan(g)        排出星空（blankSky 的样子）
-   * scene.palette(set)   可选：补充颜色
-   * scene.link(sky)      可选：把页面状态写到星星上（hold / hot / hid）
-   * scene.point(figure)  可选：鼠标停在哪个星座上，离开时是 null
-   * scene.watch(touch)   可选：页面状态变了就调用 touch
+   * scene.cover(sky)     可选：文字盖到了哪些星星，写到它们的 hid 上
+   * scene.watch(touch)   可选：文字的位置变了就调用 touch
    */
   function createSky(host, scene) {
     var id = host.getAttribute('data-panel');
-    var layer = null, far = null, near = null;   // far / near：{ el, ctx, cols, rows }
+    var layer = null, dust = null, far = null, near = null;   // 三张画布：{ el, ctx, cols, rows }
     var sky = null;                              // 当前布局（scene.plan 的结果）
     var geom = null, layoutKey = '';
     var colors = {};
@@ -234,6 +227,7 @@
       layer = document.createElement('div');
       layer.className = 'pixel-stars';
       layer.setAttribute('aria-hidden', 'true');
+      dust = canvas('pixel-stars-far');
       far = canvas('pixel-stars-far');
       near = canvas('pixel-stars-near');
       host.insertBefore(layer, host.firstChild);
@@ -261,10 +255,10 @@
         ink: get('--ps-ink', '#9B9890'),
         accent: get('--ps-accent', '#D97757'),
         cool: get('--ps-cool', '#6A9BCC'),
+        warm: get('--ps-warm', '#D9A066'),
         near: parseFloat(get('--ps-near', '1')) || 1,
         far: parseFloat(get('--ps-far', '1')) || 1
       };
-      if (scene.palette) scene.palette(function (name, value) { colors[name] = value || colors.ink; });
     }
 
     function dot(ctx, x, y, alpha) {
@@ -282,7 +276,8 @@
     var nextMeteor = 0;
     var pointer = { inside: false, x: 0, y: 0, cx: 0, cy: 0 };
     var timer = 0, raf = 0, lastT = 0;
-    var dirtyFar = true, dirtyNear = true;
+    var dirtyDust = true, dirtyFar = true, dirtyNear = true;
+    function redraw() { dirtyDust = dirtyFar = dirtyNear = true; }
 
     function running() { return route === id && !!sky && visible && !document.hidden && !reduced(); }
 
@@ -306,7 +301,7 @@
       lastT = now;
 
       var busy = now < entered;
-      if (stepFigures(now, dt)) busy = true;
+      if (stepFigures(now)) busy = true;
       if (stepMeteor(now)) busy = true;
       if (stepWake(now, dt)) busy = true;
       sky.stars.forEach(function (s) {
@@ -315,7 +310,7 @@
         s.code = code;
         if (s.near) dirtyNear = true; else dirtyFar = true;
       });
-      if (now < entered) dirtyFar = true;          // 星尘逐粒出现
+      if (now < entered) dirtyDust = true;         // 星尘逐粒出现
       draw(now);
       if (busy) raf = window.requestAnimationFrame(tick);
       else timer = window.setTimeout(kick, IDLE);
@@ -331,22 +326,14 @@
       return Math.round(4 * Math.max(boost, s.e));
     }
 
-    /* 光点沿星座的连线跑，经过的星星亮一下；被时间线点名的星座连线更亮 */
-    function stepFigures(now, dt) {
+    /* 光点沿星座的连线跑，经过的星星亮一下 */
+    function stepFigures(now) {
       var busy = false, figs = sky.figures;
       if (figs.length && now >= nextRun) {
         run(figs[turn++ % figs.length], now);
         nextRun = now + 14000 + 6000 * Math.random();
       }
       figs.forEach(function (f) {
-        if (f.hot && !f.was && now >= f.lit) run(f, now);
-        f.was = f.hot;
-        var glow = f.hot ? 1 : 0, v = f.hid ? 0 : 1;
-        if (f.glow !== glow || f.v !== v) {
-          f.glow = glow ? Math.min(1, f.glow + dt / 180) : Math.max(0, f.glow - dt / 420);
-          f.v = v ? Math.min(1, f.v + dt / 300) : Math.max(0, f.v - dt / 160);
-          dirtyNear = busy = true;
-        }
         if (!f.pulse) return;
         var s = (now - f.pulse.t) * f.pulse.v;
         f.stars.forEach(function (q) { if (q.at > f.pulse.s && q.at <= s) q.e = 1; });
@@ -361,7 +348,7 @@
       return busy;
     }
     function run(f, now) {
-      if (!f.pulse && !f.hid) f.pulse = { t: now, v: f.len / f.lap, s: -1 };
+      if (!f.pulse) f.pulse = { t: now, v: f.len / f.lap, s: -1 };
     }
 
     function stepMeteor(now) {
@@ -388,7 +375,7 @@
         var ok = true;
         for (var j = 0; j <= 12 && ok; j++) {
           var px = (x + dx * len * j / 12) * cn, py = (y + dy * len * j / 12) * cn;
-          if (hits(sky.text, px, py, 0) || hits(sky.veils, px, py, 10) || inside(geom.photo, px, py, 20)) ok = false;
+          if (hits(sky.text, px, py, 0) || inside(geom.photo, px, py, 20)) ok = false;
         }
         if (ok) return { t: now, dur: 700 + 250 * Math.random(), x: x, y: y, dx: dx, dy: dy, len: len, tail: Math.round(0.42 * len) };
       }
@@ -399,57 +386,57 @@
     function stepWake(now, dt) {
       var on = pointer.inside && fineQuery.matches;
       var fall = Math.exp(-dt / 520), moving = false;
+      // 返回 true：让开的程度变了，要重画
       var wake = function (s, size) {
-        var target = s.hold ? 1 : on ? smooth(1.2 * (1 - Math.hypot(s.x * size - pointer.x, s.y * size - pointer.y) / WAKE_R)) : 0;
+        var target = on ? smooth(1.2 * (1 - Math.hypot(s.x * size - pointer.x, s.y * size - pointer.y) / WAKE_R)) : 0;
         if (target > s.e) s.e = Math.min(target, s.e + dt / 160);
         else s.e = Math.max(target, s.e * fall - 0.002);
         if (Math.abs(s.e - target) > 0.01) moving = true;
         var v = s.hid ? 0 : 1;
-        if (s.v === v) return;
+        if (s.v === v) return false;
         s.v = v ? Math.min(1, s.v + dt / 300) : Math.max(0, s.v - dt / 160);
-        moving = true;
-        if (s.near) dirtyNear = true; else dirtyFar = true;
+        return moving = true;
       };
-      sky.stars.forEach(function (s) { wake(s, s.near ? sky.cn : sky.cf); });
-      sky.dust.forEach(function (d) {
-        wake(d, sky.cf);
-        var q = Math.round(4 * d.e);
-        if (q !== d.q) { d.q = q; dirtyFar = true; }
+      sky.stars.forEach(function (s) {
+        if (!wake(s, s.near ? sky.cn : sky.cf)) return;
+        if (s.near) dirtyNear = true; else dirtyFar = true;
       });
-      point(on ? sky.figures.filter(function (f) { return !f.hid && inside(f.box, pointer.x, pointer.y, 20); })[0] : null);
+      sky.dust.forEach(function (d) {
+        var q = d.q;
+        if (wake(d, sky.cf)) dirtyDust = true;
+        d.q = Math.round(4 * d.e);
+        if (d.q !== q) dirtyDust = true;
+      });
+      over = on ? sky.figures.filter(function (f) { return inside(f.box, pointer.x, pointer.y, 20); })[0] : null;
       if (over && now > over.end + REST) run(over, now);
       return moving;
-    }
-    function point(f) {
-      f = f || null;
-      if (f === over) return;
-      over = f;
-      if (!scene.point) return;
-      scene.point(over);
-      scene.link(sky);
     }
 
     /* ── 绘制 ────────────────────────────────────────────── */
     function drawStar(ctx, s) {
       if (s.code < 0 || !s.v) return;
       var boost = s.code / 4;
-      var shape = SHAPES[Math.min(SHAPES.length - 1, s.base + Math.round(boost * s.amp))];
+      var shape = SHAPES[Math.min(SHAPES.length - 1, s.base + Math.round(boost))];
       var al = (s.al + (1 - s.al) * boost) * s.v;
       ctx.fillStyle = colors[s.c];
       for (var i = 0; i < shape.length; i++) dot(ctx, s.x + shape[i][0], s.y + shape[i][1], al * shape[i][2]);
     }
 
     function draw(now) {
-      if (dirtyFar) {
-        var f = far.ctx;
-        f.clearRect(0, 0, far.cols, far.rows);
-        f.fillStyle = colors.ink;
+      if (dirtyDust) {
+        var c = dust.ctx;
+        c.clearRect(0, 0, dust.cols, dust.rows);
+        c.fillStyle = colors.ink;
         sky.dust.forEach(function (d) {
           if (now - t0 < d.on || !d.v) return;
-          dot(f, d.x, d.y, (d.al + (0.95 - d.al) * d.q / 4) * d.v);
-          if (d.q === 4) for (var i = 1; i < 5; i++) dot(f, d.x + SHAPES[1][i][0], d.y + SHAPES[1][i][1], 0.4 * d.v);   // 离得最近的变成小星星
+          dot(c, d.x, d.y, (d.al + (0.95 - d.al) * d.q / 4) * d.v);
+          if (d.q === 4) for (var i = 1; i < 5; i++) dot(c, d.x + SHAPES[1][i][0], d.y + SHAPES[1][i][1], 0.4 * d.v);   // 离得最近的变成小星星
         });
-        sky.stars.forEach(function (s) { if (!s.near) drawStar(f, s); });
+        dirtyDust = false;
+      }
+      if (dirtyFar) {
+        far.ctx.clearRect(0, 0, far.cols, far.rows);
+        sky.stars.forEach(function (s) { if (!s.near) drawStar(far.ctx, s); });
         dirtyFar = false;
       }
       if (dirtyNear) {
@@ -463,7 +450,6 @@
     }
 
     function drawLines(ctx, now, f) {
-      if (!f.v) return;
       var head = f.pulse ? (now - f.pulse.t) * f.pulse.v : -1;
       var drawing = now < f.lit;                    // 入场时光点跑到哪，线就画到哪
       f.dots.forEach(function (d) {
@@ -471,10 +457,10 @@
         var back = head - d.s;
         if (head >= 0 && back >= 0 && back < PULSE_TAIL) {
           ctx.fillStyle = colors.accent;
-          dot(ctx, d.x, d.y, (1 - 0.6 * back / PULSE_TAIL) * f.v);
+          dot(ctx, d.x, d.y, 1 - 0.6 * back / PULSE_TAIL);
         } else {
           ctx.fillStyle = colors.ink;
-          dot(ctx, d.x, d.y, (0.34 + 0.4 * f.glow) * f.v);
+          dot(ctx, d.x, d.y, 0.34);
         }
       });
     }
@@ -509,13 +495,13 @@
       geom = scene.measure();
       layoutKey = scene.key(geom);
       sky = scene.plan(geom);
+      fit(dust, sky.cf);
       fit(far, sky.cf);
       fit(near, sky.cn);
       readColors();
       var now = lastT = performance.now();
-      point(null);
-      meteor = null;
-      dirtyFar = dirtyNear = true;
+      over = meteor = null;
+      redraw();
       if (animate && !reduced()) {
         if (!resume) t0 = now;
         entered = t0 + sky.enter;
@@ -532,30 +518,31 @@
         nextMeteor = now + sky.meteor[0] + 1800;
       }
       nextRun = now + 14000;
-      if (scene.link) scene.link(sky);
-      sky.figures.forEach(function (f) { f.end = now; f.was = f.hot; });
+      sky.figures.forEach(function (f) { f.end = now; });
+      cover();
       settle();
       if (reduced()) still(); else kick();
     }
 
-    // 让开、点名这些状态直接到位，不渐变
+    function cover() { if (scene.cover) scene.cover(sky); }
+
+    // 让开文字直接到位，不渐变
     function settle() {
       sky.stars.concat(sky.dust).forEach(function (s) { s.v = s.hid ? 0 : 1; });
-      sky.figures.forEach(function (f) { f.glow = f.hot ? 1 : 0; f.v = f.hid ? 0 : 1; });
     }
 
-    // 静止的一张：所有星星取平时的级别，展开的那颗取最亮
+    // 静止的一张：所有星星取平时的级别
     function still() {
       settle();
-      sky.stars.forEach(function (s) { s.code = s.hold ? 4 : 0; });
-      dirtyFar = dirtyNear = true;
+      sky.stars.forEach(function (s) { s.code = 0; });
+      redraw();
       draw(performance.now());
     }
 
-    // 页面状态变了（展开、收起、悬停）
+    // 文字的位置变了（展开、收起）
     function touch() {
       if (route !== id || !sky) return;
-      scene.link(sky);
+      cover();
       if (reduced()) still(); else kick();
     }
 
@@ -573,14 +560,13 @@
     function leave() {
       var v = ++version;
       stop();
-      point(null);
+      over = null;
       // 面板淡出（220ms）之后再清空
       window.setTimeout(function () {
         if (v !== version || !layer) return;
         sky = null;
         layoutKey = '';
-        far.ctx.clearRect(0, 0, far.cols || 0, far.rows || 0);
-        near.ctx.clearRect(0, 0, near.cols || 0, near.rows || 0);
+        [dust, far, near].forEach(function (c) { c.ctx.clearRect(0, 0, c.cols || 0, c.rows || 0); });
       }, 320);
     }
 
@@ -605,8 +591,9 @@
       if (route !== id || !sky || !host.offsetWidth) return;
       if (!fits(scene.measure())) { build(false); return; }
       readColors();
+      cover();
       if (reduced()) { still(); return; }
-      dirtyFar = dirtyNear = true;
+      redraw();
       kick();
     }
 
@@ -616,7 +603,7 @@
       relayoutTimer = window.setTimeout(function () {
         if (route !== id || !sky || !host.offsetWidth) return;
         var g = scene.measure();
-        if (fits(g)) { geom = g; return; }
+        if (fits(g)) { geom = g; touch(); return; }
         if (performance.now() < entered) build(true, true); else refresh();
       }, 140);
     }
@@ -802,289 +789,105 @@
 
   /* ── 关于 ──────────────────────────────────────────────── */
   function aboutScene(panel) {
-    var grid = panel.querySelector('.about-grid');
     var photo = panel.querySelector('.about-photo');
-    var head = panel.querySelector('.about-head');
-    var heading = panel.querySelector('.about-head h2');
-    var profile = panel.querySelector('.about-profile');
     var timeline = panel.querySelector('.timeline');
-    var firstRow = panel.querySelector('.timeline .tl-row');
-    if (!grid || !photo || !heading || !profile || !firstRow) return null;
-    var list = function (sel) { return Array.prototype.slice.call(timeline.querySelectorAll(sel)); };
-
-    // 每年一个星座，星数等于那年的奖项数；星星的先后（下标）就是奖项的时间先后，光点按 path 一笔画完。
-    // 位置由 J2000 赤经赤纬（依巴谷星表）做球极投影，北在上，再转一个小角度，单位是度。
-    // 新增一年时，在这里补一个星数不少于奖项数的星座；没有对应的星座就不画
-    var SIGNS = [
-      { // 2024：猎户座，顺时针转 4°
-        w: 9.00, h: 17.22,
-        stars: [
-          [5.23, 8.12],    // 参宿三
-          [7.40, 1.59],    // 参宿五
-          [0.00, 0.00],    // 参宿四
-          [2.93, 9.60],    // 参宿一
-          [0.67, 17.22],   // 参宿六
-          [9.00, 16.33],   // 参宿七
-          [4.11, 8.94]     // 参宿二
-        ],
-        path: [0, 1, 2, 3, 4, 5, 0, 6, 3]
-      },
-      { // 2025：人马座的茶壶，逆时针转 18°，壶身放正一些
-        w: 13.57, h: 8.37,
-        stars: [
-          [10.84, 8.37],   // 箕宿三，壶底右
-          [13.57, 3.53],   // 箕宿一，壶嘴
-          [10.24, 3.80],   // 箕宿二
-          [7.51, 0.00],    // 斗宿二，壶盖
-          [4.21, 2.71],    // 斗宿一
-          [1.96, 2.76],    // 斗宿四，壶把
-          [0.00, 4.97],    // 斗宿五
-          [1.69, 6.69]     // 斗宿六，壶底左
-        ],
-        path: [0, 1, 2, 3, 4, 5, 6, 7, 4, 2, 0, 7]
-      },
-      { // 2026：仙后座，逆时针转 12°
-        w: 13.15, h: 5.72,
-        stars: [
-          [0.00, 0.00],    // 阁道二
-          [3.54, 3.25],    // 阁道三
-          [7.00, 2.19],    // 策
-          [10.08, 5.72],   // 王良四
-          [13.15, 1.87]    // 王良一
-        ],
-        path: [0, 1, 2, 3, 4]
-      }
-    ];
-    var LEVEL = { gold: 3, silver: 2, bronze: 1 };   // 奖项档位 → 星星的大小（SHAPES 的级别）
-    var FAR = 1e5;                                   // 「一直到最底下」：时间线展开后会往下长
-
-    // 时间线里的奖项分组：按钮、它管的奖项和各自的档位
-    var groups = list('.tl-gbtn').slice(0, SIGNS.length).map(function (btn) {
-      return {
-        btn: btn,
-        items: (btn.getAttribute('aria-controls') || '').split(' ').map(function (id) { return document.getElementById(id); }).filter(Boolean)
-      };
-    });
-    function tierOf(li) { return (/tl-tier-(\w+)/.exec(li ? li.className : '') || [])[1] || ''; }
-    var awards = list('.tl-item--award').length;
-    var pointed = null;                              // 鼠标停在哪个星座上
-
-    // 时间线一行里的分组标签或 logo 占的地方；奖项那几行只有一个圆点，返回 null
-    function markOf(li) {
-      var label = li.querySelector('.tl-glabel'), logos = li.querySelector('.tl-logos');
-      return label ? textBox(panel, label) : logos ? boxIn(panel, logos) : null;
-    }
+    var node = panel.querySelector('.tl-dot');
+    if (!photo || !timeline || !node) return null;
+    var WORDS = '.eyebrow, h2, .tl-year, .tl-month, .tl-logos, .tl-glabel, .tl-date, .tl-title, .tl-desc, dt, dd';
 
     function measure() {
-      var t = boxIn(panel, timeline), p = boxIn(panel, profile);
-      // marks：全部收起时标签和 logo 的位置，要减掉上面正展开着的部分；rows：行高之和
-      var right = t.x0, rows = 0, open = 0, marks = [];
-      list('.tl-item').forEach(function (li) {
-        if (li.classList.contains('tl-item--award')) { open += li.offsetHeight; return; }
-        var m = markOf(li), detail = li.querySelector('.tl-detail');
-        if (m) {
-          right = Math.max(right, m.x1);
-          m.y0 -= open;
-          m.y1 -= open;
-          marks.push(m);
-        }
-        rows += li.querySelector('button').offsetHeight;
-        if (detail) open += detail.offsetHeight;
-      });
-      var foot = t.y0 + 1.26 * rows;                 // 全部收起时时间线大致到哪（行高之和加上行距）
-      var title = textBox(panel, heading);
-      title.y0 = boxIn(panel, head).y0;              // 连同上面的小标题
-      // 单栏时个人信息排在时间线下面，展开时跟着往下移：下面整条都让开
-      if (p.x1 > t.x0) { p.y0 = foot; p.y1 = FAR; }
-      // 切换面板的一瞬间，面板会被撑得和上一个面板一样高，所以按正文的高度算
-      var cs = window.getComputedStyle(panel), body = boxIn(panel, grid);
+      // rest：时间线全部展开时大约还会再长高多少
       return {
-        W: panel.clientWidth, H: Math.ceil(Math.max(body.y1 + parseFloat(cs.paddingBottom), parseFloat(cs.minHeight) || 0)),
-        dpr: window.devicePixelRatio || 1,
-        photo: boxIn(panel, photo), title: title, profile: p, marks: marks,
-        rail: { x0: t.x0, y0: t.y0, x1: right, y1: FAR },                         // 年份、刻线、logo 和分组标签
-        detail: { x0: right, y0: t.y0 + firstRow.offsetHeight, x1: t.x1, y1: FAR },   // 详情会在这里展开
-        node: boxIn(panel, firstRow.querySelector('.tl-dot')).x1,                 // 刻线上的圆点到哪
-        foot: foot
+        W: panel.clientWidth, H: panel.clientHeight, dpr: window.devicePixelRatio || 1,
+        photo: boxIn(panel, photo), rest: 28 * timeline.querySelectorAll('.is-collapsed').length + 400
       };
     }
-    // 面板高度不算在内：展开一行只是变高，星空不动
-    function key(g) {
-      return [g.W, g.dpr, Math.round(g.foot)].concat([g.photo, g.title, g.profile, g.rail, g.detail].map(boxKey)).join(',');
-    }
+    function key(g) { return [g.W, g.dpr, boxKey(g.photo)].join(','); }
 
-    // 把星座一列一列摆进一块空地：取放得下的最大比例，富余的宽度一部分加到列间，其余两边平分
-    function pack(area, columns, gx, gy, most) {
-      var w = area.x1 - area.x0, h = area.y1 - area.y0, k = most, wide = 0;
-      var cols = columns.map(function (ids) {
-        var c = { ids: ids, w: 0, h: 0 };
-        ids.forEach(function (i) { c.w = Math.max(c.w, SIGNS[i].w); c.h += SIGNS[i].h; });
-        wide += c.w;
-        k = Math.min(k, (h - gy * (ids.length - 1)) / c.h);
-        return c;
-      });
-      k = Math.min(k, (w - gx * (cols.length - 1)) / wide);
-      var tall = Math.max.apply(null, cols.map(function (c) { return c.h * k + gy * (c.ids.length - 1); }));
-      var spare = w - wide * k - gx * (cols.length - 1), gap = cols.length > 1 ? gx + Math.min(48, 0.3 * spare) : 0;
-      var x = area.x0 + (w - wide * k - gap * (cols.length - 1)) / 2, at = [];
-      cols.forEach(function (c) {
-        var room = c.ids.length > 1 ? Math.min(2.2 * gy, (tall - c.h * k) / (c.ids.length - 1)) : 0;
-        var y = area.y0 + (h - c.h * k - room * (c.ids.length - 1)) / 2;
-        c.ids.forEach(function (i) {
-          at[i] = [x + (c.w - SIGNS[i].w) * k / 2, y];
-          y += SIGNS[i].h * k + room;
-        });
-        x += c.w * k + gap;
-      });
-      return { k: k, at: at };
-    }
-
-    // 手机：从上往下一个个塞进时间线右侧，让开标签和 logo（它们各占一小段高度）。放不下返回 null
-    function thread(g, ids, k, gap) {
-      var y = g.rail.y0, x1 = g.W - 12, at = [];
-      return ids.every(function (i) {
-        var w = SIGNS[i].w * k, h = SIGNS[i].h * k, left = 0;
-        for (;; y += 3) {
-          if (y + h > g.foot + 24) return false;
-          left = g.marks.reduce(function (x, m) { return m.y1 > y - 12 && m.y0 < y + h + 12 ? Math.max(x, m.x1) : x; }, g.node) + 16;
-          if (left + w <= x1) break;
-        }
-        at[i] = [x1 - w - Math.min(46, (x1 - w - left) / 2), y];
-        y += h + gap;
-        return true;
-      }) ? { k: k, at: at } : null;
-    }
-
-    // 星座放哪：标题（单栏时是照片）右边那块空地，展开的文字永远盖不到；手机上放不下，就竖着排在时间线右侧
-    function arrange(g) {
-      var ids = groups.map(function (_, i) { return i; });
-      if (!ids.length) return null;
-      var most = g.W >= 1800 ? 17.5 : 16, best = null;
-      var left = Math.max(g.title.x1, g.photo.x1 + 12), first = g.marks[0];
-      var low = g.title.y0 > g.photo.y1 ? g.photo.y1 + 12 : FAR;
-      // 往下可以占到第一行，但要从那行的 logo 右边开始；或者停在第一行上面，左边就能多占一点
-      [[Math.max(left, first ? first.x1 : 0), g.detail.y0 - 8], [left, g.rail.y0 - 16]].forEach(function (c) {
-        var area = { x0: c[0] + 30, y0: 26, x1: g.W - 30, y1: Math.min(c[1], low) };
-        [pack(area, [ids], 0, 34, most), ids.length > 2 && pack(area, [[0], ids.slice(1).reverse()], 44, 30, most)].forEach(function (a) {
-          if (a && (!best || a.k > best.k)) best = a;
-        });
-      });
-      if (best.k >= 9) return best;
-      for (var k = 9.5; k >= 6.5; k -= 0.25) {
-        var line = thread(g, ids, k, 52) || thread(g, ids, k, 38) || thread(g, ids, k, 24);
-        if (line) return line;
-      }
-      return null;
-    }
-
-    // 没被盒子盖住的面积。单栏时几个盒子互相套着，按格子数比逐个相减准
-    function openArea(W, H, boxes) {
-      var n = 0;
-      for (var x = 12; x < W; x += 24) for (var y = 12; y < H; y += 24) if (!hits(boxes, x, y, 0)) n++;
-      return 576 * n;
+    // 平滑的随机起伏，0…1：星星因此疏密不均，银河有明有暗
+    var lattice = [], seed = rng(20261225);
+    while (lattice.length < 1024) lattice.push(seed());
+    function noise(x, y) {
+      var i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j);
+      var at = function (a, b) { return lattice[(a * 57 + b * 131) & 1023]; };
+      return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
     }
 
     function plan(g) {
-      var W = g.W, foot = g.foot;
-      // 画布一次画到全部展开时的高度，展开时露出下面本来就有的星空
-      var H = Math.max(g.H, Math.round(foot) + 28 * awards + 430);
-      var out = blankSky(g, H), cn = out.cn, cf = out.cf;
-      out.text = [grow(g.title, 18, 12, 24, 14), grow(g.rail, 14, 14, 18, 0), grow(g.profile, 16, 14, 16, 14)];
-      out.meteor = [15000, 20000, 14000];
-      var solid = out.text.concat([grow(g.photo, 16, 16, 28, 28)]);
-      var free = openArea(W, H, solid);
+      var W = g.W, H = Math.ceil((g.H + g.rest) / 400) * 400;
+      var out = blankSky(g, H), cn = out.cn, cf = out.cf, room = [grow(g.photo, 8, 8, 20, 20)];
+      out.enter = 2900;
+      out.meteor = [9000, 14000, 14000];
 
-      /* 奖项星座，按年份依次点亮 */
-      var spot = arrange(g), dustFree = solid.slice(), starFree = solid.concat([g.detail]);
-      if (spot) spot.at.forEach(function (p, i) {
-        var items = groups[i].items;
-        var f = addFigure(out, SIGNS[i], p[0], p[1], spot.k, function (j) {
-          var tier = tierOf(items[j]);
-          return { base: LEVEL[tier] || 0, al: 1, c: LEVEL[tier] ? tier : 'ink', period: 9000 + 900 * ((j * 3 + i) % 8), phase: 2700 * j + 1100 * i };
-        });
-        f.group = groups[i];
-        f.start = 600 + 950 * i;
-        f.run = 950;
-        f.lap = 1700;
-        dustFree.push(grow(f.box, 16, 22, 16, 22));      // 上下多留一些，免得两个星座之间的窄缝里排出一行星尘
-        starFree.push(grow(f.box, 34, 30, 34, 30));
+      // 天图以页面中线为 x = 0，切成一块块，每块自己定种子：窗口怎么变，同一块里的星星都一样
+      function tiles(size, salt, put) {
+        for (var j = 0; j * size < H; j++) {
+          for (var i = Math.floor(-W / 2 / size); i * size < W / 2; i++) put(rng(salt + 7919 * i + 104729 * j), i * size, j * size);
+        }
+      }
+      function place(x, y, size, star) {
+        x += W / 2;
+        if (x < 6 || x > W - 6 || hits(room, x, y, 0)) return;
+        star.x = cell(x, size);
+        star.y = cell(y, size);
+        if (star.period) addStar(out, star); else out.dust.push(star);
+      }
+      function hue(r) { var h = r(); return h < 0.2 ? 'cool' : h < 0.36 ? 'warm' : 'ink'; }
+
+      /* 银河：沿一条斜线，中间密、两边疏；暗带贴着中线，断断续续 */
+      var half = W > 980 ? 118 : 74;
+      function milky(x, y) {
+        var u = 0.848 * (x - 330) - 0.53 * (y - 372), v = 0.53 * (x - 330) + 0.848 * (y - 372);   // 沿着银河、横过银河
+        var w = half * (0.75 + 0.6 * noise(u / 260 + 9, 3)), d = v / w;
+        var lane = (v - 0.16 * w + 26 * (noise(u / 90, 40) - 0.5)) / (0.2 * w);
+        return Math.exp(-d * d) * (1 - 0.8 * smooth(1.7 * noise(u / 150 + 5, 70) - 0.2) * Math.exp(-lane * lane));
+      }
+
+      /* 一次撒完暗星：绝大多数只是一粒星尘，少数亮一点、会闪 */
+      tiles(200, 11, function (r, x0, y0) {
+        for (var n = 0; n < 190; n++) {
+          var x = x0 + 200 * r(), y = y0 + 200 * r(), pick = r(), u = r(), t = r();
+          var m = milky(x, y), cloud = 0.6 * noise(x / 170 + 20, y / 170 + 20) + 0.4 * noise(x / 60, y / 60 + 50);
+          if (pick > (0.1 + 1.05 * m) * (0.3 + 1.25 * cloud)) continue;
+          if (t < 0.13 - 0.06 * m) {
+            place(x, y, cf, { near: false, base: u > 0.93 ? 1 : 0, al: 0.34 + 0.5 * u * u, c: hue(r), period: 5000 + 9000 * r(), phase: 14000 * r(), on: 500 + 1100 * r() });
+          } else {
+            place(x, y, cf, { al: 0.09 + 0.38 * u * u * u + 0.07 * m, on: 1100 + 1500 * r(), e: 0, q: 0, v: 1 });
+          }
+        }
       });
-      out.enter = spot ? 3700 : 2200;
 
-      /* 星尘弧线：从时间线的尽头出发，绕过右下的空地，一路升到星座那里 */
-      var cx = 0.56 * W, cy = 0.26 * foot, rx = 0.36 * W, ry = 0.84 * foot;
-      var turnOf = function (x, y) { return Math.atan2((y - cy) / ry, (x - cx) / rx) * 180 / Math.PI; };   // 0° 在最右，90° 在最下
-      var arc = function (x, y) {
-        var d = (Math.hypot((x - cx) / rx, (y - cy) / ry) - 1) * Math.min(rx, ry) / (0.018 * W + 26);
-        return Math.exp(-d * d) * smooth((118 - Math.abs(turnOf(x, y))) / 50);
-      };
-      var r = rng(W * 7 + 41);
-      var scatter = scatterer(r, W, H);
-      scatter(Math.min(700, Math.round(free / 3600)), 6, dustFree, 6, function (x, y) { return 0.02 + 0.98 * arc(x, y); }, function (x, y) {
+      /* 亮星：带星芒，越亮越少 */
+      tiles(190, 77, function (r, x0, y0) {
+        if (r() < 0.3) return;
         var u = r();
-        out.dust.push({ x: cell(x, cf), y: cell(y, cf), al: 0.13 + 0.37 * u * u * (0.35 + 0.65 * arc(x, y)),
-                        on: 200 + 1500 * clamp((110 - turnOf(x, y)) / 200, 0, 1) + 300 * r(), e: 0, q: 0, v: 1 });
+        place(x0 + 190 * (0.1 + 0.8 * r()), y0 + 190 * (0.1 + 0.8 * r()), cn, {
+          near: true, base: u < 0.6 ? 0 : u < 0.86 ? 1 : u < 0.97 ? 2 : 3, al: 0.6 + 0.4 * u, c: hue(r),
+          period: 6000 + 8000 * r(), phase: 14000 * r(), on: 100 + 900 * r()
+        });
       });
-
-      /* 远处的小光点和近处的四角星；近处的不放在详情会展开的地方，也不用金银铜和橙色，留给奖项 */
-      var even = function () { return 1; };
-      scatter(Math.round(free / 26000), 50, dustFree, 10, even, function (x, y) {
-        addStar(out, { near: false, x: cell(x, cf), y: cell(y, cf), base: 0, al: 0.35 + 0.35 * r(), c: r() < 0.16 ? 'cool' : 'ink',
-                       period: 7000 + 9000 * r(), phase: 16000 * r(), on: 300 + 1500 * r() });
-      });
-      var SIZES = [1, 0, 1, 2, 0, 1];
-      scatter(Math.min(24, Math.round(free / 90000)), Math.min(150, 0.18 * W), starFree, 14, even, function (x, y, i) {
-        addStar(out, { near: true, x: cell(x, cn), y: cell(y, cn), base: SIZES[i % SIZES.length], al: 0.5 + 0.25 * r(),
-                       c: i % 4 === 2 ? 'cool' : 'ink', period: 6000 + 8000 * r(), phase: 14000 * r(), on: 500 + 1500 * r() });
-      }, W > 640 ? 30 : 12);
-
       return out;
     }
 
-    function palette(set) {
-      Object.keys(LEVEL).forEach(function (tier) {
-        var li = timeline.querySelector('.tl-tier-' + tier);
-        if (li) set(tier, window.getComputedStyle(li).getPropertyValue('--tier').trim());
+    // 文字现在盖着哪些星星。越大的星星离文字越远；刻线和圆点那一条也让开
+    function cover(sky) {
+      var t = boxIn(panel, timeline), n = boxIn(panel, node);
+      var words = Array.prototype.slice.call(panel.querySelectorAll(WORDS)).filter(function (el) { return el.offsetHeight > 0; })
+        .map(function (el) { return textBox(panel, el); });
+      words.push({ x0: n.x0 - 2, y0: t.y0, x1: n.x1 + 2, y1: t.y1 });
+      sky.text = words.map(function (b) { return grow(b, 10, 10, 10, 10); });
+      sky.stars.forEach(function (s) {
+        var size = s.near ? sky.cn : sky.cf;
+        s.hid = hits(words, s.x * size, s.y * size, 7 + (s.base + 1) * size);
       });
-    }
-
-    // 展开、悬停、键盘焦点 → 星座和星星的亮暗；展开的文字 → 哪些星星让开
-    function link(sky) {
-      var aimed = function (el) { return !!el && ((fineQuery.matches && el.matches(':hover')) || el.matches(':focus-visible')); };
-      var shown = function (el) { return el.offsetHeight > 0; };
-      sky.veils = list('.tl-date, .tl-title, .tl-desc').filter(shown).map(function (el) { return textBox(panel, el); });
-      // 手机上星座排在时间线旁边，展开后标签往下移，也可能碰到它
-      var cover = sky.veils.concat(list('.tl-item').filter(shown).map(markOf).filter(Boolean));
-      var veiled = function (s, size) { return hits(sky.veils, s.x * size, s.y * size, 14); };
-      sky.stars.forEach(function (s) { s.hid = veiled(s, s.near ? sky.cn : sky.cf); });
-      sky.dust.forEach(function (d) { d.hid = veiled(d, sky.cf); });
-      sky.figures.forEach(function (f) {
-        var g = f.group;
-        f.hot = f === pointed || g.btn.getAttribute('aria-expanded') === 'true' || aimed(g.btn);
-        f.hid = cover.some(function (b) { return b.x1 > f.box.x0 - 8 && b.x0 < f.box.x1 + 8 && b.y1 > f.box.y0 - 8 && b.y0 < f.box.y1 + 8; });
-        f.stars.forEach(function (s, i) {
-          var li = g.items[i], hold = !!li && (li.classList.contains('is-open') || aimed(li.querySelector('.tl-row')));
-          s.hid = f.hid;
-          if (hold === !!s.hold) return;
-          s.hold = hold;
-          s.amp = hold ? 2 : 1;
-          s.code = -2;                               // 级别可能没变，但大小变了，要重画
-        });
-      });
-    }
-
-    function point(f) {
-      if (pointed) pointed.group.btn.classList.remove('is-starlit');
-      pointed = f;
-      if (f) f.group.btn.classList.add('is-starlit');
+      sky.dust.forEach(function (d) { d.hid = hits(words, d.x * sky.cf, d.y * sky.cf, 6 + sky.cf); });
     }
 
     function watch(touch) {
-      ['pointerover', 'pointerout', 'focusin', 'focusout'].forEach(function (type) { timeline.addEventListener(type, touch); });
       new MutationObserver(touch).observe(timeline, { subtree: true, attributes: true, attributeFilter: ['aria-expanded'] });
     }
 
-    return { measure: measure, key: key, plan: plan, palette: palette, link: link, point: point, watch: watch };
+    return { measure: measure, key: key, plan: plan, cover: cover, watch: watch };
   }
 
   [['index', homeScene], ['information', aboutScene]].forEach(function (p) {
