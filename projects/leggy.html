@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="lg.meta.title">Leggy — Mingyuan Yu</title>
+<meta name="description" content="Leggy: a wheel-legged robot with five-bar legs. Clips of it jumping, crossing rough ground and getting back up." data-i18n-content="lg.meta.description">
+<meta name="author" content="Mingyuan Yu">
+<meta name="theme-color" content="#ECE9E0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1916" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Leggy — Mingyuan Yu" data-i18n-content="lg.meta.title">
+<meta property="og:description" content="Leggy: a wheel-legged robot with five-bar legs. Clips of it jumping, crossing rough ground and getting back up." data-i18n-content="lg.meta.description">
+<meta property="og:url" content="https://minhyuin.github.io/projects/leggy.html">
+<meta property="og:locale" content="en_US" data-i18n-content="meta.locale">
+<link rel="canonical" href="https://minhyuin.github.io/projects/leggy.html">
+<link rel="icon" href="../assets/favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" sizes="180x180">
+
+<script>
+  /* 防 FOUC：首屏绘制前应用已保存的主题与语言（与首页相同的 localStorage 键；没有保存的语言时默认英文）。
+     正文的 HTML 原文是中文，换字由 assets/i18n.js 完成，换好之前用 .i18n-pending 先不绘制正文 */
+  (function () {
+    var root = document.documentElement;
+    try {
+      var t = localStorage.getItem('myuin-theme');
+      if (t === 'dark' || t === 'light') root.setAttribute('data-theme', t);
+    } catch (e) { /* 隐私模式下忽略 */ }
+    var lang = 'en-US';
+    try {
+      var l = localStorage.getItem('myuin-lang');
+      if (l === 'en-US' || l === 'zh-CN') lang = l;
+    } catch (e) { /* 忽略 */ }
+    root.setAttribute('lang', lang);
+    root.setAttribute('data-lang', lang);
+    root.classList.add('i18n-pending');
+    /* 兜底：i18n.js 2 秒内未能执行时，显示 HTML 里的中文原文，<html lang> 随之改回 zh-CN */
+    window.setTimeout(function () {
+      if (!root.classList.contains('i18n-pending')) return;
+      root.classList.remove('i18n-pending');
+      root.setAttribute('lang', 'zh-CN');
+      root.setAttribute('data-lang', 'zh-CN');
+    }, 2000);
+  })();
+</script>
+
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/project.css">
+<link rel="stylesheet" href="../assets/projects/pinywheellegged/media.css">
+<link rel="stylesheet" href="../assets/projects/leggy/leggy.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"
+      media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"></noscript>
+</head>
+<body class="pw-page lg-page" lang="zh-CN">
+<a class="skip-link" href="#main" data-i18n="skip">跳到主内容</a>
+
+<header class="site-header">
+  <nav class="nav page-container" aria-label="主导航" data-i18n-aria-label="nav.label">
+    <a class="brand" href="../index.html#index">
+      <img class="brand-avatar" src="https://avatars.githubusercontent.com/u/85868520?s=96"
+           alt="" width="24" height="24" loading="eager" decoding="async" referrerpolicy="no-referrer">
+      <span class="brand-name">Mingyuan Yu</span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="打开导航菜单" data-i18n-aria-label="nav.open">
+      <svg class="icon-menu" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <ul class="nav-links" id="nav-links">
+      <li><a href="../index.html#index" data-i18n="nav.home">首页</a></li>
+      <li><a href="../index.html#information" data-i18n="nav.about">关于</a></li>
+      <li><a href="../index.html#projects" data-i18n="nav.projects" aria-current="page">项目</a></li>
+    </ul>
+
+    <div class="lang-switch" role="group" aria-label="语言" data-i18n-aria-label="lang.label">
+      <button class="lang-btn" type="button" data-lang="zh-CN" aria-pressed="false" aria-label="中文" lang="zh-CN">中文</button>
+      <button class="lang-btn" type="button" data-lang="en-US" aria-pressed="true" aria-label="English (US)" lang="en-US">EN</button>
+    </div>
+
+    <button class="theme-toggle" type="button" aria-pressed="false" aria-label="切换深色 / 浅色主题" data-i18n-aria-label="theme.toggle">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"
+              fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z"
+              fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ═══════════ 项目头部：左边文字，右边定妆照 ═══════════ -->
+  <section class="pw-hero page-container" aria-labelledby="lg-title">
+    <a class="pw-back" href="../index.html#projects"><span aria-hidden="true">←</span> <span data-i18n="pw.back">全部项目</span></a>
+    <div class="lg-hero-grid">
+      <div class="lg-hero-text">
+        <h1 id="lg-title" class="pw-reveal">Leg<em>gy</em></h1>
+        <p class="lg-tagline pw-reveal" data-i18n="lg.tagline">五连杆双足轮腿机器人：能跳，能过崎岖路面，倒了能自己站起来。</p>
+        <p class="lg-role pw-reveal" data-i18n="lg.role">我负责：嵌入式系统与运动控制开发</p>
+        <p class="lg-repo pw-reveal"><a href="https://github.com/Minhyuin/Leggy" target="_blank" rel="noopener"><span>github.com/Minhyuin/Leggy</span><span class="arrow" aria-hidden="true">↗</span></a></p>
+      </div>
+      <div class="lg-portrait pw-reveal"><img src="../assets/projects/leggy/portrait.jpg" width="1000" height="750" alt="白色背景前的 Leggy：黑色机身，两条五连杆腿，腿末端各有一个轮子" data-i18n-alt="lg.alt.portrait" decoding="async" fetchpriority="high"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 实拍短片：四组，每组三段（样式和播放逻辑复用 pinywheellegged/media.css、media.js） ═══════════ -->
+  <section class="pw-media lg-group page-container" aria-labelledby="lg-g-jump">
+    <h2 class="pw-reveal" id="lg-g-jump" data-i18n="lg.g.jump">跳跃</h2>
+    <div class="pw-media-row pw-reveal">
+      <figure class="pw-shot" style="--r:1.7778">
+        <div class="pw-shot-frame" data-pw-clip>
+          <video src="../assets/projects/leggy/clip-jump-step.mp4" poster="../assets/projects/leggy/clip-jump-step-poster.jpg" width="640" height="360" aria-label="短片：机器人冲向木台阶，起跳后落在台面上" data-i18n-aria-label="lg.clip.jump-step.alt" muted loop playsinline preload="none" controls></video>
+          <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+        </div>
+        <figcaption data-i18n="lg.clip.jump-step">跳上台阶</figcaption>
+      </figure>
+      <figure class="pw-shot" style="--r:1.7778">
+        <div class="pw-shot-frame" data-pw-clip>
+          <video src="../assets/projects/leggy/clip-hop.mp4" poster="../assets/projects/leggy/clip-hop-poster.jpg" width="640" height="360" aria-label="短片：机器人原地起跳两次，两个轮子都离开地面" data-i18n-aria-label="lg.clip.hop.alt" muted loop playsinline preload="none" controls></video>
+          <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+        </div>
+        <figcaption data-i18n="lg.clip.hop">原地跳</figcaption>
+      </figure>
+      <figure class="pw-shot" style="--r:1.7778">
+        <div class="pw-shot-frame" data-pw-clip>
+          <video src="../assets/projects/leggy/clip-drop.mp4" poster="../assets/projects/leggy/clip-drop-poster.jpg" width="640" height="360" aria-label="短片：机器人从木台边缘驶下，落在黑色垫子上站稳" data-i18n-aria-label="lg.clip.drop.alt" muted loop playsinline preload="none" controls></video>
+          <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+        </div>
+        <figcaption data-i18n="lg.clip.drop">高处落地</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="pw-media lg-group page-container" aria-labelledby="lg-g-terrain">
+    <h2 class="pw-reveal" id="lg-g-terrain" data-i18n="lg.g.terrain">地形</h2>
+    <div class="pw-media-row pw-reveal">
+      <figure class="pw-shot" style="--r:1.7778">
+        <div class="pw-shot-frame" data-pw-clip>
+          <video src="../assets/projects/leggy/clip-stairs.mp4" poster="../assets/projects/leggy/clip-stairs-poster.jpg" width="640" height="360" aria-label="短片：机器人沿室外石阶一级一级往下走" data-i18n-aria-label="lg.clip.stairs.alt" muted loop playsinline preload="none" controls></video>
+          <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+        </div>
+        <figcaption data-i18n="lg.clip.stairs">连续下台阶</figcaption>
+      </figure>
+      <figure class="pw-shot" style="--r:1.7778">
+        <div class="pw-shot-frame" data-pw-clip>
+          <video src="../assets/projects/leggy/clip-bricks.mp4" poster="../assets/projects/leggy/clip-bricks-poster.jpg" width="640" height="360" aria-label="短片：机器人驶过被树根拱起、砖块松动的人行道" data-i18n-aria-label="lg.clip.bricks.alt" muted loop playsinline preload="none" controls></video>
+          <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+        </div>
+        <figcaption data-i18n="lg.clip.bricks">崎岖砖路</figcaption>
+      </figure>
+      <figure class="pw-shot" style="--r:1.7778">
+        <div class="pw-shot-frame" data-pw-clip>
+          <video src="../assets/projects/leggy/clip-slope.mp4" poster="../assets/projects/leggy/clip-slope-poster.jpg" width="640" height="360" aria-label="短片：机器人沿长着树根、铺满落叶的山坡往下开" data-i18n-aria-label="lg.clip.slope.alt" muted loop playsinline preload="none" controls></video>
+          <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+        </div>
+        <figcaption data-i18n="lg.clip.slope">下崎岖山地</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="pw-media lg-group page-container" aria-labelledby="lg-g-posture">
+    <h2 class="pw-reveal" id="lg-g-posture" data-i18n="lg.g.posture">姿态</h2>
+    <div class="pw-media-row pw-reveal">
+      <figure class="pw-shot" style="--r:1.7778">
+        <div class="pw-shot-frame" data-pw-clip>
+          <video src="../assets/projects/leggy/clip-uneven.mp4" poster="../assets/projects/leggy/clip-uneven-poster.jpg" width="512" height="288" aria-label="短片：一侧轮子在木坡道上、一侧在地面，机器人两腿一短一长，先后退再前进" data-i18n-aria-label="lg.clip.uneven.alt" muted loop playsinline preload="none" controls></video>
+          <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+        </div>
+        <figcaption data-i18n="lg.clip.uneven">高低腿</figcaption>
+      </figure>
+      <figure class="pw-shot" style="--r:1.7778">
+        <div class="pw-shot-frame" data-pw-clip>
+          <video src="../assets/projects/leggy/clip-tunnel.mp4" poster="../assets/projects/leggy/clip-tunnel-poster.jpg" width="640" height="360" aria-label="短片：机器人压低车身，从木横板下面穿过" data-i18n-aria-label="lg.clip.tunnel.alt" muted loop playsinline preload="none" controls></video>
+          <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+        </div>
+        <figcaption data-i18n="lg.clip.tunnel">过洞</figcaption>
+      </figure>
+      <figure class="pw-shot" style="--r:1.7778">
+        <div class="pw-shot-frame" data-pw-clip>
+          <video src="../assets/projects/leggy/clip-dance.mp4" poster="../assets/projects/leggy/clip-dance-poster.jpg" width="576" height="324" aria-label="短片：机器人原地左右摇摆车身，两腿交替伸缩" data-i18n-aria-label="lg.clip.dance.alt" muted loop playsinline preload="none" controls></video>
+          <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+        </div>
+        <figcaption data-i18n="lg.clip.dance">跳舞</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="pw-media lg-group page-container" aria-labelledby="lg-g-balance">
+    <h2 class="pw-reveal" id="lg-g-balance" data-i18n="lg.g.balance">平衡与恢复</h2>
+    <div class="pw-media-row pw-reveal">
+      <figure class="pw-shot" style="--r:1.7778">
+        <div class="pw-shot-frame" data-pw-clip>
+          <video src="../assets/projects/leggy/clip-self-right.mp4" poster="../assets/projects/leggy/clip-self-right-poster.jpg" width="640" height="360" aria-label="短片：翻倒在草地上的机器人自己翻正，再伸腿站起来" data-i18n-aria-label="lg.clip.self-right.alt" muted loop playsinline preload="none" controls></video>
+          <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+        </div>
+        <figcaption data-i18n="lg.clip.self-right">倒地自启</figcaption>
+      </figure>
+      <figure class="pw-shot" style="--r:1.7778">
+        <div class="pw-shot-frame" data-pw-clip>
+          <video src="../assets/projects/leggy/clip-grip.mp4" poster="../assets/projects/leggy/clip-grip-poster.jpg" width="640" height="360" aria-label="短片：机器人在铺着落叶的松散泥地上行驶、转向" data-i18n-aria-label="lg.clip.grip.alt" muted loop playsinline preload="none" controls></video>
+          <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+        </div>
+        <figcaption data-i18n="lg.clip.grip">抗打滑</figcaption>
+      </figure>
+      <figure class="pw-shot" style="--r:1.7778">
+        <div class="pw-shot-frame" data-pw-clip>
+          <video src="../assets/projects/leggy/clip-spin.mp4" poster="../assets/projects/leggy/clip-spin-poster.jpg" width="640" height="360" aria-label="短片：机器人在路面上原地连续旋转" data-i18n-aria-label="lg.clip.spin.alt" muted loop playsinline preload="none" controls></video>
+          <button class="pw-shot-btn" type="button" hidden><svg class="is-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z" fill="currentColor"/></svg><svg class="is-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.5v13l10-6.5z" fill="currentColor"/></svg></button>
+        </div>
+        <figcaption data-i18n="lg.clip.spin">原地小陀螺</figcaption>
+      </figure>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="page-container footer-inner">
+    <p class="fineprint">© <span id="year">2026</span> Mingyuan Yu</p>
+    <ul class="footer-links">
+      <li><a href="../index.html#projects" data-i18n="pw.footer.back">返回项目</a></li>
+      <li><a href="https://github.com/Minhyuin" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="#main" data-i18n="footer.top">回到顶部</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../assets/projects/leggy/i18n.js"></script>
+<script src="../assets/i18n.js"></script>
+<script src="../assets/project.js" defer></script>
+<script src="../assets/projects/pinywheellegged/media.js" defer></script>
+</body>
+</html>

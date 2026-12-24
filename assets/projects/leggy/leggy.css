@@ -1,0 +1,27 @@
+/* Leggy 项目页：定妆照 + 四组实拍短片。
+ * 短片复用 pinywheellegged/media.css（.pw-media / .pw-shot），这里只写本页多出来的部分。 */
+
+.lg-hero-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.lg-hero-text { min-width: 0; }
+.lg-tagline {
+  margin: var(--space-4) 0 0; max-width: 38em; text-wrap: balance; word-break: keep-all;
+  font-family: var(--font-body-cn); font-size: var(--text-md); line-height: var(--leading-cn-normal); color: var(--color-text-secondary);
+}
+.lg-role { margin: var(--space-4) 0 0; font-family: var(--font-heading-cn); font-size: var(--text-sm); color: var(--color-text-primary); }
+.lg-repo { margin: var(--space-2) 0 0; }
+.lg-repo a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-secondary); text-decoration: none; overflow-wrap: anywhere;
+}
+.lg-repo a:hover, .lg-repo a:focus-visible { color: var(--color-accent-ink); }
+.lg-repo .arrow { color: var(--color-accent-orange); }
+/* 影棚白底用 multiply 融进暖纸色底（与首页卡片一致），深色主题下也不刺眼 */
+.lg-portrait { overflow: hidden; border: 1px solid var(--color-border-default); border-radius: var(--radius-lg); background: #ECE9E0; }
+.lg-portrait img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
+
+.lg-group { padding-top: clamp(24px, 3vw, 40px); }
+.lg-group h2 { margin-bottom: var(--space-4); font-size: clamp(1.375rem, 2.4vw, 1.75rem); }
+
+@media (max-width: 800px) {
+  .lg-hero-grid { grid-template-columns: minmax(0, 1fr); }
+}
