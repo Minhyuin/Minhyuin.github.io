@@ -1,10 +1,12 @@
-/* Myuin — 首页（#index）和「关于」（#information）的像素星空（配合 assets/pixel-stars.js）
+/* Myuin — 首页（#index）、「关于」（#information）和「项目」（#projects）的像素星空（配合 assets/pixel-stars.js）
    星空层由脚本生成，位于正文之下；无 JS 时这里的规则都不生效。
    颜色写在这里，脚本读取后画到画布上；深浅主题各一套。 */
 
-/* .has-stars 由脚本加在面板上。首页的 .hero 本来就是定位元素、正文在上层，只有「关于」需要补 */
+/* .has-stars 由脚本加在面板上。首页的 .hero 本来就是定位元素、正文在上层，另外两个面板需要补 */
 .section.has-stars { position: relative; isolation: isolate; }
 .section.has-stars > .page-container { position: relative; z-index: 1; }
+/* 项目面板里还有机器人贴纸（pixel-crowd.css，z-index: 0），星空垫在它下面 */
+.section-dark > .pixel-stars { z-index: -1; }
 
 .pixel-stars {
   /* 浅色底：星星像印在纸上的旧星图，用暖褐色；远处的小点再淡一些，免得看着像灰尘 */
@@ -22,7 +24,9 @@
   user-select: none;
   -webkit-user-select: none;
 }
-:root[data-theme="dark"] .pixel-stars {
+/* 「项目」面板不管哪个主题都是深色底 */
+:root[data-theme="dark"] .pixel-stars,
+.section-dark > .pixel-stars {
   --ps-ink: #EAE7DC;
   --ps-accent: #E58A6B;
   --ps-cool: #8FB4DA;

@@ -1,4 +1,4 @@
-/* Myuin — 像素星空：首页（#index）和「关于」（#information）
+/* Myuin — 像素星空：首页（#index）、「关于」（#information）和「项目」（#projects）
  *
  * 首页，呼应箴言「循此苦旅，以达星辰」：
  * - 一条星尘带从左下斜着升到右上，尽头是箴言；箴言旁边挂着整片星空里最亮的一颗。
@@ -11,11 +11,16 @@
  * - 星星画在一张固定的「天图」上，以页面中线为准：窗口变宽、内容变高，只是多露出一些，已有的星星不动。
  * - 文字（包括时间线里展开的详情）盖到哪里，那里的星星就让开。
  *
- * 两处共用一套引擎（createSky）：
- * - 不改 site.js：只监听 <html data-route> 和时间线 aria-expanded 的变化（site.js 与 <head> 内联脚本负责维护它们）。
+ * 项目，点缀几颗，主角是卡片：
+ * - 和「关于」同一种自然的星星，没有银河；电脑上密度不到首页的三分之一。
+ * - 只留在空地里：标题旁、卡片之间、两侧留白。机器人贴纸（pixel-crowd.js）落脚的地方也让开，贴纸压在星空上面。
+ *
+ * 三处共用一套引擎（createSky）：
+ * - 不改 site.js：只监听 <html data-route> 和时间线 aria-expanded 的变化（site.js 与 <head> 内联脚本负责维护它们），
+ *   项目面板另外看一眼贴纸排好没有。
  * - 低分辨率画布（1 画布像素 = 1 个星星格子），由 CSS 按整数倍设备像素放大，格子边缘锐利，重绘很便宜。
  *   星尘、远处的星、近处的星各一张：平时只有后两张在闪，粒数最多的星尘不用跟着重画。
- * - 布局是确定性的：同一尺寸每次相同。文字和照片周围不放星星；偶尔划过一颗流星，尾巴散成像素。
+ * - 布局是确定性的：同一尺寸每次相同。文字和照片周围不放星星；偶尔划过一颗流星，尾巴散成像素（窗口里得有一片空地才飞得开）。
  * - 平时每 100ms 检查一次，星星的级别没变就不重绘；光点、流星、入场、鼠标靠近时才逐帧画。
  *   面板切走、标签页隐藏、面板滚出视口时全部停下。
  * - 鼠标靠近时附近的星星会亮起来，靠近北斗时光点会跑一遍（只对精细指针）。
@@ -205,8 +210,38 @@
     }
   }
 
+  /* ── 天图：「关于」和「项目」的自然繁星 ────────────────────── */
+  // 平滑的随机起伏，0…1：星星因此疏密不均，银河有明有暗
+  var lattice = [], seed = rng(20261225);
+  while (lattice.length < 1024) lattice.push(seed());
+  function noise(x, y) {
+    var i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j);
+    var at = function (a, b) { return lattice[(a * 57 + b * 131) & 1023]; };
+    return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+  }
+  // 星色照真实的来：大多是白的，少数偏蓝或偏暖
+  function hue(r) { var h = r(); return h < 0.2 ? 'cool' : h < 0.36 ? 'warm' : 'ink'; }
+
+  // 以页面中线为 x = 0，切成一块块，每块自己定种子：窗口怎么变，同一块里的星星都一样
+  function skyMap(out, W, room) {
+    return {
+      tiles: function (size, salt, put) {
+        for (var j = 0; j * size < out.H; j++) {
+          for (var i = Math.floor(-W / 2 / size); i * size < W / 2; i++) put(rng(salt + 7919 * i + 104729 * j), i * size, j * size);
+        }
+      },
+      place: function (x, y, size, star) {
+        x += W / 2;
+        if (x < 6 || x > W - 6 || hits(room, x, y, 0)) return;
+        star.x = cell(x, size);
+        star.y = cell(y, size);
+        if (star.period) addStar(out, star); else out.dust.push(star);
+      }
+    };
+  }
+
   /* ── 引擎：管画布、时间和事件，画什么由 scene 决定 ─────────────
-   * scene.measure()      量出布局需要的盒子，至少有 W / H / dpr / photo
+   * scene.measure()      量出布局需要的盒子，至少有 W / H / dpr；有照片的再给 photo，流星要绕开它
    * scene.key(g)         布局的依据；没变就不重排
    * scene.plan(g)        排出星空（blankSky 的样子）
    * scene.cover(sky)     可选：文字盖到了哪些星星，写到它们的 hid 上
@@ -308,6 +343,7 @@
         var code = stateOf(s, now);
         if (code === s.code) return;
         s.code = code;
+        if (!s.v) return;                          // 让开了，看不见，不用重画
         if (s.near) dirtyNear = true; else dirtyFar = true;
       });
       if (now < entered) dirtyDust = true;         // 星尘逐粒出现
@@ -365,17 +401,18 @@
 
     // 随机找一条不穿过文字的航线；从右上往左下落，斜率约 1:2
     function launch(now) {
-      var cn = sky.cn, W = near.cols, H = Math.ceil(geom.H / cn);
+      var cn = sky.cn, W = near.cols, view = host.getBoundingClientRect();
+      var top = Math.max(0, -view.top), seen = Math.min(geom.H, window.innerHeight - view.top) - top;   // 面板露在窗口里的那一段
       if (geom.W <= 640) return null;               // 手机上空隙太窄，放不下
       for (var i = 0; i < 60; i++) {
         var len = (0.3 - 0.15 * i / 60) * Math.min(geom.W, 1700) / cn;    // 先试长的，放不下再缩短
         var a = (24 + 10 * Math.random()) * Math.PI / 180;
         var dx = -Math.cos(a), dy = Math.sin(a);
-        var x = W * (0.1 + 0.95 * Math.random()), y = H * 0.7 * Math.random();
+        var x = W * (0.1 + 0.95 * Math.random()), y = (top + seen * 0.7 * Math.random()) / cn;
         var ok = true;
         for (var j = 0; j <= 12 && ok; j++) {
           var px = (x + dx * len * j / 12) * cn, py = (y + dy * len * j / 12) * cn;
-          if (hits(sky.text, px, py, 0) || inside(geom.photo, px, py, 20)) ok = false;
+          if (hits(sky.text, px, py, 0) || (geom.photo && inside(geom.photo, px, py, 20))) ok = false;
         }
         if (ok) return { t: now, dur: 700 + 250 * Math.random(), x: x, y: y, dx: dx, dy: dy, len: len, tail: Math.round(0.42 * len) };
       }
@@ -622,8 +659,10 @@
       pointer.x = pointer.cx - b.left;
       pointer.y = pointer.cy - b.top;
       if (!fineQuery.matches || reduced()) return;
+      // 上下按面板露在窗口里的那一段算：项目面板很长，滚动时星星不该跟着晃
+      var top = Math.max(0, b.top), seen = Math.max(1, Math.min(window.innerHeight, b.bottom) - top);
       layer.style.setProperty('--sx', clamp(2 * pointer.x / b.width - 1, -1, 1).toFixed(3));
-      layer.style.setProperty('--sy', clamp(2 * pointer.y / b.height - 1, -1, 1).toFixed(3));
+      layer.style.setProperty('--sy', clamp(2 * (pointer.cy - top) / seen - 1, -1, 1).toFixed(3));
       kick();
     }
     host.addEventListener('pointermove', function (e) {
@@ -804,35 +843,12 @@
     }
     function key(g) { return [g.W, g.dpr, boxKey(g.photo)].join(','); }
 
-    // 平滑的随机起伏，0…1：星星因此疏密不均，银河有明有暗
-    var lattice = [], seed = rng(20261225);
-    while (lattice.length < 1024) lattice.push(seed());
-    function noise(x, y) {
-      var i = Math.floor(x), j = Math.floor(y), u = smooth(x - i), v = smooth(y - j);
-      var at = function (a, b) { return lattice[(a * 57 + b * 131) & 1023]; };
-      return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
-    }
-
     function plan(g) {
-      var W = g.W, H = Math.ceil((g.H + g.rest) / 400) * 400;
-      var out = blankSky(g, H), cn = out.cn, cf = out.cf, room = [grow(g.photo, 8, 8, 20, 20)];
+      var W = g.W;
+      var out = blankSky(g, Math.ceil((g.H + g.rest) / 400) * 400), cn = out.cn, cf = out.cf;
+      var map = skyMap(out, W, [grow(g.photo, 8, 8, 20, 20)]);
       out.enter = 2900;
       out.meteor = [9000, 14000, 14000];
-
-      // 天图以页面中线为 x = 0，切成一块块，每块自己定种子：窗口怎么变，同一块里的星星都一样
-      function tiles(size, salt, put) {
-        for (var j = 0; j * size < H; j++) {
-          for (var i = Math.floor(-W / 2 / size); i * size < W / 2; i++) put(rng(salt + 7919 * i + 104729 * j), i * size, j * size);
-        }
-      }
-      function place(x, y, size, star) {
-        x += W / 2;
-        if (x < 6 || x > W - 6 || hits(room, x, y, 0)) return;
-        star.x = cell(x, size);
-        star.y = cell(y, size);
-        if (star.period) addStar(out, star); else out.dust.push(star);
-      }
-      function hue(r) { var h = r(); return h < 0.2 ? 'cool' : h < 0.36 ? 'warm' : 'ink'; }
 
       /* 银河：沿一条斜线，中间密、两边疏；暗带贴着中线，断断续续 */
       var half = W > 980 ? 118 : 74;
@@ -844,24 +860,24 @@
       }
 
       /* 一次撒完暗星：绝大多数只是一粒星尘，少数亮一点、会闪 */
-      tiles(200, 11, function (r, x0, y0) {
+      map.tiles(200, 11, function (r, x0, y0) {
         for (var n = 0; n < 190; n++) {
           var x = x0 + 200 * r(), y = y0 + 200 * r(), pick = r(), u = r(), t = r();
           var m = milky(x, y), cloud = 0.6 * noise(x / 170 + 20, y / 170 + 20) + 0.4 * noise(x / 60, y / 60 + 50);
           if (pick > (0.1 + 1.05 * m) * (0.3 + 1.25 * cloud)) continue;
           if (t < 0.13 - 0.06 * m) {
-            place(x, y, cf, { near: false, base: u > 0.93 ? 1 : 0, al: 0.34 + 0.5 * u * u, c: hue(r), period: 5000 + 9000 * r(), phase: 14000 * r(), on: 500 + 1100 * r() });
+            map.place(x, y, cf, { near: false, base: u > 0.93 ? 1 : 0, al: 0.34 + 0.5 * u * u, c: hue(r), period: 5000 + 9000 * r(), phase: 14000 * r(), on: 500 + 1100 * r() });
           } else {
-            place(x, y, cf, { al: 0.09 + 0.38 * u * u * u + 0.07 * m, on: 1100 + 1500 * r(), e: 0, q: 0, v: 1 });
+            map.place(x, y, cf, { al: 0.09 + 0.38 * u * u * u + 0.07 * m, on: 1100 + 1500 * r(), e: 0, q: 0, v: 1 });
           }
         }
       });
 
       /* 亮星：带星芒，越亮越少 */
-      tiles(190, 77, function (r, x0, y0) {
+      map.tiles(190, 77, function (r, x0, y0) {
         if (r() < 0.3) return;
         var u = r();
-        place(x0 + 190 * (0.1 + 0.8 * r()), y0 + 190 * (0.1 + 0.8 * r()), cn, {
+        map.place(x0 + 190 * (0.1 + 0.8 * r()), y0 + 190 * (0.1 + 0.8 * r()), cn, {
           near: true, base: u < 0.6 ? 0 : u < 0.86 ? 1 : u < 0.97 ? 2 : 3, al: 0.6 + 0.4 * u, c: hue(r),
           period: 6000 + 8000 * r(), phase: 14000 * r(), on: 100 + 900 * r()
         });
@@ -890,7 +906,82 @@
     return { measure: measure, key: key, plan: plan, cover: cover, watch: watch };
   }
 
-  [['index', homeScene], ['information', aboutScene]].forEach(function (p) {
+  /* ── 项目 ──────────────────────────────────────────────── */
+  function projectsScene(panel) {
+    var cards = panel.querySelectorAll('.feature-card, .project-grid');
+    var words = panel.querySelectorAll('.section-head .eyebrow, h2, .more-title');
+    if (!cards.length || !words.length) return null;
+
+    function measure() { return { W: panel.clientWidth, H: panel.clientHeight, dpr: window.devicePixelRatio || 1 }; }
+    function key(g) { return [g.W, g.dpr].join(','); }
+
+    function plan(g) {
+      var out = blankSky(g, Math.ceil((g.H + 200) / 400) * 400), cn = out.cn, cf = out.cf;
+      var map = skyMap(out, g.W, []);
+      out.enter = 2600;
+      out.meteor = [12000, 18000, 16000];
+
+      /* 亮星：带星芒，隔得远 */
+      map.tiles(240, 202, function (r, x0, y0) {
+        if (r() < 0.2) return;
+        var u = r();
+        map.place(x0 + 240 * (0.08 + 0.84 * r()), y0 + 240 * (0.08 + 0.84 * r()), cn, {
+          near: true, base: u < 0.3 ? 0 : u < 0.68 ? 1 : u < 0.92 ? 2 : 3, al: 0.55 + 0.4 * u, c: hue(r),
+          period: 7000 + 9000 * r(), phase: 16000 * r(), on: 100 + 900 * r()
+        });
+      });
+      var bright = out.stars.map(function (s) { return [s.x * cn - g.W / 2, s.y * cn]; });
+      function crowded(list, x, y) { return list.some(function (p) { return Math.hypot(p[0] - x, p[1] - y) < 24; }); }
+
+      /* 暗星：一半是一粒星尘，一半亮一点、会闪。彼此隔开，免得两粒贴在一起像坏点。手机上空地少，撒密一倍才看得到 */
+      var tries = g.W > 640 ? 8 : 16;
+      map.tiles(200, 1065, function (r, x0, y0) {
+        for (var n = 0, here = []; n < tries; n++) {
+          var x = x0 + 200 * r(), y = y0 + 200 * r(), pick = r(), u = r(), t = r();
+          if (pick > 0.15 + 0.85 * noise(x / 190 + 31, y / 190 + 7) || crowded(bright, x, y) || crowded(here, x, y)) continue;
+          here.push([x, y]);
+          if (t < 0.45) {
+            map.place(x, y, cf, { near: false, base: u > 0.8 ? 1 : 0, al: 0.36 + 0.44 * u * u, c: hue(r), period: 6000 + 9000 * r(), phase: 15000 * r(), on: 500 + 1100 * r() });
+          } else {
+            map.place(x, y, cf, { al: 0.16 + 0.3 * u * u, on: 900 + 1400 * r(), e: 0, q: 0, v: 1 });
+          }
+        }
+      });
+      return out;
+    }
+
+    function each(list, f) { return Array.prototype.slice.call(list).map(f); }
+    // 星星只留在空地里：标题旁、卡片之间、两侧留白。机器人贴纸（pixel-crowd.js）落脚的地方也让开
+    function cover(sky) {
+      var W = panel.clientWidth;
+      var boxes = each(cards, function (el) {
+        var b = boxIn(panel, el);
+        // 两侧留白太窄（平板、手机）就不放：贴着屏幕边的几粒像灰尘
+        if (b.x0 < 60) { b.x0 = -99; b.x1 = W + 99; }
+        return b;
+      }).concat(each(words, function (el) { return textBox(panel, el); }));
+      var crowd = each(panel.querySelectorAll('.pixel-crowd-sticker'), function (el) { return boxIn(panel, el); });
+      sky.text = boxes.map(function (b) { return grow(b, 10, 10, 10, 10); });
+      sky.stars.forEach(function (s) {
+        var size = s.near ? sky.cn : sky.cf, m = (s.base + 1) * size;
+        s.hid = hits(boxes, s.x * size, s.y * size, 12 + m) || hits(crowd, s.x * size, s.y * size, 4 + m);
+      });
+      sky.dust.forEach(function (d) {
+        d.hid = hits(boxes, d.x * sky.cf, d.y * sky.cf, 12 + sky.cf) || hits(crowd, d.x * sky.cf, d.y * sky.cf, 4 + sky.cf);
+      });
+    }
+
+    // 贴纸是另一个脚本放进来的，排好或重排之后再让一次
+    function watch(touch) {
+      new MutationObserver(function (list) {
+        if (list.some(function (m) { return m.target.classList.contains('pixel-crowd'); })) touch();
+      }).observe(panel, { subtree: true, childList: true });
+    }
+
+    return { measure: measure, key: key, plan: plan, cover: cover, watch: watch };
+  }
+
+  [['index', homeScene], ['information', aboutScene], ['projects', projectsScene]].forEach(function (p) {
     var host = document.getElementById(p[0]);
     var scene = host && p[1](host);
     if (scene) createSky(host, scene);
