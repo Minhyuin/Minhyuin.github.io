@@ -71,6 +71,23 @@ firmware, read from its source code.
 - Roles on the page, as set by the author: the RL policy is the main controller for everyday balancing and driving, LQR + VMC
   the fallback. The fallback is not an automatic takeover, since an RL fault goes to `STOP`. Jumping, climbing, self-righting, spinning and TANK are not RL.
 
+## Open-source work credited on the page
+The "References" section at the end of the page names the work this robot draws on, as stated by the author.
+Links go to the teams' own posts or official repositories. Each one was opened and its title and owner checked on
+2026-12-25.
+
+| Part | Credited to | Link |
+| --- | --- | --- |
+| Serial-leg structure | Jiaoloong (交龙), Shanghai Jiao Tong University | <https://bbs.robomaster.com/article/803691> |
+| LQR control, 10-state model | Jiaoloong (交龙), Shanghai Jiao Tong University | <https://bbs.robomaster.com/article/9430> |
+| Reinforcement learning | Robotic Systems Lab, ETH Zurich | <https://github.com/leggedrobotics/rsl_rl>, <https://github.com/leggedrobotics/legged_gym> |
+| Reinforcement learning | 华南虎 (SCUTRobotLab), South China University of Technology | <https://github.com/scutrobotlab/wheeled-legged_RL>, <https://github.com/scutrobotlab/wheelbipe_ros2_sim2sim> |
+| Reinforcement learning | 星云EGA, Fudan University | <https://bbs.robomaster.com/article/1940342> |
+| Reinforcement learning | Direct Drive Technology (本末科技) | <https://github.com/DDTRobot/ddt_rl_isaacgym> |
+| Reinforcement learning | Unitree Robotics (宇树科技) | <https://github.com/unitreerobotics/unitree_rl_lab> |
+
+The author confirmed `unitree_rl_lab` as the Unitree repository that was used as a reference.
+
 ## Photos and clips of the real robot
 Supplied by the author (originals stay outside the repository). Crops are `x y w h` in pixels of the original; the
 rule is that no part of any person is in the frame, with one exception accepted by the author: in `clip-spin.mp4` the

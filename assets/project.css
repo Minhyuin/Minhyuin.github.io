@@ -410,4 +410,26 @@ ol.pw-mm-sub li::before { content: counter(s); color: var(--color-accent-ink); f
   .pw-deriv-m math, .pw-deriv-res math { font-size: .9375rem; }
   .pw-deriv-res { padding: 8px 10px; }
 }
+/* ── 参考与致谢：部分 | 出处 | 链接，窄屏叠成一列 ── */
+.pw-refs { padding-block: clamp(16px, 3vw, 32px) 0; }
+.pw-refs h2 { font-size: var(--text-xl); }
+.pw-refs-note { margin-top: var(--space-2); font-family: var(--font-body-cn); line-height: var(--leading-cn-normal); color: var(--color-text-secondary); }
+.pw-refs-list { margin-top: var(--space-5); border-bottom: 1px solid var(--color-border-default); font-family: var(--font-heading-cn); font-size: var(--text-sm); line-height: 1.5; }
+.pw-ref { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: var(--space-6); border-top: 1px solid var(--color-border-default); }
+.pw-ref dt { grid-row: 1 / span 9; align-self: start; display: flex; align-items: center; min-height: 44px; font-weight: 500; }
+.pw-ref dd { grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: var(--space-6); align-items: center; }
+.pw-ref-who { color: var(--color-text-secondary); }
+.pw-ref-links { display: flex; flex-wrap: wrap; column-gap: var(--space-5); }
+.pw-ref a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--color-accent-ink); text-decoration: none; }
+.pw-ref a:hover > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+.pw-ref-repo { font-family: var(--font-mono); font-size: var(--text-xs); overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .pw-ref { grid-template-columns: minmax(0, 1fr); padding-block: var(--space-2); }
+  .pw-ref dt { grid-row: auto; min-height: 32px; }
+  .pw-ref dd { grid-column: 1; }
+}
+@media (max-width: 640px) {
+  .pw-ref dd { grid-template-columns: minmax(0, 1fr); }
+  .pw-ref dd + dd { margin-top: var(--space-1); }
+}
 @media print { .pw-gl-box { display: none; } .pw-gl-on .pw-svg { display: block; } }
