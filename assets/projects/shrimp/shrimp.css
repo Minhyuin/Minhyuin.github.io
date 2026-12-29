@@ -9,6 +9,17 @@
 .sh-photo { display: block; width: 100%; height: auto; border: 1px solid var(--color-border-default); border-radius: var(--radius-lg); }
 
 .sh-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
+
+/* 三维模型（样式在 project.css，跳转按钮和落点在 pinywheellegged/media.css） */
+.sh-jump { margin: var(--space-5) 0 0; }
+.sh-page .pw-model { padding-block: clamp(48px, 6vw, 80px) 0; }
+.sh-page #pw-model { scroll-margin-top: calc(12px - clamp(48px, 6vw, 80px)); }
+.sh-page .pw-model-head { margin-bottom: var(--space-6); }
+/* 这台车矮而宽，模型框比轮腿页扁，气泡和卡片能同屏 */
+.sh-page .pw-gl-box { aspect-ratio: 600 / 500; width: min(100%, calc(min(72vh, 720px) * 1.2)); }
+.sh-side .pw-body { stroke-width: 1.5; }
+.sh-tread { fill: none; stroke: var(--color-text-secondary); stroke-width: 15; stroke-dasharray: 25 5.97; }
+
 .sh-build { padding-top: clamp(48px, 6vw, 80px); }
 
 /* 结构图：蓝色模块是本机应用层，下面的橙色底座是 PinyCore（颜色与 PinyCore 页的架构图一致） */
@@ -34,5 +45,6 @@
 }
 @media (max-width: 640px) {
   .sh-photos { grid-template-columns: minmax(0, 1fr); }
+  .sh-page #pw-model { scroll-margin-top: 0; }   /* 窄屏导航栏折成两行，更高 */
   .sh-core .pc-chips { display: flex; }
 }

@@ -1,27 +1,30 @@
-/* PinyWheellegged — compact WebGL (v1) renderer for the 3D robot model built from real CAD meshes.
+/* Compact WebGL (v1) renderer for the robot models on the project pages. No library, no CDN.
  *
- * No library, no CDN: plain JS (~35 KB). The geometry is the wheelleg_v3 CAD export of the robot
- * (SolidWorks-to-URDF), decimated offline by tools/prepare-pinywheellegged-meshes.py into one compact binary,
- * assets/projects/pinywheellegged/robot-meshes.bin (≈3.1 MB, ~350k triangles, int16 positions + uint16 indices).
- * It is fetched only when the canvas comes within half a screen of the viewport; until it has arrived the canvas shows only the ground disc and a loading indicator.
+ * The geometry is the robot's CAD export (SolidWorks-to-URDF), decimated offline by tools/prepare-<robot>-meshes.py into
+ * one binary, assets/projects/<robot>/robot-meshes.bin (int16 positions + uint16 indices, format: tools/mesh_pack.py).
+ * It is fetched only when the canvas comes within half a screen of the viewport; until it has arrived the canvas shows
+ * only the ground disc and a loading indicator.
  *
- * Kinematics: the URDF joint tree (origins, rpy, axes) is stored inside the binary; for every leg length the
- * prep script solved the closed five-bar chain (and the gas spring) and stored the joint angles. At run time the
- * angles are interpolated between the 15 solved poses and a full 3D forward-kinematics pass poses every link mesh.
+ * Kinematics: the URDF joint tree (origins, rpy, axes) is stored inside the binary. A full forward-kinematics pass poses
+ * every link mesh; the joint values come from the robot definition.
  *
- * Coordinates here: X forward, Y up, Z = -(URDF y) (so the robot's RIGHT side is +Z), millimetres, hip axis at
- * the origin before the ground lift. Part ids: 1 = leg structure (incl. the gas spring), 2 = chassis body, 3 = gimbal assembly,
- * 4-8 = motor groups (hip, hub, gimbal yaw, gimbal pitch, friction wheels). The mesh pack still carries the older ids
- * (2 = gas spring, 3 = controllers/body); loadPack() maps them: spring -> leg, body meshes -> chassis or gimbal by link.
+ * Robot definition: window.PWL_ROBOT, set by assets/projects/<robot>/robot.js:
+ *   parts     highlight groups, id = index (0 = none)
+ *   parent    optional: part name -> part that also lights it up
+ *   packPart  optional: function (meshMeta) -> part id (default: the id stored in the pack)
+ *   joints    function (pack, t, clock) -> { jointName: value }; t = slider 0..1, clock = seconds of idle motion
+ *   motion    true when joints() depends on clock (the clock runs and stops together with the turntable)
+ *   frame     function (pack, T) -> { lift, targetY }: ground lift and height of the view centre (T = link matrices)
+ *   base      optional: function (clock) -> turn of the whole robot about the vertical axis
+ *   xray      optional: parts that shine through the body while lit (motors hidden inside)
+ *   colours   optional: { light: {...}, dark: {...} } material colours that differ from the palette below
+ *   radius, rings, fade, shadow   framing and ground disc; yaw, pitch   start view
+ *   anchors   markers: { part, mesh, link?, at: [x,y,z] | 'centroid' | 'hub', n?: outward direction, motor?: true }
+ *
+ * Coordinates here: X forward, Y up, Z = -(URDF y) (so the robot's RIGHT side is +Z), millimetres.
  */
 (function () {
   'use strict';
-
-  var PARTS = { leg: 1, chassis: 2, gimbal: 3, 'mot-hip': 4, 'mot-hub': 5, 'mot-yaw': 6, 'mot-pitch': 7, 'mot-fric': 8 };
-  var PART_NAMES = [null, 'leg', 'chassis', 'gimbal', 'mot-hip', 'mot-hub', 'mot-yaw', 'mot-pitch', 'mot-fric'];
-  var PARENT = [0, 0, 0, 0, 0, 0, 3, 3, 3];   /* the gimbal motors light up with the gimbal assembly */
-  function packPart(m) { return m.part === 2 ? 1 : m.part === 3 ? (m.link === 'base_link' ? 2 : 3) : m.part; }
-  var NP = PART_NAMES.length;
 
   /* ───────── tiny math (column-major mat4) ───────── */
   function mul(a, b) {
@@ -162,14 +165,18 @@
     'float lm=dot(c,vec3(.333));c=mix(c,uAccent*(.34+1.7*lm),uHl*.9);gl_FragColor=vec4(c,1.);}';
   var PFS = 'precision mediump float;uniform vec3 uId;void main(){gl_FragColor=vec4(uId,1.);}';
   var GVS = 'attribute vec3 aPos;uniform mat4 uVP;varying vec3 vW;void main(){vW=aPos;gl_Position=uVP*vec4(aPos,1.);}';
-  var GFS = 'precision mediump float;varying vec3 vW;uniform vec4 uRing;uniform vec4 uShadow;uniform float uPxMm;' +
+  function groundShader(R) {
+    function f(v) { return v.toFixed(1); }
+    var g = R.rings || [430, 640, 860], fd = R.fade || [520, 1050], sh = R.shadow || [380, 300];
+    return 'precision mediump float;varying vec3 vW;uniform vec4 uRing;uniform vec4 uShadow;uniform float uPxMm;' +
     'float ring(float d,float r,float w){return 1.-smoothstep(w*.5,w*.5+uPxMm*1.2,abs(d-r));}' +
-    'void main(){float d=length(vW.xz);float fade=1.-smoothstep(520.,1050.,d);' +
+    'void main(){float d=length(vW.xz);float fade=1.-smoothstep(' + f(fd[0]) + ',' + f(fd[1]) + ',d);' +
     'float ang=atan(vW.z,vW.x)/6.2831853+.5;' +
-    'float dash=step(.5,fract(ang*(d<500.?64.:d<700.?96.:128.)));' +
-    'float r=max(ring(d,430.,2.2)*dash,max(ring(d,640.,2.2)*dash,ring(d,860.,2.2)*dash))*fade;' +
-    'vec2 e=vec2(vW.x/380.,vW.z/300.);float sh=(1.-smoothstep(.2,1.,length(e)))*uShadow.a;' +
+    'float dash=step(.5,fract(ang*(d<' + f((g[0] + g[1]) / 2 - 35) + '?64.:d<' + f((g[1] + g[2]) / 2 - 50) + '?96.:128.)));' +
+    'float r=max(ring(d,' + f(g[0]) + ',2.2)*dash,max(ring(d,' + f(g[1]) + ',2.2)*dash,ring(d,' + f(g[2]) + ',2.2)*dash))*fade;' +
+    'vec2 e=vec2(vW.x/' + f(sh[0]) + ',vW.z/' + f(sh[1]) + ');float sh=(1.-smoothstep(.2,1.,length(e)))*uShadow.a;' +
     'float ra=r*uRing.a;vec3 col=uRing.rgb*ra+uShadow.rgb*sh*(1.-ra);float a=ra+sh*(1.-ra);gl_FragColor=vec4(col,a);}';
+  }
 
   function shader(gl, type, src) {
     var s = gl.createShader(type);
@@ -200,28 +207,32 @@
     light: {
       sky: '#FFFDF6', gnd: '#BDB6A3',
       body: '#34322D', dark: '#25241F', motor: '#5E5C56', metal: '#A9A599', board: '#BDB48F', link: '#C7C3B7',
-      tyre: '#191815', hub: '#9D998D', spring: '#7F9A62', rod: '#CFCBBF',
+      tyre: '#191815', roller: '#CFC4A8', hub: '#9D998D', spring: '#7F9A62', rod: '#CFCBBF',
       line: '#14130F', lineA: 0.9, ring: '#9B9890', ringA: .6, shadow: '#3A3832', shadowA: .24
     },
     dark: {
       sky: '#9A9588', gnd: '#2A2822',
       body: '#524F48', dark: '#3A3832', motor: '#807C70', metal: '#ADA999', board: '#B9AE86', link: '#C6C1B2',
-      tyre: '#24231F', hub: '#9A9689', spring: '#8FA571', rod: '#D5D1C4',
+      tyre: '#24231F', roller: '#C9BE9F', hub: '#9A9689', spring: '#8FA571', rod: '#D5D1C4',
       line: '#080807', lineA: .95, ring: '#7C786A', ringA: .6, shadow: '#000000', shadowA: .55
     }
   };
-  var SPEC = { body: .22, dark: .16, motor: .4, metal: .6, board: .18, link: .42, tyre: .04, hub: .55, spring: .3, rod: .65 };
+  var SPEC = { armor: .18, body: .22, dark: .16, motor: .4, metal: .6, board: .18, link: .42, tyre: .04, roller: .12, hub: .55, spring: .3, rod: .65 };
   var ACCENT = hex('#E4825F');
 
   /* ───────── scene ───────── */
   function create(opts) {
-    var canvas = opts.canvas;
+    var canvas = opts.canvas, robot = opts.robot;
+    var PART_NAMES = robot.parts, NP = PART_NAMES.length, PARTS = {}, PARENT = [], XRAY = {};
+    PART_NAMES.forEach(function (n, i) { if (n) PARTS[n] = i; });
+    (robot.xray || []).forEach(function (n) { XRAY[PARTS[n]] = true; });
+    PART_NAMES.forEach(function (n) { PARENT.push(PARTS[(robot.parent || {})[n]] || 0); });
     var gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'low-power' });
     if (!gl) throw new Error('no webgl');
 
     var prog = program(gl, VS, FS, ['aPos', 'aNrm', 'aSm']);
     var pick = program(gl, VS, PFS, ['aPos', 'aNrm', 'aSm']);
-    var grnd = program(gl, GVS, GFS, ['aPos']);
+    var grnd = program(gl, GVS, groundShader(robot), ['aPos']);
     var groundBuf = vbo(gl, [-1400, 0, -1400, 1400, 0, -1400, 1400, 0, 1400, -1400, 0, 1400]);
     var groundIdx = vbo(gl, [0, 2, 1, 0, 3, 2], gl.ELEMENT_ARRAY_BUFFER);
 
@@ -243,37 +254,37 @@
     }
 
     /* ── robot (filled in once the mesh pack has arrived) ── */
-    var pack = null, objs = [], joints = [], byId = {}, qNow = null, tNow = 0.5, offsetY = 0, anchorsW = [];
+    var pack = null, objs = [], joints = [], byId = {}, tNow = 0.5, clock = 0, anchorsL = [], offsetY = 0, anchorsW = [];
     var ready = false, failed = false;
 
     function loadPack(buf) {
       pack = parsePack(buf);
       pack.meshes.forEach(function (m) {
         var g = buildMesh(m);
-        var o = { id: m.id, link: m.link, part: packPart(m), mat: m.mat, n: g.n, m: new Float32Array(16), nm: new Float32Array(9),
-          pos: vbo(gl, g.pos), nrm: vbo(gl, g.nrm), sm: vbo(gl, g.sm), src: m };
-        objs.push(o); byId[m.id] = o;
+        var bufs = { pos: vbo(gl, g.pos), nrm: vbo(gl, g.nrm), sm: vbo(gl, g.sm) };
+        var part = robot.packPart ? robot.packPart(m) : m.part;
+        /* inst: other links that show the same mesh, turned by some degrees about their z axis */
+        [[m.link, 0]].concat(m.inst || []).forEach(function (it, i) {
+          var o = { id: m.id, link: it[0], part: part, mat: m.mat, n: g.n, m: new Float32Array(16), nm: new Float32Array(9),
+            pos: bufs.pos, nrm: bufs.nrm, sm: bufs.sm, src: m, local: it[1] ? m4axis([0, 0, 1], it[1] * Math.PI / 180) : null };
+          objs.push(o);
+          if (!i) byId[m.id] = o;
+          byId[m.id + '@' + o.link] = o;
+        });
         m.idx = null;                                         // free the index data, keep P for anchor snapping
       });
       joints = pack.joints;
+      anchorsL = robot.anchors.map(localAnchor);
       ready = true;
       setPoseT(tNow);
     }
 
-    function qAt(t) {
-      var poses = pack.poses, f = Math.max(0, Math.min(1, t)) * (poses.length - 1);
-      var i = Math.min(poses.length - 2, Math.floor(f)), u = f - i, a = poses[i].q, b = poses[i + 1].q;
-      return a.map(function (v, k) { return v + (b[k] - v) * u; });
-    }
-    var JQ = { front1: 0, front2: 1, front3: 2, front4: 3, rear1: 4, rear2: 5, spring1: 6, spring2: 7 };
-
     function fkAll(q) {
-      var T = { base_link: m4() };
+      var T = { base_link: robot.base ? m4axis([0, 0, 1], robot.base(clock)) : m4() };
       joints.forEach(function (j) {
         var par = T[j.parent];
         var o = m4mul(m4trans(j.xyz[0] * 1000, j.xyz[1] * 1000, j.xyz[2] * 1000), m4rpy(j.rpy[0], j.rpy[1], j.rpy[2]));
-        var mm = /_(front[1-4]|rear[12]|spring[12])_joint$/.exec(j.name), v = 0;
-        if (mm && q) v = q[JQ[mm[1]]];
+        var v = q[j.name] || 0;
         var mo = m4();
         if (j.type === 'prismatic') mo = m4trans(j.axis[0] * v * 1000, j.axis[1] * v * 1000, j.axis[2] * v * 1000);
         else if (v) mo = m4axis(j.axis, v);
@@ -281,85 +292,64 @@
       });
       return T;
     }
-    function nearest(o, T, local) {                              /* vertex of mesh o closest to a point given in its link frame */
+    function nearest(o, local) {                                 /* vertex of mesh o closest to a point given in its link frame */
       var P = o.src.P, best = 1e30, bi = 0, i;
       for (i = 0; i < P.length; i += 3) {
         var dx = P[i] - local[0], dy = P[i + 1] - local[1], dz = P[i + 2] - local[2], d = dx * dx + dy * dy + dz * dz;
         if (d < best) { best = d; bi = i; }
       }
-      return worldPt(T, [P[bi], P[bi + 1], P[bi + 2]]);
+      return [P[bi], P[bi + 1], P[bi + 2]];
     }
     function worldPt(T, p) {                                     /* link-frame mm -> scene (with the ground lift) */
       var x = T[0] * p[0] + T[4] * p[1] + T[8] * p[2] + T[12], y = T[1] * p[0] + T[5] * p[1] + T[9] * p[2] + T[13], z = T[2] * p[0] + T[6] * p[1] + T[10] * p[2] + T[14];
       return [x, z + offsetY, -y];
     }
-    function centroidNearest(o, T) {                             /* on-surface point nearest the vertex centroid of a mesh */
+    function centroid(o) {
       var P = o.src.P, c = [0, 0, 0], i, n = P.length / 3;
       for (i = 0; i < P.length; i += 3) { c[0] += P[i]; c[1] += P[i + 1]; c[2] += P[i + 2]; }
-      return nearest(o, T, [c[0] / n, c[1] / n, c[2] / n]);
+      return [c[0] / n, c[1] / n, c[2] / n];
     }
-
-    function setPoseT(t) {
-      tNow = t;
-      if (!ready) return;
-      qNow = qAt(t);
-      var T = fkAll(qNow);
-      objs.forEach(function (o) {
-        var Tl = T[o.link], M = m4mul(S2, Tl);
-        o.m.set(M);
-        o.nm.set([M[0], M[1], M[2], M[4], M[5], M[6], M[8], M[9], M[10]]);
-      });
-      var wy = T.right_wheel_link[14];                           /* wheel centre height above the hip (URDF z, mm) */
-      offsetY = pack.wheelRadius - wy;
-      TARGET_Y = (offsetY + 290) / 2;                              /* keep ground-to-gimbal-top centred for every leg length */
-      objs.forEach(function (o) { o.m[13] += offsetY; });
-      /* anchors for the markers: real surface points of the meshes (the right side faces the default camera) */
-      var rear1 = centroidNearest(byId.right_rear1, T.right_rear1_link);
-      var chassis = nearest(byId.base_plates, T.base_link, ANCHOR_CHASSIS);
-      var gimbal = nearest(byId.pitch_body, T.gimbal_pitch_link, ANCHOR_GIMBAL);
-      anchorsW = [
-        { part: 'leg', p: rear1 }, { part: 'chassis', p: chassis }, { part: 'gimbal', p: gimbal }
-      ];
-      MOTORS.forEach(function (m) {
-        var o = byId[m.mesh], Tl = T[o.link], p = m.ext ? extreme(o, Tl, m.ext) : nearest(o, Tl, m.t);
-        var n = m.ext ? [0, 0, p.sign] : m.n, q = p.w || p;
-        anchorsW.push({ part: m.part, p: q, n: dirW(Tl, n), motor: true });
-      });
-      invalidate();
-    }
-    /* motor markers (link frame, mm, URDF axes): n = outward direction of the face the marker sits on.
-       hip: the four 98 x 51 x 98 mm DM8009-sized blocks of base_link; hub: outboard centre of each wheel (M3508 body);
-       yaw / pitch: DM4310-sized bodies of the gimbal links; friction wheels: the symmetric pair beside the barrel entrance */
-    var MOTORS = [
-      { part: 'mot-hip', mesh: 'base_hipmotor', t: [89, -155, -35], n: [0, -1, 0] },
-      { part: 'mot-hip', mesh: 'base_hipmotor', t: [-90, -155, -35], n: [0, -1, 0] },
-      { part: 'mot-hip', mesh: 'base_hipmotor', t: [89, 155, -35], n: [0, 1, 0] },
-      { part: 'mot-hip', mesh: 'base_hipmotor', t: [-90, 155, -35], n: [0, 1, 0] },
-      { part: 'mot-hub', mesh: 'right_hubmotor', ext: 1 },
-      { part: 'mot-hub', mesh: 'left_hubmotor', ext: 1 },
-      { part: 'mot-yaw', mesh: 'yaw_motor', t: [32, 0, 95], n: [1, 0, 0] },
-      { part: 'mot-pitch', mesh: 'pitch_motor', t: [-80, -23, 0], n: [0, -1, 0] },
-      { part: 'mot-fric', mesh: 'fric_motor', t: [76, -57, 4], n: [0, -1, 0] },
-      { part: 'mot-fric', mesh: 'fric_motor', t: [76, 57, 4], n: [0, 1, 0] }
-    ];
-    function extreme(o, T, tol) {                                /* hub motor: outboard-most vertex near the wheel axis */
+    function hubEnd(o) {                                         /* wheel motor: outboard-most vertex near the wheel axis */
       var P = o.src.P, best = -1, bi = 0, i;
       for (i = 0; i < P.length; i += 3) {
         if (Math.hypot(P[i], P[i + 1]) > 14) continue;
         if (Math.abs(P[i + 2]) > best) { best = Math.abs(P[i + 2]); bi = i; }
       }
-      return { w: worldPt(T, [P[bi], P[bi + 1], P[bi + 2]]), sign: P[bi + 2] >= 0 ? 1 : -1 };
+      return [P[bi], P[bi + 1], P[bi + 2]];
+    }
+    /* markers sit on real surface points of the meshes; the points are fixed in their link frame, so find them once */
+    function localAnchor(a) {
+      var o = byId[a.link ? a.mesh + '@' + a.link : a.mesh], hub = a.at === 'hub';
+      var p = hub ? hubEnd(o) : nearest(o, a.at === 'centroid' ? centroid(o) : a.at);
+      return { part: a.part, link: o.link, p: p, n: hub ? [0, 0, p[2] >= 0 ? 1 : -1] : a.n, motor: !!a.motor };
+    }
+
+    function setPoseT(t) {
+      tNow = t;
+      if (!ready) return;
+      var T = fkAll(robot.joints(pack, t, clock)), f = robot.frame(pack, T);
+      offsetY = f.lift; TARGET_Y = f.targetY;
+      objs.forEach(function (o) {
+        var M = m4mul(S2, o.local ? m4mul(T[o.link], o.local) : T[o.link]);
+        o.m.set(M);
+        o.m[13] += offsetY;
+        o.nm.set([M[0], M[1], M[2], M[4], M[5], M[6], M[8], M[9], M[10]]);
+      });
+      anchorsW = anchorsL.map(function (a) {
+        var w = { part: a.part, p: worldPt(T[a.link], a.p), motor: a.motor };
+        if (a.n) w.n = dirW(T[a.link], a.n);
+        return w;
+      });
+      invalidate();
     }
     function dirW(T, n) {                                        /* link-frame direction -> scene direction */
       var x = T[0] * n[0] + T[4] * n[1] + T[8] * n[2], y = T[1] * n[0] + T[5] * n[1] + T[9] * n[2], z = T[2] * n[0] + T[6] * n[1] + T[10] * n[2];
       return [x, z, -y];
     }
-    /* candidate positions on real flat plates of the CAD (link frame, mm): top deck of base_link, rear-top plate of the gimbal yaw link */
-    var ANCHOR_CHASSIS = [107, 0, 60], ANCHOR_GIMBAL = [-10, 0, 98];   /* gimbal: top cover above the centre of the pitch assembly */
 
     /* ── state ── */
-    var pal = PAL.light, selected = 0, hovered = 0, partHl = [0, 0, 0, 0, 0, 0, 0, 0, 0];
-    var yaw = .78, pitch = .36, auto = !!opts.autoRotate, speed = 0, lastInteract = -1e9, hoverIn = false, dragging = false;
+    var pal = PAL.light, selected = 0, hovered = 0, partHl = PART_NAMES.map(function () { return 0; });
+    var yaw = robot.yaw != null ? robot.yaw : .78, pitch = robot.pitch != null ? robot.pitch : .36, auto = !!opts.autoRotate, speed = 0, lastInteract = -1e9, hoverIn = false, dragging = false;
     var width = 0, height = 0, dpr = 1, visible = true, running = false, lastT = 0, dirty = true, lost = false;
     var cam = [0, 0, 0], VP = null;
     var focus = null, TARGET_Y = 270, FOV = 30 * Math.PI / 180;
@@ -367,7 +357,7 @@
     function theme() {
       var t = document.documentElement.getAttribute('data-theme');
       if (t !== 'dark' && t !== 'light') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      pal = PAL[t]; invalidate();
+      pal = Object.assign({}, PAL[t], (robot.colours || {})[t]); invalidate();
     }
     function colour(name) { return hex(pal[name]); }
 
@@ -380,7 +370,7 @@
     }
 
     function cameraMatrix() {
-      var asp = width / height, R = focus ? focus.r : 420;
+      var asp = width / height, R = focus ? focus.r : robot.radius || 420;
       var dist = R / (Math.tan(FOV / 2) * Math.min(1, asp)) * 1.02;
       var tg = focus ? focus.t : [0, TARGET_Y, 0];
       cam = [tg[0] + Math.cos(pitch) * Math.sin(yaw) * dist, tg[1] + Math.sin(pitch) * dist, tg[2] + Math.cos(pitch) * Math.cos(yaw) * dist];
@@ -395,18 +385,19 @@
     }
 
     function drawObjs(P, mode) {
+      objs.forEach(function (o) { drawObj(o, P, mode); });
+    }
+    function drawObj(o, P, mode) {
       var U = P.u;
-      objs.forEach(function (o) {
-        bindMesh(o);
-        gl.uniformMatrix4fv(U.uM, false, o.m); gl.uniformMatrix3fv(U.uN, false, o.nm);
-        if (mode === 'pick') {
-          gl.uniform3f(U.uId, o.part / 255, 0, 0);
-        } else {
-          gl.uniform3fv(U.uColor, colour(o.mat)); gl.uniform1f(U.uHl, partHl[o.part]);
-          gl.uniform1f(U.uSpec, SPEC[o.mat] || .2);
-        }
-        gl.drawArrays(gl.TRIANGLES, 0, o.n);
-      });
+      bindMesh(o);
+      gl.uniformMatrix4fv(U.uM, false, o.m); gl.uniformMatrix3fv(U.uN, false, o.nm);
+      if (mode === 'pick') {
+        gl.uniform3f(U.uId, o.part / 255, 0, 0);
+      } else {
+        gl.uniform3fv(U.uColor, colour(o.mat)); gl.uniform1f(U.uHl, partHl[o.part]);
+        gl.uniform1f(U.uSpec, SPEC[o.mat] || .2);
+      }
+      gl.drawArrays(gl.TRIANGLES, 0, o.n);
     }
     function drawOutlines(P) {
       var U = P.u, lc = hex(pal.line);
@@ -421,6 +412,24 @@
         gl.drawArrays(gl.TRIANGLES, 0, o.n);
       });
       gl.disable(gl.CULL_FACE);
+    }
+
+    /* lit parts that sit inside the body: drawn once more on top, blended */
+    function drawXray(P) {
+      var list = objs.filter(function (o) { return XRAY[o.part] && partHl[o.part] > .02; });
+      if (!list.length) return;
+      var U = P.u;
+      gl.uniform1f(U.uOutline, 0);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      [false, true].forEach(function (colourPass) {             /* depth first, so only the front surface is blended */
+        gl.colorMask(colourPass, colourPass, colourPass, colourPass);
+        if (colourPass) { gl.enable(gl.BLEND); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); }
+        list.forEach(function (o) {
+          if (colourPass) gl.blendColor(0, 0, 0, Math.min(1, partHl[o.part] / .78) * .7);
+          drawObj(o, P, 'draw');
+        });
+      });
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     }
 
     function render(mode) {
@@ -460,6 +469,7 @@
         gl.disable(gl.CULL_FACE);
         drawObjs(Pg, 'draw');
         drawOutlines(Pg);
+        drawXray(Pg);
         gl.enable(gl.BLEND);
       } else {
         drawObjs(Pg, 'pick');
@@ -498,6 +508,7 @@
       speed += (goal - speed) * Math.min(1, dt * 2.2);
       if (Math.abs(speed) < 1e-4 && !goal) speed = 0;
       yaw += speed * dt;
+      if (robot.motion && ready && speed) { clock += dt * speed / (opts.speed || .11); setPoseT(tNow); }   /* same start / stop as the turntable */
       var instant = opts.reduced && opts.reduced.matches;
       for (var i = 1; i < NP; i++) {
         var tg = target(i);
@@ -617,8 +628,7 @@
       near.observe(canvas);
     } else fetchPack();
     return {
-      /* P is the planar pose of the SVG view; the 3D model only needs the slider fraction P.t (0…1) */
-      setPose: function (P) { setPoseT(P && P.t != null ? P.t : .5); },
+      setPose: setPoseT,                                          /* slider fraction 0…1 */
       setSelected: function (name) { selected = PARTS[name] || 0; invalidate(); },
       setHover: function (name) { var id = PARTS[name] || 0; if (id !== hovered) { hovered = id; invalidate(); } },
       setAuto: function (v) { auto = !!v; speed = v ? speed : 0; if (v) touch(); invalidate(); },
@@ -634,7 +644,7 @@
       focusOn: function (t, r) { focus = t ? { t: t, r: r || 200 } : null; invalidate(); },
       camPos: function () { return cam; },
       linkPos: function (n) { var o = byId[n]; return [o.m[12], o.m[13], o.m[14]]; },
-      wheelPos: function () { var o = byId.right_hub; return [o.m[12], o.m[13], o.m[14]]; },
+      clock: function (v) { if (v != null) { clock = v; setPoseT(tNow); } return clock; },
       stats: function () { return { meshes: objs.length, tris: objs.reduce(function (s, o) { return s + o.n / 3; }, 0) }; }
     };
   }

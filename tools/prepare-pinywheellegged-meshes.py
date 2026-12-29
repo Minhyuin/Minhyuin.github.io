@@ -20,12 +20,10 @@ Usage:
     venv/bin/python tools/prepare-pinywheellegged-meshes.py <wheelleg_v3 dir> assets/projects/pinywheellegged/robot-meshes.bin
 where <wheelleg_v3 dir> contains urdf/ and meshes/ (PinyWheellegged/main/assets/urdf/wheelleg_v3).
 """
-import json, math, struct, sys
+import math, sys
 import xml.etree.ElementTree as ET
 import numpy as np
-from scipy.sparse import coo_matrix
-from scipy.sparse.csgraph import connected_components
-import meshoptimizer as meshopt
+from mesh_pack import Pack, components, decimate, floats as fl, joint_tree, load_stl as load_stl_file
 
 ROOT, OUT = sys.argv[1], sys.argv[2]
 MESH = ROOT + '/meshes/'
@@ -34,84 +32,12 @@ PART_LEG, PART_SPRING, PART_MCU = 1, 2, 3
 PART_HIP, PART_HUB, PART_YAW, PART_PITCH, PART_FRIC = 4, 5, 6, 7, 8      # motor groups (selectable separately)
 
 
-def fl(s):
-    return [float(v) for v in s.split()]
-
-
-# ───────────────────────── STL loading / welding / splitting ─────────────────────────
 def load_stl(name):
-    d = np.fromfile(MESH + name, dtype=np.uint8)
-    nt = int(np.frombuffer(d[80:84].tobytes(), dtype='<u4')[0])
-    rec = np.dtype([('n', '<f4', 3), ('v', '<f4', (3, 3)), ('a', '<u2')])
-    a = np.frombuffer(d[84:84 + nt * 50].tobytes(), dtype=rec)
-    v = a['v'].reshape(-1, 3).astype(np.float64)
-    k = np.round(v / 1e-6).astype(np.int64)
-    u, inv = np.unique(k, axis=0, return_inverse=True)
-    V = np.zeros((len(u), 3))
-    V[inv] = v
-    return V * 1000.0, inv.reshape(-1, 3)            # millimetres
+    return load_stl_file(MESH + name)
 
 
-def components(V, F):
-    e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]]])
-    g = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(V), len(V)))
-    nc, lab = connected_components(g, directed=False)
-    return nc, lab[F[:, 0]]
-
-
-def compact(V, T):
-    T = T[(T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])]
-    use = np.unique(T)
-    remap = -np.ones(len(V), dtype=np.int64)
-    remap[use] = np.arange(len(use))
-    return V[use], remap[T]
-
-
-def decimate(V, F, target):
-    """meshoptimizer quadric edge-collapse simplification (border-aware, sparse mode for sub-meshes), compacted.
-    The error limit is deliberately loose so the triangle budget decides; meshopt still collapses the cheapest
-    edges first, which keeps thin plates, rims and open borders much cleaner than the earlier clustering."""
-    if len(F) <= target:
-        return compact(V, F)
-    P = np.ascontiguousarray(V, dtype=np.float32)
-    I = np.ascontiguousarray(F, dtype=np.uint32).reshape(-1)
-    dest = np.zeros_like(I)
-    err = np.zeros(1, dtype=np.float32)
-    n = meshopt.simplify(dest, I, P, target_index_count=int(target) * 3, target_error=1.0,
-                         options=meshopt.SIMPLIFY_SPARSE if hasattr(meshopt, 'SIMPLIFY_SPARSE') else 2, result_error=err)
-    return compact(V, dest[:n].reshape(-1, 3).astype(np.int64))
-
-
-def sub(V, F, mask):
-    return V, F[mask]
-
-
-OUTMESH = []      # dicts with V, F and metadata
-
-
-def drop_tiny(V, F, mindim=5.0):
-    """remove connected components whose bbox is smaller than mindim mm in every direction (bolts, nuts, wires)."""
-    nc, cl = components(V, F)
-    keep = np.zeros(nc, dtype=bool)
-    for c in np.unique(cl):
-        p = V[np.unique(F[cl == c])]
-        keep[c] = (p.max(0) - p.min(0)).max() >= mindim
-    return F[keep[cl]]
-
-
-def emit(mid, link, part, mat, V, F, target, tiny=0.0):
-    if tiny:
-        F = drop_tiny(V, F, tiny)
-    if len(F) == 0:
-        return
-    P, T = decimate(V, F, target)
-    OUTMESH.append({'id': mid, 'link': link, 'part': part, 'mat': mat, 'V': P, 'F': T, 'src': int(len(F))})
-    print('%-18s %-20s src %7d -> %6d tris, %6d verts' % (mid, link, len(F), len(T), len(P)))
-
-
-def bbox_of(V, F, mask):
-    p = V[np.unique(F[mask])]
-    return p.min(0), p.max(0)
+PACK = Pack()
+emit = PACK.emit
 
 
 # ───────────────────────── mesh groups ─────────────────────────
@@ -200,13 +126,7 @@ for side in ('left', 'right'):
 
 # ───────────────────────── URDF joint tree ─────────────────────────
 J = {j.get('name'): j for j in tree.findall('joint')}
-links = ['base_link']
-joints = []
-for j in tree.findall('joint'):
-    o = j.find('origin'); a = j.find('axis'); lim = j.find('limit')
-    joints.append({'name': j.get('name'), 'type': j.get('type'), 'parent': j.find('parent').get('link'),
-                   'child': j.find('child').get('link'), 'xyz': fl(o.get('xyz')), 'rpy': fl(o.get('rpy')),
-                   'axis': fl(a.get('xyz')) if a is not None else [0, 0, 1]})
+joints = joint_tree(tree)
 LOOP = {l.get('name'): l for l in tree.findall('loop_joint')}
 
 
@@ -309,41 +229,15 @@ for d in ds:
     assert LIM_S1[0] - 1e-3 <= ps['q'][6] <= LIM_S1[1] + 1e-3 and LIM_S2[0] - 1e-3 <= ps['q'][7] <= LIM_S2[1] + 1e-3
 
 # ───────────────────────── pack ─────────────────────────
-blob = bytearray()
-metas = []
-tris = 0
-for m in OUTMESH:
-    Vm, Fm = m['V'], m['F']
-    lo_, hi_ = Vm.min(0), Vm.max(0)
-    span = np.maximum(hi_ - lo_, 1e-6)
-    q = np.round((Vm - lo_) / span * 65535 - 32768).astype('<i2')
-    off_v = len(blob)
-    blob += q.tobytes()
-    while len(blob) % 4:
-        blob += b'\0'
-    off_i = len(blob)
-    assert Vm.shape[0] <= 65535
-    blob += Fm.astype('<u2').reshape(-1).tobytes()
-    while len(blob) % 4:
-        blob += b'\0'
-    metas.append({'id': m['id'], 'link': m['link'], 'part': m['part'], 'mat': m['mat'], 'nv': int(len(Vm)), 'nt': int(len(Fm)),
-                  'ov': off_v, 'oi': off_i, 'lo': [round(float(v), 3) for v in lo_], 'hi': [round(float(v), 3) for v in hi_]})
-    tris += len(Fm)
-
 # marker positions (link frame, mm): flat plates of base_link / gimbal_yaw_link that could carry the boards
 plates = sorted(BASE_PLATES, key=lambda t: -t[2])
-doc = {
+PACK.write(OUT, {
     'source': 'wheelleg_v3_loop_closed.urdf + STL meshes (SolidWorks-to-URDF export of 11.12-V3 chassis assembly), simplified',
     'unit': 'mm', 'wheelRadius': 58.7,
-    'meshes': metas, 'joints': joints,
+}, {
+    'joints': joints,
     'limits': {'spring1': LIM_S1, 'spring2': LIM_S2},
     'poseFields': ['front1', 'front2', 'front3', 'front4', 'rear1', 'rear2', 'spring1', 'spring2'],
     'poses': [{'d': round(p_['d'], 5), 'L': round(p_['L'], 5), 'q': [round(v, 6) for v in p_['q']]} for p_ in POSES],
     'basePlates': [{'lo': [round(float(v), 1) for v in a], 'hi': [round(float(v), 1) for v in b], 'tris': n} for a, b, n in plates[:12]],
-}
-js = json.dumps(doc, separators=(',', ':')).encode()
-while len(js) % 4:
-    js += b' '
-with open(OUT, 'wb') as f:
-    f.write(b'PWM1' + struct.pack('<I', len(js)) + js + bytes(blob))
-print('meshes', len(metas), 'triangles', tris, 'json %d B' % len(js), 'blob %d B' % len(blob), 'total %d B' % (8 + len(js) + len(blob)))
+})

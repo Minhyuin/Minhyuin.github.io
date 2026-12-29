@@ -54,7 +54,7 @@ Hip and hub motors are also the ones named in the existing leg text (DM8009 / M3
 - Structure markers: 1 = leg structure (on the rear link), 2 = chassis (snapped to a flat plate of the `base_link` top
   deck), 3 = gimbal (on the top cover above the centre of the gimbal). The positions are chosen for readability; the
   highlight groups are what is real.
-- Highlight groups: the mesh pack still stores the older part ids (2 = gas spring, 3 = controllers/body). `model3d.js`
+- Highlight groups: the mesh pack still stores the older part ids (2 = gas spring, 3 = controllers/body). `robot.js`
   maps them at load time: the gas-spring meshes join the leg structure, and the body meshes become the chassis
   (`base_link`) or the gimbal (`gimbal_yaw_link`, `gimbal_pitch_link`). Selecting the gimbal also lights its yaw,
   pitch and friction-wheel motors.

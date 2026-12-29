@@ -48,6 +48,7 @@
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/project.css">
 <link rel="stylesheet" href="../assets/projects/pinycore/arch.css">
+<link rel="stylesheet" href="../assets/projects/pinywheellegged/media.css">
 <link rel="stylesheet" href="../assets/projects/shrimp/shrimp.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css"
       media="print" onload="this.media='all'">
@@ -110,6 +111,7 @@
         <p class="sh-role pw-reveal" data-i18n="sh.role">我负责：全身嵌入式系统开发 · 运动控制算法开发</p>
         <p class="pc-go pw-reveal"><a href="pinycore.html"><span data-i18n="sh.core.link">基于 PinyCore 框架</span> <span class="arrow" aria-hidden="true">→</span></a></p>
         <p class="pc-repo sh-repo pw-reveal"><a href="https://github.com/Minhyuin/2026_Shrimp_Infantry" target="_blank" rel="noopener"><span>github.com/Minhyuin/2026_Shrimp_Infantry</span><span class="arrow" aria-hidden="true">↗</span></a></p>
+        <p class="sh-jump pw-reveal"><a class="btn btn-primary pw-jump" href="#pw-model"><span data-i18n="sh.jump">3D 模型</span> <span class="arrow" aria-hidden="true">↓</span></a></p>
       </div>
       <img class="sh-photo pw-reveal" src="../assets/projects/shrimp/robot-front.jpg" width="1200" height="1079" alt="亮着蓝色灯条的 3 号全向轮步兵机器人，停在蓝色场地上" data-i18n-alt="sh.alt.front" decoding="async" fetchpriority="high">
     </div>
@@ -120,6 +122,109 @@
     <img class="sh-photo pw-reveal" src="../assets/projects/shrimp/robot-arena.jpg" width="960" height="720" alt="机器人在比赛场地里行驶，地上散落着弹丸" data-i18n-alt="sh.alt.arena" loading="lazy" decoding="async">
     <img class="sh-photo pw-reveal" src="../assets/projects/shrimp/gimbal-close-up.jpg" width="960" height="720" alt="云台特写：相机、图传和枪口" data-i18n-alt="sh.alt.gimbal" loading="lazy" decoding="async">
     <img class="sh-photo pw-reveal" src="../assets/projects/shrimp/robot-side.jpg" width="960" height="720" alt="未装装甲板的机器人侧面，能看到全向轮和车内走线" data-i18n-alt="sh.alt.side" loading="lazy" decoding="async">
+  </section>
+
+  <!-- ═══════════ 三维模型：assets/model3d.js + shrimp/robot.js；侧视 SVG 是无脚本 / 无 WebGL 时的后备 ═══════════ -->
+  <section class="pw-model page-container" id="pw-model" tabindex="-1" aria-labelledby="pw-model-title">
+    <header class="pw-model-head">
+      <p class="eyebrow pw-reveal" data-i18n="sh.model.eyebrow">3D 模型</p>
+      <h2 class="pw-reveal" id="pw-model-title" data-i18n="sh.model.title">点击机器人的部件</h2>
+    </header>
+
+    <div class="pw-stage pw-reveal">
+      <div class="pw-figure">
+        <div class="pw-svg-wrap">
+          <div class="pw-gl-box" hidden>
+            <canvas class="pw-gl" tabindex="0" role="img" aria-label="三维模型：可拖动旋转，方向键调整视角，点击部件查看说明" data-i18n-aria-label="sh.gl.label" width="600" height="500"></canvas>
+            <div class="pw-pins3d" aria-hidden="false"></div>
+          </div>
+          <!-- 轮廓由 tools/prepare-shrimp-meshes.py 从同一份网格算出（侧视，单位 mm，地面 y = 0） -->
+          <svg class="pw-svg" viewBox="-300 -440 600 470" role="img" focusable="false" aria-labelledby="pw-svg-title">
+            <title id="pw-svg-title" data-i18n="sh.svg.title">全向轮步兵机器人侧视图</title>
+            <line class="pw-ground" x1="-295" y1="2" x2="295" y2="2"/>
+            <g class="sh-side" fill-rule="evenodd">
+              <path class="pw-body" d="M-162 -423 5 -423 5 -358 17 -344 13 -318 23 -310 23 -302 18 -301 16 -297 28 -282 28 -232 26 -229 31 -227 28 -222 28 -215 -28 -215 -28 -223 -30 -224 -28 -229 -30 -231 -66 -231 -71 -235 -83 -257 -96 -272 -162 -272 -162 -295 -167 -297 -167 -323 -162 -325 -162 -357 -180 -378 -180 -384 -183 -387 -215 -387 -215 -391 -183 -391 -179 -395 -178 -408 -171 -415 -164 -417z"/>
+              <path class="pw-body" d="M-88 -424 56 -424 58 -421 64 -421 67 -413 105 -414 110 -419 127 -419 135 -411 135 -384 137 -382 204 -382 204 -323 198 -323 197 -321 184 -323 182 -319 177 -319 174 -323 172 -318 167 -318 165 -323 -25 -323 -25 -327 -21 -327 -19 -330 -33 -340 -34 -352 -28 -363 -30 -366 -35 -366 -37 -371 -88 -371 -88 -380 -90 -382 -101 -381 -107 -383 -106 -391 -90 -391 -88 -393z"/>
+              <path class="pw-body" d="M-163 -264 -116 -262 -111 -260 -108 -248 -85 -248 -81 -250 -79 -245 -68 -245 -59 -253 -59 -256 -39 -256 -37 -251 38 -251 40 -256 60 -256 60 -253 68 -247 69 -218 73 -213 110 -213 112 -218 107 -220 107 -233 110 -237 121 -237 128 -242 129 -262 170 -262 175 -259 192 -263 221 -234 221 -231 210 -217 202 -222 198 -220 198 -201 204 -197 206 -199 225 -199 227 -192 233 -194 265 -73 249 -69 247 -62 203 -62 201 -57 149 -57 147 -55 148 -48 142 -40 132 -40 123 -46 119 -43 109 -43 107 -40 97 -40 88 -46 56 -46 45 -28 -44 -28 -55 -46 -58 -44 -89 -45 -96 -40 -106 -40 -108 -43 -121 -45 -131 -40 -141 -40 -147 -48 -145 -54 -148 -57 -153 -54 -226 -54 -235 -48 -235 -42 -242 -33 -250 -30 -262 -32 -270 -42 -270 -55 -261 -65 -248 -68 -253 -73 -258 -72 -259 -76 -228 -192 -227 -194 -221 -192 -219 -199 -215 -201 -223 -206 -223 -237 -225 -238 -226 -250 -207 -248 -205 -250 -205 -260 -203 -261z M-83 -146 -82 -154 -85 -157 -146 -178 -148 -176 -148 -99 -144 -97 -142 -107 -137 -114 -122 -123 -123 -130 -97 -143 -84 -144z M206 -126 210 -115 225 -115 227 -117 220 -141 206 -132z M143 -104 143 -99 148 -96 153 -83 159 -83 161 -87 179 -87 181 -89 181 -106 179 -108 145 -108z"/>
+              <g class="sh-wheel" transform="translate(152.1 -76.5)"><circle class="sh-tread" r="69"/><circle class="pw-body" r="58"/><circle class="pw-tyre" r="24"/></g><g class="sh-wheel" transform="translate(-152 -76.5)"><circle class="sh-tread" r="69"/><circle class="pw-body" r="58"/><circle class="pw-tyre" r="24"/></g>
+            </g>
+            <g class="pw-part" data-part="gimbal"><path class="pw-hit" d="M-162 -423 5 -423 5 -358 17 -344 13 -318 23 -310 23 -302 18 -301 16 -297 28 -282 28 -232 26 -229 31 -227 28 -222 28 -215 -28 -215 -28 -223 -30 -224 -28 -229 -30 -231 -66 -231 -71 -235 -83 -257 -96 -272 -162 -272 -162 -295 -167 -297 -167 -323 -162 -325 -162 -357 -180 -378 -180 -384 -183 -387 -215 -387 -215 -391 -183 -391 -179 -395 -178 -408 -171 -415 -164 -417z"/><path class="pw-hit" d="M-88 -424 56 -424 58 -421 64 -421 67 -413 105 -414 110 -419 127 -419 135 -411 135 -384 137 -382 204 -382 204 -323 198 -323 197 -321 184 -323 182 -319 177 -319 174 -323 172 -318 167 -318 165 -323 -25 -323 -25 -327 -21 -327 -19 -330 -33 -340 -34 -352 -28 -363 -30 -366 -35 -366 -37 -371 -88 -371 -88 -380 -90 -382 -101 -381 -107 -383 -106 -391 -90 -391 -88 -393z"/></g>
+            <g class="pw-part" data-part="chassis"><path class="pw-hit" d="M-163 -264 -116 -262 -111 -260 -108 -248 -85 -248 -81 -250 -79 -245 -68 -245 -59 -253 -59 -256 -39 -256 -37 -251 38 -251 40 -256 60 -256 60 -253 68 -247 69 -218 73 -213 110 -213 112 -218 107 -220 107 -233 110 -237 121 -237 128 -242 129 -262 170 -262 175 -259 192 -263 221 -234 221 -231 210 -217 202 -222 198 -220 198 -201 204 -197 206 -199 225 -199 227 -192 233 -194 265 -73 249 -69 247 -62 203 -62 201 -57 149 -57 147 -55 148 -48 142 -40 132 -40 123 -46 119 -43 109 -43 107 -40 97 -40 88 -46 56 -46 45 -28 -44 -28 -55 -46 -58 -44 -89 -45 -96 -40 -106 -40 -108 -43 -121 -45 -131 -40 -141 -40 -147 -48 -145 -54 -148 -57 -153 -54 -226 -54 -235 -48 -235 -42 -242 -33 -250 -30 -262 -32 -270 -42 -270 -55 -261 -65 -248 -68 -253 -73 -258 -72 -259 -76 -228 -192 -227 -194 -221 -192 -219 -199 -215 -201 -223 -206 -223 -237 -225 -238 -226 -250 -207 -248 -205 -250 -205 -260 -203 -261z"/><circle class="pw-hit" cx="152.1" cy="-76.5" r="80"/><circle class="pw-hit" cx="-152" cy="-76.5" r="80"/></g>
+            <g class="pw-pins"><g class="pw-pin" data-part="chassis" transform="translate(0 -150)"><circle r="13"/><text y="4.5">1</text></g><g class="pw-pin" data-part="gimbal" transform="translate(-60 -340)"><circle r="13"/><text y="4.5">2</text></g></g>
+          </svg>
+        </div>
+        <div class="pw-controls" data-pw-controls>
+          <button class="pw-rot" type="button" aria-pressed="true" hidden><span data-pw-rot-label>暂停旋转</span></button>
+          <button class="pw-rot pw-pinsbtn" type="button" aria-pressed="false" hidden><span data-pw-pins-label>显示标注</span></button>
+        </div>
+        <div class="pw-chipbox">
+        <div class="pw-chipsw" role="group" aria-label="部件分组" data-i18n-aria-label="pw.group.label" hidden><button class="pw-chipsw-btn" type="button" data-cg="struct" aria-controls="pw-chips-struct" aria-pressed="true"><span data-i18n="pw.group.struct">结构</span></button><button class="pw-chipsw-btn" type="button" data-cg="mot" aria-controls="pw-chips-mot" aria-pressed="false"><span data-i18n="pw.group.mot">电机</span></button></div>
+        <div class="pw-chipgroups">
+        <nav class="pw-chips" id="pw-chips-struct" data-cg="struct" aria-label="结构" data-i18n-aria-label="pw.group.struct">
+          <p class="pw-chips-h" data-i18n="pw.group.struct">结构</p>
+          <ol>
+          <li><a class="pw-chip" href="#pw-d-overview" data-part="overview"><span class="pw-num pw-num-o" aria-hidden="true">·</span><span data-i18n="sh.chip.overview">总览</span></a></li>
+          <li><a class="pw-chip" href="#pw-d-chassis" data-part="chassis"><span class="pw-num" aria-hidden="true">1</span><span data-i18n="sh.chip.chassis">底盘</span></a></li>
+          <li><a class="pw-chip" href="#pw-d-gimbal" data-part="gimbal"><span class="pw-num" aria-hidden="true">2</span><span data-i18n="sh.chip.gimbal">云台</span></a></li>
+          </ol>
+        </nav>
+        <nav class="pw-chips pw-chips-motors" id="pw-chips-mot" data-cg="mot" aria-label="电机" data-i18n-aria-label="pw.group.mot">
+          <p class="pw-chips-h" data-i18n="pw.group.mot">电机</p>
+          <ol>
+          <li><a class="pw-chip pw-chip-m" href="#pw-d-mot-wheel" data-part="mot-wheel"><span class="pw-num pw-num-m" aria-hidden="true">×4</span><span data-i18n="sh.chip.mot-wheel">轮毂电机</span></a></li>
+          <li><a class="pw-chip pw-chip-m" href="#pw-d-mot-yaw" data-part="mot-yaw"><span class="pw-num pw-num-m" aria-hidden="true">×1</span><span data-i18n="sh.chip.mot-yaw">云台航向轴电机</span></a></li>
+          <li><a class="pw-chip pw-chip-m" href="#pw-d-mot-loader" data-part="mot-loader"><span class="pw-num pw-num-m" aria-hidden="true">×1</span><span data-i18n="sh.chip.mot-loader">拨盘电机</span></a></li>
+          <li><a class="pw-chip pw-chip-m" href="#pw-d-mot-pitch" data-part="mot-pitch"><span class="pw-num pw-num-m" aria-hidden="true">×1</span><span data-i18n="sh.chip.mot-pitch">云台俯仰轴电机</span></a></li>
+          <li><a class="pw-chip pw-chip-m" href="#pw-d-mot-fric" data-part="mot-fric"><span class="pw-num pw-num-m" aria-hidden="true">×2</span><span data-i18n="sh.chip.mot-fric">摩擦轮电机</span></a></li>
+          </ol>
+        </nav>
+        </div>
+        </div>
+      </div>
+
+      <div class="pw-panel" id="pw-panel" aria-live="polite">
+        <article class="pw-detail" id="pw-d-overview" data-part="overview" tabindex="-1" aria-labelledby="pw-d-overview-t">
+          <p class="pw-kicker"><span data-i18n="sh.chip.overview">总览</span></p>
+          <h3 id="pw-d-overview-t" data-i18n="sh.p.overview.title">这台机器人</h3>
+          <p class="pw-lead" data-i18n="sh.p.overview.lead">四个全向轮托着底盘，上面是一个两轴云台。</p>
+        </article>
+        <article class="pw-detail" id="pw-d-chassis" data-part="chassis" tabindex="-1" aria-labelledby="pw-d-chassis-t">
+          <p class="pw-kicker"><span class="pw-num" aria-hidden="true">1</span><span data-i18n="pw.group.struct">结构</span></p>
+          <h3 id="pw-d-chassis-t" data-i18n="sh.p.chassis.title">底盘</h3>
+          <p class="pw-lead" data-i18n="sh.p.chassis.lead">四个全向轮让底盘不用转向就能朝任意方向移动。</p>
+        </article>
+        <article class="pw-detail" id="pw-d-gimbal" data-part="gimbal" tabindex="-1" aria-labelledby="pw-d-gimbal-t">
+          <p class="pw-kicker"><span class="pw-num" aria-hidden="true">2</span><span data-i18n="pw.group.struct">结构</span></p>
+          <h3 id="pw-d-gimbal-t" data-i18n="sh.p.gimbal.title">云台</h3>
+          <p class="pw-lead" data-i18n="sh.p.gimbal.lead">底盘自转时，云台靠左右、上下两个轴让枪口保持对准目标。</p>
+        </article>
+        <article class="pw-detail" id="pw-d-mot-wheel" data-part="mot-wheel" tabindex="-1" aria-labelledby="pw-d-mot-wheel-t">
+          <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×4</span><span data-i18n="pw.group.mot">电机</span></p>
+          <h3 id="pw-d-mot-wheel-t" data-i18n="sh.p.mot-wheel.title">轮毂电机</h3>
+          <p class="pw-lead" data-i18n="sh.p.mot-wheel.lead">四台大疆 M3508，装在全向轮的中心，每个轮子一台。</p>
+        </article>
+        <article class="pw-detail" id="pw-d-mot-yaw" data-part="mot-yaw" tabindex="-1" aria-labelledby="pw-d-mot-yaw-t">
+          <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×1</span><span data-i18n="pw.group.mot">电机</span></p>
+          <h3 id="pw-d-mot-yaw-t" data-i18n="sh.p.mot-yaw.title">云台航向轴电机</h3>
+          <p class="pw-lead" data-i18n="sh.p.mot-yaw.lead">一台大疆 GM6020，装在底盘上，通过同步带带动云台左右转。</p>
+        </article>
+        <article class="pw-detail" id="pw-d-mot-loader" data-part="mot-loader" tabindex="-1" aria-labelledby="pw-d-mot-loader-t">
+          <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×1</span><span data-i18n="pw.group.mot">电机</span></p>
+          <h3 id="pw-d-mot-loader-t" data-i18n="sh.p.mot-loader.title">拨盘电机</h3>
+          <p class="pw-lead" data-i18n="sh.p.mot-loader.lead">一台大疆 M2006，装在底盘里，转动拨盘供弹。</p>
+        </article>
+        <article class="pw-detail" id="pw-d-mot-pitch" data-part="mot-pitch" tabindex="-1" aria-labelledby="pw-d-mot-pitch-t">
+          <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×1</span><span data-i18n="pw.group.mot">电机</span></p>
+          <h3 id="pw-d-mot-pitch-t" data-i18n="sh.p.mot-pitch.title">云台俯仰轴电机</h3>
+          <p class="pw-lead" data-i18n="sh.p.mot-pitch.lead">一台达妙 DM4310，装在云台支架上，通过连杆带动枪口上下转。</p>
+        </article>
+        <article class="pw-detail" id="pw-d-mot-fric" data-part="mot-fric" tabindex="-1" aria-labelledby="pw-d-mot-fric-t">
+          <p class="pw-kicker"><span class="pw-num pw-num-m" aria-hidden="true">×2</span><span data-i18n="pw.group.mot">电机</span></p>
+          <h3 id="pw-d-mot-fric-t" data-i18n="sh.p.mot-fric.title">摩擦轮电机</h3>
+          <p class="pw-lead" data-i18n="sh.p.mot-fric.lead">两台达妙 DM3519，每个摩擦轮一台，把弹丸加速射出。</p>
+        </article>
+      </div>
+    </div>
   </section>
 
   <!-- ═══════════ 结构：上面是本机应用层（两块主控、四个模块），下面垫着 PinyCore ═══════════ -->
@@ -176,6 +281,8 @@
 
 <script src="../assets/projects/shrimp/i18n.js"></script>
 <script src="../assets/i18n.js"></script>
+<script src="../assets/projects/shrimp/robot.js" defer></script>
+<script src="../assets/model3d.js" defer></script>
 <script src="../assets/project.js" defer></script>
 </body>
 </html>

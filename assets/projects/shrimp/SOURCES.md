@@ -26,3 +26,31 @@ Firmware: <https://github.com/Minhyuin/2026_Shrimp_Infantry>, `master` at `e2876
 | Loader: single / continuous, clears jams | `ArmorLoader/Actuators/Dial/State/{Single,Auto,Block}State.hpp` |
 | Booster: two friction wheels | `ArmorBooster/Actuators/DualFric/DualFric.cpp` |
 | PinyCore parts used: Motor, RemoteControl, Comm, INS, FSM, FreeRTOS | includes and config options in the files above |
+
+## 3D model
+`robot-meshes.bin` (3.06 MB, about 349k triangles, 20 meshes) is a decimated copy of the robot's CAD export: URDF + 7 STL
+files (about 500 MB, SolidWorks-to-URDF), supplied by 老大 and kept outside the repository. Rebuild:
+
+    venv/bin/python -I tools/prepare-shrimp-meshes.py <export dir> assets/projects/shrimp/robot-meshes.bin <outlines.json>
+
+- Joint origins, axes and the pitch limits (-0.35 to 0.3 rad) are the URDF's. The assembled model matches the photos in
+  heading and proportions.
+- The four wheel STLs are the same wheel turned by 0 / 90 / 180 degrees (vertex deviation below 0.001 mm), so one is stored.
+- Removed: lettering and labels (flat bodies thinner than 0.75 mm), screws and wires under 6 mm, roller bearings.
+- `<outlines.json>` holds the side-view outlines used by the static SVG in `projects/shrimp.html`.
+- Not in the CAD: the honeycomb cover behind the gimbal, the number stickers and the cables seen in the photos.
+- Colours are lighter than the real, all-black robot so that the parts can be told apart.
+- Idle motion is illustrative: the chassis sways with the wheels rolling along, the gimbal keeps its heading.
+
+### Motors
+Models and counts come from the firmware. The URDF has no motor links, so every position is inferred from the CAD shape.
+
+| Motor | Firmware | Body in the CAD |
+| --- | --- | --- |
+| 4x DJI M3508 | `Chassis/Actuators/Omni/Omni.cpp` | 42 mm body and gearbox in the middle of each wheel |
+| 1x DJI GM6020, yaw | `Gimbal/Actuators/Standard/Standard.cpp` | 66.7 mm body in `base_link` at (80, 0) mm, with a belt pulley on top |
+| 1x DJI M2006, loader | `ArmorLoader/Actuators/Dial/Dial.cpp` | 24 mm body with its mount in `base_link` at (0, 70) mm, gear next to the dial |
+| 1x DAMIAO DM4310, pitch | `Gimbal/Actuators/Standard/Standard.cpp` | 57 mm body in `yaw`, crank and link rod to the pitch frame |
+| 2x DAMIAO DM3519, friction | `ArmorBooster/Actuators/DualFric/DualFric.cpp` | the pair of 42 mm bodies inside the friction wheels |
+
+The timing belt and the pitch linkage in the text are read from the CAD as well.

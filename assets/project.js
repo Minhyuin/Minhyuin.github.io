@@ -1,4 +1,4 @@
-/* PinyWheellegged 项目页：主题 / 语言 / 移动菜单 + 交互模型。
+/* 项目页：主题 / 语言 / 移动菜单 + 交互模型（有 window.PWL_ROBOT 的页面：PinyWheellegged、Shrimp）。
  * 渐进增强：本脚本失败或被拦截时，页面仍显示静态模型与全部部件详情（见 project.css 的 .pw-js 作用域）。 */
 (function () {
   'use strict';
@@ -117,7 +117,8 @@
   }
 
   /* ── 交互模型 ── */
-  var M = window.PWL_MODEL;
+  var ROBOT = window.PWL_ROBOT;                // 三维模型的机器人定义（assets/projects/<名称>/robot.js）
+  var M = window.PWL_MODEL;                    // 腿长滑块和静态侧视图用的闭链位姿（只有轮腿页有）
   var svg = document.querySelector('.pw-svg');
   var panel = document.getElementById('pw-panel');
   var slider = document.getElementById('pw-length');
@@ -132,7 +133,7 @@
   var pinsShown = false; // markers start hidden; not persisted
   var userPaused = false, hoverId = '';
 
-  var NUM = { leg: 1, chassis: 2, gimbal: 3 };   // 结构部件的编号（模型标注 / 胶囊 / 卡片一致）
+  var NUM = (ROBOT && ROBOT.numbers) || {};      // 结构部件的编号（模型标注 / 胶囊 / 卡片一致）
   function relabel() {
     pins3d.forEach(function (b) { var id = b.getAttribute('data-part'); b.setAttribute('aria-label', (NUM[id] ? NUM[id] + ' · ' : '') + partName(id)); });
     parts.forEach(function (g) { g.setAttribute('aria-label', partName(g.getAttribute('data-part'))); });
@@ -453,7 +454,6 @@
       P[k] = [(a.pts[k][0] + (b.pts[k][0] - a.pts[k][0]) * u) * MM, (a.pts[k][1] + (b.pts[k][1] - a.pts[k][1]) * u) * MM];
     });
     P.L = (a.L + (b.L - a.L) * u) * MM;
-    P.t = t;                                  // 三维模型用滑块位置在自己的关节角表里插值
     return P;
   }
   function pathOf(P, names) {
@@ -491,7 +491,7 @@
       g.setAttribute('transform', 'translate(' + (x + +g.getAttribute('data-dx')).toFixed(1) + ' ' + (y + +g.getAttribute('data-dy')).toFixed(1) + ')');
     });
     lastL = P.L;
-    if (gl) gl.setPose(P);
+    if (gl) gl.setPose(t);                    // 三维模型用滑块位置在自己的关节角表里插值
     syncOutput();
   }
   var lastL = 0;
@@ -561,17 +561,17 @@
     syncRot(); syncPins();
   }
   function meshUrl() {
-    var sc = document.querySelector('script[src*="model3d.js"]');
-    return sc ? sc.src.replace(/model3d\.js[^/]*$/, 'robot-meshes.bin') : 'robot-meshes.bin';
+    var sc = document.querySelector('script[src*="/robot.js"]');   // 网格包和 robot.js 放在同一个目录
+    return sc ? sc.src.replace(/robot\.js[^/]*$/, 'robot-meshes.bin') : 'robot-meshes.bin';
   }
   function init3D() {
     var canvas = glBox && glBox.querySelector('canvas');
-    if (!canvas || !window.PWL_3D || !M) return;
+    if (!canvas || !window.PWL_3D || !ROBOT) return;
     var wrap = document.querySelector('.pw-svg-wrap');
     glBox.hidden = false; wrap.classList.add('pw-gl-on');
     try {
       gl = window.PWL_3D.create({
-        wrap: glBox, canvas: canvas, reduced: reduced, speed: 0.11, autoRotate: !reduced.matches,
+        robot: ROBOT, wrap: glBox, canvas: canvas, reduced: reduced, speed: 0.11, autoRotate: !reduced.matches,
         onSelect: function (part) { if (part) toggleSel(part); else select('overview', { hash: true }); },
         onHover: function (part) { markHover(part || ''); },
         onFrame: placePins,
@@ -594,14 +594,14 @@
     var onMotion = function () { if (gl) gl.setAuto(!userPaused && !reduced.matches); syncRot(); };
     if (reduced.addEventListener) reduced.addEventListener('change', onMotion);
     if (/[?&]pwdebug/.test(location.search)) window.__pwgl = gl;      // QA hook: zoom / camera control from the console
-    gl.setPose(lerpPose(slider ? parseFloat(slider.value) : 0.5));
+    gl.setPose(slider ? parseFloat(slider.value) : 0.5);
     gl.setSelected(active);
     syncRot(); syncPins();
   }
 
-  if (M && svg && panel) {
+  if (ROBOT && svg && panel) {
     enhanceHotspots();
-    if (slider) {
+    if (slider && M) {
       var raf = 0;
       var D0 = 0.5;
       // 默认位姿 d=0 对应的滑块位置
