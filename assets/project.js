@@ -495,7 +495,26 @@
     syncOutput();
   }
   var lastL = 0;
-  function syncOutput() { if (out && lastL) out.textContent = Math.round(lastL) + ' mm'; }
+  function syncOutput() {
+    var s = Math.round(lastL) + ' mm';
+    if (out && lastL && out.textContent !== s) out.textContent = s;
+  }
+  /* 空闲时腿长自己缓慢伸缩：滑块和读数跟着三维模型走；访客一碰滑块就归访客（takeSlider） */
+  var sliderIdle = false;
+  function followSlide() {
+    if (!sliderIdle || !gl) return;
+    var v = gl.slide().toFixed(3);
+    if (Math.abs(v - slider.value) < 5e-4) return;
+    slider.value = v;
+    lastL = lerpPose(+v).L;
+    syncOutput();
+  }
+  function takeSlider() {
+    if (!sliderIdle) return;
+    sliderIdle = false;
+    if (out) out.removeAttribute('aria-live');
+    if (gl) gl.hold();
+  }
 
   /* ── 三维模型（自研 WebGL）：初始化失败 / 无 WebGL / 上下文丢失 → 保留静态 SVG 侧视图 ── */
   function toggleSel(id) { select(active === id ? 'overview' : id, { focusPanel: true, hash: true }); }
@@ -555,6 +574,7 @@
   }
   function drop3D() {
     gl = null; pins3d.forEach(function (b) { b.remove(); }); pins3d = [];
+    if (sliderIdle) { takeSlider(); setPose(parseFloat(slider.value)); }   // 静态侧视图接着显示当前腿长
     var ld = glBox && glBox.querySelector('.pw-gl-loading'); if (ld) ld.remove();
     if (glBox) glBox.hidden = true;
     var w = document.querySelector('.pw-svg-wrap'); if (w) w.classList.remove('pw-gl-on');
@@ -574,7 +594,7 @@
         robot: ROBOT, wrap: glBox, canvas: canvas, reduced: reduced, speed: 0.11, autoRotate: !reduced.matches,
         onSelect: function (part) { if (part) toggleSel(part); else select('overview', { hash: true }); },
         onHover: function (part) { markHover(part || ''); },
-        onFrame: placePins,
+        onFrame: function () { placePins(); followSlide(); },
         onLost: drop3D,
         meshUrl: meshUrl(),
         onReady: function () {
@@ -595,6 +615,10 @@
     if (reduced.addEventListener) reduced.addEventListener('change', onMotion);
     if (/[?&]pwdebug/.test(location.search)) window.__pwgl = gl;      // QA hook: zoom / camera control from the console
     gl.setPose(slider ? parseFloat(slider.value) : 0.5);
+    if (slider && M && ROBOT.slide) {
+      sliderIdle = true;
+      if (out) out.setAttribute('aria-live', 'off');                  // 自动变化的读数不逐条播报
+    }
     gl.setSelected(active);
     syncRot(); syncPins();
   }
@@ -609,7 +633,9 @@
       var total = ds[ds.length - 1] - ds[0];
       D0 = (M.defaultD - ds[0]) / total;
       slider.value = String(D0);
+      slider.addEventListener('pointerdown', takeSlider);
       slider.addEventListener('input', function () {
+        takeSlider();
         if (raf) return;
         raf = requestAnimationFrame(function () { raf = 0; setPose(parseFloat(slider.value)); });
       });

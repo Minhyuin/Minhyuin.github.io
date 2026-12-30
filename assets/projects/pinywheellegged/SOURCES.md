@@ -51,6 +51,8 @@ Hip and hub motors are also the ones named in the existing leg text (DM8009 / M3
 ## Real vs approximate
 - Real (from CAD/URDF): every mesh shape, the joint tree and origins, the closed-chain and spring kinematics.
   The sawtooth-looking openings of the wheels and the hexagon perforations of the gimbal are real CAD features.
+- Idle motion (constants in `robot.js`) is illustrative, not recorded from the robot: the body turns on the spot with the wheels
+  rolling without slip, the gimbal keeps its heading, the legs stretch a little between the solved poses.
 - Structure markers: 1 = leg structure (on the rear link), 2 = chassis (snapped to a flat plate of the `base_link` top
   deck), 3 = gimbal (on the top cover above the centre of the gimbal). The positions are chosen for readability; the
   highlight groups are what is real.

@@ -14,6 +14,8 @@
  *   packPart  optional: function (meshMeta) -> part id (default: the id stored in the pack)
  *   joints    function (pack, t, clock) -> { jointName: value }; t = slider 0..1, clock = seconds of idle motion
  *   motion    true when joints() depends on clock (the clock runs and stops together with the turntable)
+ *   slide     optional: function (t, clock) -> slider position during idle motion, t = position last set from outside;
+ *             must return t at clock 0. It ends for good once the visitor takes the slider (see hold)
  *   frame     function (pack, T) -> { lift, targetY }: ground lift and height of the view centre (T = link matrices)
  *   base      optional: function (clock) -> turn of the whole robot about the vertical axis
  *   xray      optional: parts that shine through the body while lit (motors hidden inside)
@@ -254,7 +256,7 @@
     }
 
     /* ── robot (filled in once the mesh pack has arrived) ── */
-    var pack = null, objs = [], joints = [], byId = {}, tNow = 0.5, clock = 0, anchorsL = [], offsetY = 0, anchorsW = [];
+    var pack = null, objs = [], joints = [], byId = {}, tNow = 0.5, tSet = 0.5, held = false, clock = 0, anchorsL = [], offsetY = 0, anchorsW = [];
     var ready = false, failed = false;
 
     function loadPack(buf) {
@@ -276,7 +278,7 @@
       joints = pack.joints;
       anchorsL = robot.anchors.map(localAnchor);
       ready = true;
-      setPoseT(tNow);
+      pose();
     }
 
     function fkAll(q) {
@@ -324,10 +326,11 @@
       return { part: a.part, link: o.link, p: p, n: hub ? [0, 0, p[2] >= 0 ? 1 : -1] : a.n, motor: !!a.motor };
     }
 
-    function setPoseT(t) {
-      tNow = t;
+    function setPoseT(t) { tSet = t; pose(); }
+    function pose() {
+      tNow = robot.slide && !held ? robot.slide(tSet, clock) : tSet;
       if (!ready) return;
-      var T = fkAll(robot.joints(pack, t, clock)), f = robot.frame(pack, T);
+      var T = fkAll(robot.joints(pack, tNow, clock)), f = robot.frame(pack, T);
       offsetY = f.lift; TARGET_Y = f.targetY;
       objs.forEach(function (o) {
         var M = m4mul(S2, o.local ? m4mul(T[o.link], o.local) : T[o.link]);
@@ -508,7 +511,7 @@
       speed += (goal - speed) * Math.min(1, dt * 2.2);
       if (Math.abs(speed) < 1e-4 && !goal) speed = 0;
       yaw += speed * dt;
-      if (robot.motion && ready && speed) { clock += dt * speed / (opts.speed || .11); setPoseT(tNow); }   /* same start / stop as the turntable */
+      if (robot.motion && ready && speed) { clock += dt * speed / (opts.speed || .11); pose(); }   /* same start / stop as the turntable */
       var instant = opts.reduced && opts.reduced.matches;
       for (var i = 1; i < NP; i++) {
         var tg = target(i);
@@ -629,6 +632,8 @@
     } else fetchPack();
     return {
       setPose: setPoseT,                                          /* slider fraction 0…1 */
+      slide: function () { return tNow; },                        /* current slider fraction, idle motion included */
+      hold: function () { if (!held) { tSet = tNow; held = true; } },   /* the slider belongs to the visitor from now on */
       setSelected: function (name) { selected = PARTS[name] || 0; invalidate(); },
       setHover: function (name) { var id = PARTS[name] || 0; if (id !== hovered) { hovered = id; invalidate(); } },
       setAuto: function (v) { auto = !!v; speed = v ? speed : 0; if (v) touch(); invalidate(); },
@@ -644,7 +649,7 @@
       focusOn: function (t, r) { focus = t ? { t: t, r: r || 200 } : null; invalidate(); },
       camPos: function () { return cam; },
       linkPos: function (n) { var o = byId[n]; return [o.m[12], o.m[13], o.m[14]]; },
-      clock: function (v) { if (v != null) { clock = v; setPoseT(tNow); } return clock; },
+      clock: function (v) { if (v != null) { clock = v; pose(); } return clock; },
       stats: function () { return { meshes: objs.length, tris: objs.reduce(function (s, o) { return s + o.n / 3; }, 0) }; }
     };
   }
